@@ -12,9 +12,8 @@ export const apiConfigurationError = import.meta.env.PROD && !CONFIGURED_BASE_UR
 const api = axios.create({
   baseURL: BASE_URL,
   timeout: 15000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  // Axios serializes plain objects as JSON and preserves FormData. A global
+  // JSON Content-Type would convert product photo uploads into JSON too.
   // Auth is entirely via the httpOnly `nexora_token` cookie — the browser
   // attaches it automatically, and JS never has access to read it (which is
   // the point: an XSS bug elsewhere can't exfiltrate a token that isn't

@@ -127,3 +127,53 @@ describe('GET /api/auth/me', () => {
     expect(meRes.body.data.email).toBe('me@nexora.test');
   });
 });
+
+describe('POST /api/auth/forgot-password', () => {
+  it('never returns the reset token or reset URL in the response body', async () => {
+    await User.create({ name: 'Reset User', email: 'reset@nexora.test', password: 'Password123!' });
+    const previousEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'development';
+    try {
+      const res = await request(app).post('/api/auth/forgot-password').send({ email: 'reset@nexora.test' });
+      expect(res.status).toBe(200);
+      expect(res.body.data).toBeUndefined();
+      expect(JSON.stringify(res.body)).not.toContain('reset-password');
+    } finally {
+      process.env.NODE_ENV = previousEnv;
+    }
+  });
+});
+
+describe('Phone country currency resolution on auth', () => {
+  it('returns INR on register/login for an Indian (+91) number and country currency for non-Indian numbers', async () => {
+    const inRes = await request(app).post('/api/auth/register').send({
+      name: 'Aarav',
+      email: 'aarav@nexora.test',
+      password: 'Password123!',
+      mobile: '9876543210',
+      countryCode: '+91',
+    });
+    expect(inRes.status).toBe(201);
+    expect(inRes.body.data.user.countryCode).toBe('+91');
+    expect(inRes.body.data.user.currency).toBe('INR');
+
+    const jpRes = await request(app).post('/api/auth/register').send({
+      name: 'Kenji',
+      email: 'kenji@nexora.test',
+      password: 'Password123!',
+      mobile: '9012345678',
+      countryCode: '+81',
+    });
+    expect(jpRes.status).toBe(201);
+    expect(jpRes.body.data.user.countryCode).toBe('+81');
+    expect(jpRes.body.data.user.currency).toBe('JPY');
+
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'kenji@nexora.test',
+      password: 'Password123!',
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.data.user.countryCode).toBe('+81');
+    expect(loginRes.body.data.user.currency).toBe('JPY');
+  });
+});

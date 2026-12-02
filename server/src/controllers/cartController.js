@@ -6,7 +6,7 @@ const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
 const { eventBus, EVENTS } = require('../services/ai/utils/eventBus');
 
-const CART_PRODUCT_FIELDS = 'name brand images primaryImage slug category stock variants price discountPrice isActive fitType';
+const CART_PRODUCT_FIELDS = 'name brand images primaryImage thumbnail galleryImages slug category stock variants price discountPrice isActive fitType';
 
 // Helper to get or create a cart for the user
 const getOrCreateCart = async (userId) => {

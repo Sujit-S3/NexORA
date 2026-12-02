@@ -4,13 +4,18 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
 const uploadService = require('../middleware/upload');
+const { resolveCurrencyFromPhone, toPersistableCurrency } = require('../utils/currency');
 
 // @desc    Get current user profile
 // @route   GET /api/users/profile
 // @access  Auth
 const getProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
-  sendResponse(res, 200, 'Profile retrieved', user);
+  const payload = user ? {
+    ...user.toObject(),
+    currency: resolveCurrencyFromPhone(user.countryCode, user.mobile, user.currency),
+  } : user;
+  sendResponse(res, 200, 'Profile retrieved', payload);
 });
 
 const EDITABLE_PROFILE_FIELDS = ['name', 'mobile', 'countryCode', 'currency'];
@@ -44,12 +49,25 @@ const updateProfile = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('No valid profile fields provided');
   }
 
+  // Keep persisted currency aligned when phone number or country code changes without an explicit currency override.
+  if (updates.currency === undefined && (updates.countryCode !== undefined || updates.mobile !== undefined)) {
+    const existing = await User.findById(req.user._id).select('countryCode mobile');
+    const nextCode = updates.countryCode !== undefined ? updates.countryCode : existing?.countryCode;
+    const nextMobile = updates.mobile !== undefined ? updates.mobile : existing?.mobile;
+    updates.currency = toPersistableCurrency(resolveCurrencyFromPhone(nextCode, nextMobile));
+  }
+
   const user = await User.findByIdAndUpdate(req.user._id, updates, {
     new: true,
     runValidators: true,
   });
 
-  sendResponse(res, 200, 'Profile updated', user);
+  const payload = user ? {
+    ...user.toObject(),
+    currency: resolveCurrencyFromPhone(user.countryCode, user.mobile, user.currency),
+  } : user;
+
+  sendResponse(res, 200, 'Profile updated', payload);
 });
 
 // @desc    Upload/replace the current user's avatar

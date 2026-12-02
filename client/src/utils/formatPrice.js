@@ -1,5 +1,5 @@
 import { formatCurrency } from './formatCurrency';
 
-export const formatPrice = (price, currency = 'INR') => {
+export const formatPrice = (price, currency) => {
   return formatCurrency(price, currency);
 };

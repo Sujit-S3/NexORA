@@ -9,16 +9,19 @@ import { categoryService } from '@services/categoryService';
 import { useCart } from '@context/CartContext';
 import { useWishlist } from '@context/WishlistContext';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
+import { productPhotos } from '../utils/productImages';
 import { formatPrice } from '../utils/formatPrice';
 import { getOptimizedImageUrl } from '../utils/cloudinary';
 import SEO from '../components/common/SEO';
 import useModalA11y from '@hooks/useModalA11y';
+import { useCurrency } from '@hooks/useCurrency';
 
 /* ─── HELPER COMPONENTS ────────────────────────────────────── */
 
 /* ─── MAIN COMPONENT ───────────────────────────────────────── */
 
 export default function Products() {
+  useCurrency();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart } = useCart();
@@ -337,18 +340,18 @@ export default function Products() {
                         {/* Images */}
                         <div className="relative w-full h-full flex items-center justify-center">
                           <img loading="lazy"
-                            src={getOptimizedImageUrl(product.primaryImage?.url || product.images?.[0]?.url, { width: 400 })}
+                            src={getOptimizedImageUrl(productPhotos(product)[0]?.url || getLuxuryFallback(), { width: 400 })}
                             alt={product.name}
-                            className="absolute inset-0 w-full h-full object-contain transition-all duration-300 ease-out group-hover:opacity-0 group-hover:scale-105"
+                            className="absolute inset-0 w-full h-full object-contain transition-all duration-300 ease-out group-hover:scale-105"
                             style={{ mixBlendMode: isDark ? 'normal' : 'multiply' }}
                             onError={(e) => {
                               const cat = product?.category?.name || product?.category || 'default';
                               e.currentTarget.src = getLuxuryFallback(cat);
                             }}
                           />
-                          {(product.hoverImage?.url || product.images?.[1]?.url) && (
+                          {(productPhotos(product)[1]?.url) && (
                             <img loading="lazy"
-                              src={getOptimizedImageUrl(product.hoverImage?.url || product.images?.[1]?.url, { width: 400 })}
+                              src={getOptimizedImageUrl(productPhotos(product)[1]?.url, { width: 400 })}
                               alt={`${product.name} alternate view`}
                               className="absolute inset-0 w-full h-full object-contain transition-all duration-300 ease-out opacity-0 group-hover:opacity-100 group-hover:scale-105"
                               style={{ mixBlendMode: isDark ? 'normal' : 'multiply' }}
@@ -522,7 +525,7 @@ export default function Products() {
 
               {/* Image */}
               <div className="w-full md:w-1/2 p-8 lg:p-12 flex items-center justify-center" style={{ background: isDark ? '#111' : '#F2EDE4' }}>
-                <img loading="lazy" src={getOptimizedImageUrl(quickViewProduct.primaryImage?.url || quickViewProduct.images?.[0]?.url, { width: 800 })} alt={quickViewProduct.name} className="w-full h-auto object-contain max-h-[400px]" style={{ mixBlendMode: isDark ? 'normal' : 'multiply' }}  onError={(e) => {
+                <img loading="lazy" src={getOptimizedImageUrl(productPhotos(quickViewProduct)[0]?.url || getLuxuryFallback(), { width: 800 })} alt={quickViewProduct.name} className="w-full h-auto object-contain max-h-[400px]" style={{ mixBlendMode: isDark ? 'normal' : 'multiply' }}  onError={(e) => {
                   const cat = quickViewProduct?.category?.name || quickViewProduct?.category || 'default';
                   e.currentTarget.src = getLuxuryFallback(cat);
                 }} />

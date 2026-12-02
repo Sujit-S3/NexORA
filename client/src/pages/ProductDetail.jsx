@@ -14,10 +14,13 @@ import aiService from '@services/aiService';
 import api from '@services/api';
 import usePreferenceTracking, { getSessionId } from '../hooks/usePreferenceTracking';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
+import { productPhotos } from '../utils/productImages';
 import { formatPrice } from '../utils/formatPrice';
+import { useCurrency } from '@hooks/useCurrency';
 import SEO from '../components/common/SEO';
 
 export default function ProductDetail() {
+  useCurrency();
   const { slug } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
@@ -64,9 +67,20 @@ export default function ProductDetail() {
   }, [uniqueColors, selectedColor]);
 
   // Determine available variants based on color
-  const filteredVariants = hasVariants && selectedColor 
-    ? product.variants.filter(v => v.color === selectedColor) 
-    : (product?.variants || []);
+  const filteredVariants = useMemo(
+    () => (hasVariants && selectedColor
+      ? product.variants.filter(v => v.color === selectedColor)
+      : (product?.variants || [])),
+    [hasVariants, selectedColor, product],
+  );
+
+  // Auto-select single available size so single-variant products are immediately purchasable.
+  useEffect(() => {
+    if (!hasVariants || selectedSize || filteredVariants.length !== 1) return;
+    if ((filteredVariants[0]?.stock || 0) > 0) {
+      setSelectedSize(filteredVariants[0].size);
+    }
+  }, [hasVariants, selectedSize, filteredVariants]);
 
   const currentVariant = hasVariants ? product.variants.find(v => v.size === selectedSize && (selectedColor ? v.color === selectedColor : true)) : null;
   const availableStock = hasVariants 
@@ -74,18 +88,7 @@ export default function ProductDetail() {
     : product?.stock || 0;
 
   // Swappable Gallery
-  const allImages = [
-    ...(product?.primaryImage?.url ? [product.primaryImage] : []),
-    ...(product?.images || [])
-  ];
-  // Remove duplicates based on URL
-  const uniqueImages = allImages.filter((img, idx, self) => 
-    idx === self.findIndex(i => i.url === img.url)
-  );
-
-  const displayImages = (selectedColor && currentVariant?.images?.length > 0) 
-    ? currentVariant.images 
-    : (uniqueImages.length > 0 ? uniqueImages : []);
+  const displayImages = productPhotos(product || {}, [currentVariant?.image, ...(currentVariant?.images || [])]);
 
   // AI States
   const [aiReviewSummary, setAiReviewSummary] = useState('');
@@ -494,7 +497,7 @@ export default function ProductDetail() {
                   <div className="mb-8 p-5 rounded-2xl flex items-center gap-5" style={{ background: '#0B0B0B', border: '1px solid #1A1A1A' }}>
                     <div className="w-20 h-20 rounded-xl overflow-hidden flex items-center justify-center shrink-0" style={{ background: '#111' }}>
                       <img
-                        src={product.images?.[0]?.url}
+                        src={productPhotos(product)[0]?.url || getLuxuryFallback()}
                         alt={product.name}
                         className="w-full h-full object-contain p-2"
                         onError={e => { e.currentTarget.src = getLuxuryFallback(product?.category?.name); }}
@@ -605,7 +608,7 @@ export default function ProductDetail() {
                       </div>
                     )}
                     <div className="h-[280px] flex items-center justify-center p-6" style={{ background: isDark ? '#111' : '#F2EDE4' }}>
-                      <img loading="lazy" src={r.images[0]?.url || '/assets/placeholders/luxury-placeholder.jpg'} alt={r.name} className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal group-hover:scale-105 transition-transform duration-500" onError={(e) => {
+                      <img loading="lazy" src={productPhotos(r)[0]?.url || getLuxuryFallback()} alt={r.name} className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal group-hover:scale-105 transition-transform duration-500" onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = getLuxuryFallback(r.category?.name || r.category || 'default');
                       }} />

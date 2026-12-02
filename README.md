@@ -62,17 +62,20 @@ graph TD
 git clone https://github.com/Sujit-S3/NexORA.git
 cd NexORA
 
-# Install backend dependencies
-cd server
-npm install
-
-# Install frontend dependencies
-cd ../client
-npm install
+# Install backend & frontend dependencies
+npm ci --prefix server
+npm ci --prefix client
 ```
 
+### Start local storefront and API together
+```bash
+node server/scripts/commerce-preflight.js
+node client/dev-store.mjs
+```
+Open the local URL printed by Vite. Leave `VITE_API_URL` unset locally to use the Vite proxy. The launcher reads the configured API port without copying server secrets to the browser.
+
 ## 10. Environment variables
-**Backend (`server/.env`)**
+**Backend (`server/.env`)** — preserve existing private files; configure missing values via your environment or secret manager:
 ```env
 PORT=5000
 MONGO_URI=mongodb://localhost:27017/nexora
@@ -81,6 +84,9 @@ GEMINI_API_KEY=your_gemini_api_key
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
+RAZORPAY_KEY_ID=your_razorpay_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
 ```
 
 **Frontend (`client/.env`)**
@@ -95,10 +101,19 @@ cd server
 npm test
 
 # Client tests (Vitest + RTL)
-cd client
+cd ../client
 npm test
 ```
 
-## 12. Deployment
-- **Backend:** Can be deployed to Render, Railway, or AWS. Set the build command to `npm install` and start command to `npm start` in the `server` directory. Ensure all backend `.env` variables are supplied.
-- **Frontend:** Can be deployed to Vercel. Set the root directory to `client` and supply the `VITE_API_URL`.
+Every push and pull request runs lint + test for both client and server via GitHub Actions (`.github/workflows/ci.yml`).
+
+## 12. Deployment & Release Checks
+1. **Deploy Backend (Render)**
+   - Connect the repository to Render.com and create a **Web Service** (`Root Directory: server/`, `Build: npm install`, `Start: npm start`).
+   - Supply all backend environment variables (`MONGO_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, Cloudinary, Razorpay, `CLIENT_ORIGIN`).
+2. **Deploy Frontend (Vercel)**
+   - Connect the repository to Vercel (`Root Directory: client/`).
+   - Set `VITE_API_URL` to your HTTPS backend URL **including `/api`** before building.
+3. **Release checks**
+   - Run `node server/scripts/commerce-preflight.js` to verify database topology and gateway authentication, and check `/api/health` (`db: connected`).
+   - Configure Razorpay automatic capture and subscribe `/api/payments/webhook` to `payment.captured`, `payment.failed`, `refund.processed`, and `refund.failed`.

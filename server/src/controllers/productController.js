@@ -1,7 +1,7 @@
 // NexORA — Product Controller
 const Product = require('../models/Product');
 const Category = require('../models/Category');
-const SizeChart = require('../models/SizeChart');
+require('../models/SizeChart'); // Register the model used by populate('sizeChart').
 const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
@@ -67,6 +67,52 @@ const syncProductMedia = (product) => {
   product.galleryImages = ordered.map(asMedia);
 };
 
+const normalizeProductStockAndVariants = (fields, fallbackStock = 0) => {
+  const globalStock = fields.stock !== undefined
+    ? Math.max(0, Math.floor(Number(fields.stock) || 0))
+    : Math.max(0, Math.floor(Number(fallbackStock) || 0));
+
+  if (fields.stock !== undefined) {
+    fields.stock = globalStock;
+  }
+
+  if (!Array.isArray(fields.variants) || fields.variants.length === 0) {
+    return fields;
+  }
+
+  const normalizedVariants = fields.variants.map((variant) => {
+    const vStock = Math.max(0, Math.floor(Number(variant.stock) || 0));
+    return {
+      ...variant,
+      size: typeof variant.size === 'string' ? variant.size.trim() : variant.size,
+      stock: vStock,
+      availability: vStock > 0,
+    };
+  });
+
+  const variantSum = normalizedVariants.reduce((sum, v) => sum + v.stock, 0);
+
+  if (variantSum === 0 && globalStock > 0) {
+    // Admin entered overall Stock Quantity but left variant stock(s) at 0 —
+    // distribute overall stock so newly added variant products aren't stuck out-of-stock.
+    const count = normalizedVariants.length;
+    const base = Math.floor(globalStock / count);
+    const remainder = globalStock % count;
+    fields.variants = normalizedVariants.map((variant, idx) => {
+      const assigned = base + (idx < remainder ? 1 : 0);
+      return { ...variant, stock: assigned, availability: assigned > 0 };
+    });
+    fields.stock = globalStock;
+  } else {
+    fields.variants = normalizedVariants;
+    if (variantSum > 0) {
+      fields.stock = variantSum;
+    }
+  }
+
+  return fields;
+};
+
 const productWriteFields = (body) => ({
   name: body.name,
   description: body.description,
@@ -106,9 +152,24 @@ const getProducts = asyncHandler(async (req, res) => {
     query.isActive = true; // default: public store shows only active products
   }
 
-  // Search keyword (Uses MongoDB full-text index instead of slow regex)
-  if (keyword) {
-    query.$text = { $search: keyword };
+  // Search keyword: support partial/prefix matching across key catalog fields
+  // (MongoDB $text only matches stemmed whole words, breaking live typeahead like "pe").
+  if (keyword && String(keyword).trim()) {
+    const terms = String(keyword).trim().split(/\s+/).filter(Boolean).slice(0, 6);
+    if (terms.length > 0) {
+      query.$and = terms.map((term) => {
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(escaped, 'i');
+        return {
+          $or: [
+            { name: regex },
+            { brand: regex },
+            { tags: regex },
+            { description: regex },
+          ],
+        };
+      });
+    }
   }
 
   // Category filter
@@ -157,7 +218,7 @@ const getProducts = asyncHandler(async (req, res) => {
   // getProductBySlug instead of duplicated across every list row.
   const total = await Product.countDocuments(query);
   const products = await Product.find(query)
-    .select('name slug brand price discountPrice primaryImage hoverImage images stock isActive isNewArrival isBestSeller ratings variants category')
+    .select('name slug brand price discountPrice primaryImage thumbnail hoverImage images galleryImages stock isActive isNewArrival isBestSeller ratings variants category')
     .populate('category', 'name slug')
     .sort(sortOption)
     .skip(skip)
@@ -248,7 +309,7 @@ const createProduct = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Selected category does not exist');
   }
 
-  const fields = productWriteFields(req.body);
+  const fields = normalizeProductStockAndVariants(productWriteFields(req.body));
   const product = await Product.create({
     ...fields,
     isFeatured: fields.isFeatured ?? false,
@@ -274,7 +335,7 @@ const updateProduct = asyncHandler(async (req, res) => {
     throw ApiError.notFound('Product not found');
   }
 
-  const fields = productWriteFields(req.body);
+  const fields = normalizeProductStockAndVariants(productWriteFields(req.body), product.stock);
   const { name } = fields;
 
   if (name && name !== product.name) {

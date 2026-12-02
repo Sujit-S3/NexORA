@@ -5,31 +5,49 @@ import { userService } from '@services/userService';
 import FloatingInput from '@components/common/FloatingInput';
 import MainLogo from '@components/common/MainLogo';
 import { Camera, Loader2 } from 'lucide-react';
+import { COUNTRY_CURRENCY_OPTIONS, resolveCurrencyFromPhone } from '@utils/formatCurrency';
 
-const CURRENCIES = ['INR', 'USD', 'GBP', 'EUR', 'AED'];
+const DB_CURRENCIES = ['INR', 'USD', 'GBP', 'EUR', 'AED'];
+const UNIQUE_CURRENCY_OPTIONS = Array.from(
+  new Map(COUNTRY_CURRENCY_OPTIONS.map((opt) => [opt.currency, opt])).values(),
+);
 
 const AccountSettings = () => {
   const { user, updateUser } = useAuth();
   const fileInputRef = useRef(null);
 
+  const initialCode = user?.countryCode || '+91';
   const [form, setForm] = useState({
     name: user?.name || '',
     mobile: user?.mobile || '',
-    countryCode: user?.countryCode || '+91',
-    currency: user?.currency || 'INR',
+    countryCode: initialCode,
+    currency: resolveCurrencyFromPhone(initialCode, user?.mobile, user?.currency || 'INR'),
   });
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [message, setMessage] = useState(null); // { type: 'success' | 'error', text }
 
-  const handleChange = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const handleChange = (field) => (e) => {
+    const val = e.target.value;
+    setForm((f) => {
+      const next = { ...f, [field]: val };
+      if (field === 'countryCode' || field === 'mobile') {
+        next.currency = resolveCurrencyFromPhone(next.countryCode, next.mobile, next.currency);
+      }
+      return next;
+    });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage(null);
     setSaving(true);
     try {
-      const { data } = await userService.updateProfile(form);
+      const payload = {
+        ...form,
+        currency: DB_CURRENCIES.includes(form.currency) ? form.currency : 'USD',
+      };
+      const { data } = await userService.updateProfile(payload);
       updateUser(data.data);
       setMessage({ type: 'success', text: 'Profile updated.' });
     } catch (err) {
@@ -97,21 +115,43 @@ const AccountSettings = () => {
 
           <form onSubmit={handleSubmit}>
             <FloatingInput id="settings-name" label="Full Name" value={form.name} onChange={handleChange('name')} required minLength={2} maxLength={50} />
-            <div className="grid grid-cols-2 gap-4">
-              <FloatingInput id="settings-country-code" label="Country Code" value={form.countryCode} onChange={handleChange('countryCode')} placeholder="+91" />
+            <div className="grid grid-cols-2 gap-4 items-end mb-2">
+              <div className="mb-4">
+                <label htmlFor="settings-country-code" className="block text-xs text-gray-500 dark:text-gray-400 mb-2">Country Dial Code</label>
+                <select
+                  id="settings-country-code"
+                  value={form.countryCode}
+                  onChange={handleChange('countryCode')}
+                  className="w-full bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white backdrop-blur-md outline-none focus:border-[#D4AF37] transition-all"
+                >
+                  {COUNTRY_CURRENCY_OPTIONS.map((opt) => (
+                    <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#111]">
+                      {opt.label}
+                    </option>
+                  ))}
+                  {!COUNTRY_CURRENCY_OPTIONS.some((opt) => opt.code === form.countryCode) && (
+                    <option value={form.countryCode} className="bg-white dark:bg-[#111]">
+                      {form.countryCode}
+                    </option>
+                  )}
+                </select>
+              </div>
               <FloatingInput id="settings-mobile" label="Mobile Number" value={form.mobile} onChange={handleChange('mobile')} />
             </div>
 
             <div className="mb-6">
-              <label htmlFor="settings-currency" className="block text-xs text-gray-500 dark:text-gray-400 mb-2">Preferred Currency</label>
+              <label htmlFor="settings-currency" className="block text-xs text-gray-500 dark:text-gray-400 mb-2">Store Currency (Auto from phone country)</label>
               <select
                 id="settings-currency"
                 value={form.currency}
                 onChange={handleChange('currency')}
-                className="w-full bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white backdrop-blur-md outline-none focus:border-[#D4AF37] transition-all"
+                disabled
+                className="w-full bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white backdrop-blur-md outline-none opacity-90 cursor-not-allowed"
               >
-                {CURRENCIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                {UNIQUE_CURRENCY_OPTIONS.map((opt) => (
+                  <option key={opt.currency} value={opt.currency} className="bg-white dark:bg-[#111]">
+                    {opt.currency} ({opt.symbol})
+                  </option>
                 ))}
               </select>
             </div>

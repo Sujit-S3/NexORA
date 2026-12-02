@@ -3,15 +3,19 @@
 const mongoose = require('mongoose');
 
 const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
-      // Mongoose 8+ options (serverSelectionTimeoutMS default is fine)
-    });
-
-    console.log(`✅  MongoDB connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`❌  MongoDB connection failed: ${error.message}`);
-    process.exit(1);
+  let delay = 1000;
+  // The driver reconnects after a successful first connection. Initial DNS
+  // and primary-election failures need an explicit retry.
+  for (;;) {
+    try {
+      await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+      console.log('MongoDB connected');
+      return;
+    } catch {
+      console.error(`MongoDB unavailable; retrying in ${delay / 1000}s. Check database access and DNS.`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+      delay = Math.min(delay * 2, 30000);
+    }
   }
 };
 

@@ -8,8 +8,11 @@ import {
   MapPin, Clock, ChevronRight, MessageCircle, Heart
 } from 'lucide-react';
 import aiService from '@services/aiService';
+import { orderService } from '@services/orderService';
 import { formatPrice } from '../utils/formatPrice';
+import { useCurrency } from '@hooks/useCurrency';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
+import { productPhotos } from '../utils/productImages';
 
 const TIMELINE = [
   { label: 'Order Confirmed',  icon: Check,    done: true },
@@ -18,14 +21,29 @@ const TIMELINE = [
 ];
 
 export default function OrderSuccess() {
+  useCurrency();
   const [searchParams] = useSearchParams();
   const orderId  = searchParams.get('orderId');
   const navigate = useNavigate();
 
   const [isDark, setIsDark] = useState(false);
   const [postPurchase, setPostPurchase] = useState(null);
+  const [confirmedId, setConfirmedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('care');
+
+  useEffect(() => {
+    let active = true;
+    if (!/^[a-f0-9]{24}$/i.test(orderId || '')) {navigate('/orders', { replace: true }); return;}
+    orderService.getById(orderId).then(({ data }) => {
+      if (!active) return;
+      const order = data.data;
+      if (order.status !== 'cancelled' && (order.paymentInfo.method === 'cod' || order.paymentInfo.status === 'paid')) {
+        setConfirmedId(order._id);
+      } else navigate('/orders/' + orderId, { replace: true });
+    }).catch(() => { if (active) navigate('/orders/' + orderId, { replace: true }); });
+    return () => { active = false; };
+  }, [orderId, navigate]);
 
   useEffect(() => {
     const sync = () => setIsDark(document.documentElement.classList.contains('dark'));
@@ -34,17 +52,17 @@ export default function OrderSuccess() {
     ob.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     // Fetch AI post-purchase package
-    if (orderId) {
+    if (confirmedId && confirmedId === orderId) {
       aiService.getPostPurchase(orderId)
         .then(r => { if (r.data?.success) setPostPurchase(r.data.data); })
-        .catch(() => setPostPurchase({ careText: 'Store your item in a cool, dry place away from direct sunlight.', estimatedDelivery: 'Within 5–7 business days', recommendations: [] }))
+        .catch(() => setPostPurchase(null))
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
 
     return () => { ob.disconnect(); };
-  }, [orderId]);
+  }, [orderId, confirmedId]);
 
   const BG   = isDark ? '#050505' : 'transparent';
   const SURF = isDark ? '#0B0B0B' : '#FFFFFF';
@@ -61,6 +79,7 @@ export default function OrderSuccess() {
     { id: 'concierge',label: 'Contact Concierge',icon: MessageCircle },
   ];
 
+  if (!confirmedId || confirmedId !== orderId) return <p role="status" className="section container-app">Checking your order…</p>;
   return (
     <div className="min-h-screen font-jakarta flex flex-col pt-28 pb-20 relative overflow-hidden" style={{ background: BG, color: TEXT }}>
       {/* Pure CSS confetti burst — no external lib */}
@@ -322,7 +341,7 @@ export default function OrderSuccess() {
                   className="group flex flex-col rounded-2xl overflow-hidden transition-transform hover:-translate-y-1.5"
                   style={{ background: SURF, border: `1px solid ${BORD}` }}>
                   <div className="h-[220px] flex items-center justify-center p-6" style={{ background: isDark ? '#111' : '#F2EDE4' }}>
-                    <img src={r.images?.[0]?.url} alt={r.name}
+                    <img src={productPhotos(r)[0]?.url || getLuxuryFallback()} alt={r.name}
                       className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-lighten group-hover:scale-105 transition-transform duration-500"
                       onError={e => { e.currentTarget.src = getLuxuryFallback(r.category?.name); }} />
                   </div>

@@ -34,21 +34,9 @@ const validateEnv = () => {
     process.exit(1);
   }
 
-  // Razorpay is optional (COD always works without it), but if configured it
-  // must be configured fully — a half-set pair would silently break signature checks.
-  const hasKeyId = Boolean(process.env.RAZORPAY_KEY_ID);
-  const hasKeySecret = Boolean(process.env.RAZORPAY_KEY_SECRET);
-  if (hasKeyId !== hasKeySecret) {
-    console.error('❌  RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must both be set, or both omitted.');
-    process.exit(1);
-  }
-  if (!hasKeyId) {
-    console.warn('⚠️   RAZORPAY_KEY_ID/RAZORPAY_KEY_SECRET not set — online payments disabled, only Cash on Delivery will be accepted.');
-  } else if (!process.env.RAZORPAY_WEBHOOK_SECRET && process.env.NODE_ENV === 'production') {
-    console.error('Razorpay online payments require RAZORPAY_WEBHOOK_SECRET in production.');
-    process.exit(1);
-  } else if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
-    console.warn('RAZORPAY_WEBHOOK_SECRET not set - payment webhook reconciliation will reject all events.');
+  // An incomplete payment configuration disables that method, not the catalog or COD.
+  if (!require('../services/razorpayClient').isRazorpayConfigured()) {
+    console.warn('Online checkout disabled. Check the Razorpay key pair and production webhook settings.');
   }
 
   console.log('✅  Environment variables validated');

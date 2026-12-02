@@ -1,19 +1,18 @@
 // NexORA — Email Service
-// Production: sends real transactional emails via Resend (or SendGrid as fallback).
-// Development: logs to console — no external calls, no quota burn.
-//
-// Setup: Set RESEND_API_KEY + EMAIL_FROM in .env for production.
-// Resend docs: https://resend.com/docs/send-with-nodejs
+// Sends real transactional emails via Resend whenever RESEND_API_KEY is configured
+// (outside NODE_ENV=test). Falls back to Resend's onboarding sender if EMAIL_FROM
+// still uses an unverified placeholder domain.
 
-const isProduction = process.env.NODE_ENV === 'production';
-
-// ── Lazy-load Resend only in production to avoid startup crash if not installed ──
 let resend = null;
 const getResend = () => {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey || /your_resend_api_key/i.test(apiKey)) {
+    return null;
+  }
   if (!resend) {
     try {
       const { Resend } = require('resend');
-      resend = new Resend(process.env.RESEND_API_KEY);
+      resend = new Resend(apiKey);
     } catch {
       console.error('[EmailService] CRITICAL: resend package not installed. Run: npm install resend');
       return null;
@@ -22,22 +21,36 @@ const getResend = () => {
   return resend;
 };
 
-const FROM = process.env.EMAIL_FROM || 'NexORA <noreply@nexora.com>';
+const resolveFromAddress = () => {
+  const configured = process.env.EMAIL_FROM?.trim();
+  if (configured && !/@(yourdomain\.com|example\.com)\b/i.test(configured)) {
+    return configured;
+  }
+  return 'NexORA <onboarding@resend.dev>';
+};
 
 // ── Internal send helper ──────────────────────────────────────────────────────
 const sendEmail = async ({ to, subject, html, replyTo }) => {
-  if (!isProduction) {
+  if (process.env.NODE_ENV === 'test') {
     console.log(`[EmailService] DEV — would send to: ${to}`);
     console.log(`[EmailService] Subject: ${subject}`);
     return { success: true, dev: true };
   }
 
   const client = getResend();
-  if (!client) {return { success: false, error: 'Email client not configured' };}
+  if (!client) {
+    console.warn(`[EmailService] RESEND_API_KEY not configured — skipped sending "${subject}" to ${to}`);
+    return { success: false, error: 'Email client not configured' };
+  }
 
   try {
-    const result = await client.emails.send({ from: FROM, to, subject, html, ...(replyTo && { reply_to: replyTo }) });
-    return { success: true, id: result.id };
+    const from = resolveFromAddress();
+    const result = await client.emails.send({ from, to, subject, html, ...(replyTo && { reply_to: replyTo }) });
+    if (result?.error) {
+      console.error(`[EmailService] Resend rejected email to ${to}:`, result.error.message || result.error);
+      return { success: false, error: result.error.message || 'Email delivery rejected' };
+    }
+    return { success: true, id: result?.data?.id || result?.id };
   } catch (err) {
     console.error(`[EmailService] Failed to send email to ${to}:`, err.message);
     return { success: false, error: err.message };

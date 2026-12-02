@@ -7,6 +7,7 @@ import { productService } from '@services/productService';
 import { categoryService } from '@services/categoryService';
 import Spinner from '@components/common/Spinner';
 import { MAX_PRODUCT_IMAGES, validateProductImages } from '../../utils/productImages';
+import { createEmptyVariant, normalizeProductStockAndVariants } from '../../utils/productVariants';
 
 const Toggle = ({ value, onChange, label }) => (
   <div className="flex items-center justify-between">
@@ -21,12 +22,25 @@ const Toggle = ({ value, onChange, label }) => (
   </div>
 );
 
+const InputField = ({ label, required, htmlFor, children }) => {
+  const fieldId = htmlFor || `product-field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+  return (
+    <div>
+      <label htmlFor={fieldId} className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">
+        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+      </label>
+      {htmlFor ? children : cloneElement(children, { id: fieldId })}
+    </div>
+  );
+};
+
 const AddProduct = () => {
   const navigate = useNavigate();
   const fileRef = useRef(null);
 
   const [categories, setCategories] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
   const [tagInput, setTagInput] = useState('');
   const [previews, setPreviews] = useState([]);
   const [imageFiles, setImageFiles] = useState([]);
@@ -87,54 +101,78 @@ const AddProduct = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || form.price === '' || form.stock === '' || !form.category) {
-      return alert('Name, price, stock and category are required');
+    setFormError('');
+
+    if (!form.name.trim() || !form.description.trim() || form.price === '' || form.stock === '' || !form.category) {
+      return setFormError('Product name, description, price, stock, and category are required.');
+    }
+    const numericPrice = Number(form.price);
+    const numericStock = Number(form.stock);
+    if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+      return setFormError('Price must be 0 or greater.');
+    }
+    if (!Number.isInteger(numericStock) || numericStock < 0) {
+      return setFormError('Stock quantity must be a whole number (0 or greater).');
+    }
+    if (form.discountPrice !== '' && form.discountPrice !== null) {
+      const numericDiscount = Number(form.discountPrice);
+      if (!Number.isFinite(numericDiscount) || numericDiscount < 0 || numericDiscount >= numericPrice) {
+        return setFormError('Discount / Sale Price must be strictly less than Price (leave blank if no discount).');
+      }
+    }
+    if (form.variants.some(v => !String(v.size || '').trim())) {
+      return setFormError('Every added variation must have a Size.');
     }
     if (form.isActive && imageFiles.length === 0) {
-      return alert('Add at least one real product image before publishing. You can save without an image by turning off Active.');
+      return setFormError('Add at least one real product image before publishing (or turn off Active to save as a draft).');
     }
+
     setSaving(true);
+    let createdProductId = null;
     try {
-      const payload = { ...form };
-      if (!payload.discountPrice) delete payload.discountPrice;
-      payload.price = Number(payload.price);
-      payload.stock = Number(payload.stock);
-      if (payload.discountPrice) payload.discountPrice = Number(payload.discountPrice);
-      payload.variants = payload.variants.map(v => ({ ...v, stock: Number(v.stock) }));
+      const normalized = normalizeProductStockAndVariants(form.variants, numericStock);
+      const payload = {
+        ...form,
+        name: form.name.trim(),
+        description: form.description.trim(),
+        price: numericPrice,
+        stock: normalized.stock,
+        variants: normalized.variants,
+      };
+      if (payload.discountPrice === '' || payload.discountPrice === null) {
+        delete payload.discountPrice;
+      } else {
+        payload.discountPrice = Number(payload.discountPrice);
+      }
 
       const shouldPublish = payload.isActive;
       payload.isActive = false;
       const res = await productService.create(payload);
-      const productId = res.data.data._id;
+      createdProductId = res.data.data._id;
 
       if (imageFiles.length > 0) {
         const fd = new FormData();
         imageFiles.forEach(f => fd.append('images', f));
-        await productService.uploadImages(productId, fd);
+        await productService.uploadImages(createdProductId, fd);
       }
 
       if (shouldPublish) {
-        await productService.update(productId, { ...payload, isActive: true });
+        await productService.update(createdProductId, { ...payload, isActive: true });
       }
 
       navigate('/admin/products');
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to create product');
+      if (createdProductId) {
+        await productService.delete(createdProductId).catch(() => {});
+      }
+      const details = err.response?.data?.errors;
+      const msg = (Array.isArray(details) && details.length > 0 ? details.join(' ') : null)
+        || err.response?.data?.message
+        || 'Failed to create product';
+      setFormError(msg);
     } finally {
       setSaving(false);
     }
-  };
-
-  const InputField = ({ label, required, children }) => {
-    const fieldId = `product-field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-    return (
-      <div>
-        <label htmlFor={fieldId} className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">
-          {label}{required && <span className="text-red-500 ml-0.5">*</span>}
-        </label>
-        {cloneElement(children, { id: fieldId })}
-      </div>
-    );
   };
 
   const inputCls = "w-full px-4 py-2.5 bg-white/60 dark:bg-[#0B1220]/60 border border-gray-200/70 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/40 transition-all text-sm placeholder-gray-400";
@@ -157,7 +195,12 @@ const AddProduct = () => {
       </header>
 
       <main className="flex-1 p-8 overflow-y-auto">
-        <form onSubmit={handleSubmit} className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {formError && (
+          <div role="alert" className="max-w-7xl mx-auto mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm">
+            {formError}
+          </div>
+        )}
+        <form onSubmit={handleSubmit} noValidate className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
 
           {/* ── Left Column ── */}
           <div className="lg:col-span-2 space-y-6">
@@ -219,16 +262,16 @@ const AddProduct = () => {
                 <h2 className="text-base font-semibold text-gray-900 dark:text-white">Pricing & Inventory</h2>
               </div>
               <div className="grid grid-cols-3 gap-4">
-                <InputField label="Price (₹)" required>
+                <InputField label="Price (₹)" htmlFor="product-field-price" required>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₹</span>
-                    <input type="number" min="0" value={form.price} onChange={e => set('price', e.target.value)} className={inputCls + ' pl-8'} placeholder="0" />
+                    <input id="product-field-price" type="number" min="0" value={form.price} onChange={e => set('price', e.target.value)} className={inputCls + ' pl-8'} placeholder="0" />
                   </div>
                 </InputField>
-                <InputField label="Compare Price (₹)">
+                <InputField label="Discount / Sale Price (₹)" htmlFor="product-field-discount-price">
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₹</span>
-                    <input type="number" min="0" value={form.discountPrice} onChange={e => set('discountPrice', e.target.value)} className={inputCls + ' pl-8'} placeholder="Original price" />
+                    <input id="product-field-discount-price" type="number" min="0" value={form.discountPrice} onChange={e => set('discountPrice', e.target.value)} className={inputCls + ' pl-8'} placeholder="Optional (< Price)" />
                   </div>
                 </InputField>
                 <InputField label="Stock Quantity" required>
@@ -274,7 +317,7 @@ const AddProduct = () => {
                   <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">5</div>
                   <h2 className="text-base font-semibold text-gray-900 dark:text-white">Sizes & Variations</h2>
                 </div>
-                <button type="button" onClick={() => setForm(f => ({ ...f, variants: [...f.variants, { size: '', color: '', sku: '', stock: 0 }] }))} className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#B38945]">
+                <button type="button" onClick={() => setForm(f => ({ ...f, variants: [...f.variants, createEmptyVariant(f.stock, f.variants)] }))} className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#B38945]">
                   + Add Variant
                 </button>
               </div>
@@ -283,6 +326,13 @@ const AddProduct = () => {
                 <p className="text-sm text-gray-500">No variations added. Using global stock.</p>
               ) : (
                 <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-500 px-1">
+                    <span className="flex-1">Size *</span>
+                    <span className="flex-1">Color</span>
+                    <span className="flex-1">SKU</span>
+                    <span className="w-24">Variant Stock *</span>
+                    <span className="w-10" />
+                  </div>
                   {form.variants.map((v, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <input type="text" value={v.size} onChange={e => {

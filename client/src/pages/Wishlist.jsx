@@ -7,25 +7,43 @@ import { Heart, Trash2, ShoppingBag } from 'lucide-react';
 import { useWishlist } from '@context/WishlistContext';
 import { useCart } from '@context/CartContext';
 import { formatPrice } from '../utils/formatPrice';
+import { useCurrency } from '@hooks/useCurrency';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
+import { productPhotos } from '../utils/productImages';
 
 const Wishlist = () => {
-  const { wishlistItems, removeFromWishlist, clearWishlist } = useWishlist();
-  const { addToCart } = useCart();
+  useCurrency();
+  const { wishlistItems, removeFromWishlist, clearWishlist, syncWishlist, loading, error } = useWishlist();
+  const { addToCart, transferSavedItem } = useCart();
   const navigate = useNavigate();
   const [moveError, setMoveError] = useState('');
   const [movingProductId, setMovingProductId] = useState('');
+  const [choices, setChoices] = useState({});
 
   const handleAddToCart = async (product) => {
     setMoveError('');
+    const selected = product.variants?.find(v => v._id === choices[product.wishlistItemId || product._id]);
+    if (product.variants?.length && !selected && !product.size) {
+      setMoveError('Choose a size and color before moving this item.');
+      return;
+    }
     setMovingProductId(product._id);
+    if (transferSavedItem) {
+      const result = await transferSavedItem(product.wishlistItemId, 'cart', selected?._id);
+      syncWishlist();
+      setMovingProductId('');
+      if (result.success) navigate('/cart');
+      else if (result.message?.includes('select a size')) navigate(`/product/${product.slug || product._id}`);
+      else setMoveError(result.message);
+      return;
+    }
     // 1. Add to Cart with preferred size if exists
-    const result = await addToCart(product, 1, product.size || '', product.color || '');
+    const result = await addToCart(product, 1, selected?.size || product.size || '', selected?.color ?? (product.color || ''));
     
     // 2. Confirm success
     if (result && result.success) {
       // 3. Remove from Wishlist
-      const removeResult = await removeFromWishlist(product._id);
+      const removeResult = await removeFromWishlist(product._id, product.wishlistItemId);
       if (!removeResult?.success) {
         setMoveError('The item was added to your cart but could not be removed from the wishlist.');
         setMovingProductId('');
@@ -45,6 +63,8 @@ const Wishlist = () => {
   };
 
   if (wishlistItems.length === 0) {
+    if (loading) return <p role="status" className="section container-app">Loading your wishlist…</p>;
+    if (error) return <div className="section container-app"><p role="alert">{error}</p><button onClick={syncWishlist}>Retry</button></div>;
     return (
       <div className="bg-transparent min-h-screen pt-32 pb-20 flex items-center justify-center">
         <motion.div 
@@ -88,7 +108,7 @@ const Wishlist = () => {
         <AnimatePresence>
           {wishlistItems.map((product) => (
             <motion.div
-              key={product._id}
+              key={product.wishlistItemId || product._id}
               layout
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -97,7 +117,8 @@ const Wishlist = () => {
               className="glass-panel p-4 flex flex-col group relative overflow-hidden rounded-[2rem] hover:border-[#D4AF37]/50 transition-colors duration-300"
             >
               <button 
-                onClick={() => removeFromWishlist(product._id)}
+                aria-label={'Remove ' + product.name + ' from wishlist'}
+                onClick={() => removeFromWishlist(product._id, product.wishlistItemId)}
                 className="absolute top-6 right-6 z-10 w-8 h-8 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-md flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-white transition-all opacity-0 group-hover:opacity-100"
               >
                 <Trash2 className="w-4 h-4" />
@@ -105,7 +126,7 @@ const Wishlist = () => {
 
               <Link to={`/product/${product.slug || product._id}`} className="relative h-64 mb-4 rounded-[1.5rem] overflow-hidden bg-white dark:bg-[#05070A]">
                 <img loading="lazy"
-                  src={product.primaryImage?.url || product.images?.[0]?.url || product.image || getLuxuryFallback(product.category?.name || product.category)}
+                  src={productPhotos(product)[0]?.url || getLuxuryFallback(product.category?.name || product.category)}
                   alt={product.name}
                   className="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform duration-700 mix-blend-multiply dark:mix-blend-normal" 
                  onError={(e) => {
@@ -119,6 +140,16 @@ const Wishlist = () => {
                   {product.name} {product.size ? `(Size: ${product.size})` : ''}
                 </h3>
                 <span className="text-[#D4AF37] font-bold text-xl mb-4">{formatPrice(product.price || 0)}</span>
+                {!!product.variants?.length && <label className="mb-3">Size and color
+                  <select className="block w-full" value={choices[product.wishlistItemId || product._id] ||
+                    product.variants.find(v => v.size === product.size && v.color === product.color)?._id || ''}
+                    onChange={e => setChoices({ ...choices, [product.wishlistItemId || product._id]: e.target.value })}>
+                    <option value="">Select an option</option>
+                    {product.variants.map(v => <option key={v._id} value={v._id} disabled={!v.stock || v.availability === false}>
+                      {[v.size, v.color].filter(Boolean).join(' / ')}
+                    </option>)}
+                  </select>
+                </label>}
                 
                 {product.stock === 0 || product.isActive === false ? (
                   <button 

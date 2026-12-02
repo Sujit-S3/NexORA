@@ -1,6 +1,6 @@
 // NexORA V7 — Luxury Navbar & Search Modal
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Heart, User, LogOut, Menu, X, LayoutDashboard, Package, Sun, Moon, Sparkles, TrendingUp } from 'lucide-react';
@@ -13,6 +13,8 @@ import GoldCartIcon from '@components/common/GoldCartIcon';
 import { productService } from '@services/productService';
 import { categoryService } from '@services/categoryService';
 import useModalA11y from '@hooks/useModalA11y';
+import { useCurrency } from '@hooks/useCurrency';
+import { formatPrice } from '../../utils/formatPrice';
 
 /* ── THEME TOGGLE ── */
 const ThemeToggle = ({ isDark, toggleTheme }) => (
@@ -23,6 +25,7 @@ const ThemeToggle = ({ isDark, toggleTheme }) => (
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const currency = useCurrency();
   const { itemCount } = useCart();
   const { wishlistCount } = useWishlist();
   const { isDark, toggleTheme } = useTheme();
@@ -40,8 +43,10 @@ export default function Navbar() {
   const [trending, setTrending] = useState([]);
   const [categories, setCategories] = useState([]);
   const searchInputRef = useRef(null);
-  const searchDialogRef = useModalA11y(searchOpen, () => setSearchOpen(false));
-  const mobileDrawerRef = useModalA11y(mobileOpen, () => setMobileOpen(false));
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+  const searchDialogRef = useModalA11y(searchOpen, closeSearch);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+  const mobileDrawerRef = useModalA11y(mobileOpen, closeMobile);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -55,8 +60,15 @@ export default function Navbar() {
       productService.getAll({ limit: 4, sort: '-ratings.average' }).then(res => setTrending(res.data.data.products || []));
       categoryService.getAll().then(res => setCategories(res.data.data || []));
     }
-    if (searchOpen) setTimeout(() => searchInputRef.current?.focus(), 100);
   }, [searchOpen, trending.length]);
+
+  // Focus search input once when modal opens (not on trending state changes)
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 100);
+    return () => clearTimeout(timer);
+  }, [searchOpen]);
+
 
   // Live Search
   useEffect(() => {
@@ -262,7 +274,7 @@ export default function Navbar() {
                           <div>
                             <p className="text-[9px] font-bold tracking-[0.2em] uppercase mb-1" style={{ color: ACC }}>{p.brand}</p>
                             <h5 className="font-playfair text-[15px] mb-1 truncate">{p.name}</h5>
-                            <span className="text-[12px] font-medium">${p.discountPrice || p.price}</span>
+                            <span className="text-[12px] font-medium">{formatPrice(p.discountPrice || p.price, currency)}</span>
                           </div>
                         </Link>
                       ))}
@@ -288,7 +300,7 @@ export default function Navbar() {
                             </div>
                             <div>
                               <h5 className="font-playfair text-[14px] group-hover:text-[#D4AF37] transition-colors">{t.name}</h5>
-                              <span className="text-[11px] font-medium" style={{ color: SUB }}>${t.discountPrice || t.price}</span>
+                              <span className="text-[11px] font-medium" style={{ color: SUB }}>{formatPrice(t.discountPrice || t.price, currency)}</span>
                             </div>
                           </Link>
                         ))}

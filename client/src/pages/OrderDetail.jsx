@@ -1,17 +1,22 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { orderService } from '@services/orderService';
 import { paymentService } from '@services/paymentService';
 import { useAuth } from '@context/AuthContext';
 import { openRazorpayCheckout } from '../utils/razorpay';
 import Spinner from '@components/common/Spinner';
+import { useCurrency } from '@hooks/useCurrency';
+import { formatPrice } from '../utils/formatPrice';
 
 const OrderDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
+  const currency = useCurrency();
   const [order, setOrder] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [paymentError, setPaymentError] = useState('');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   useEffect(() => {
@@ -29,6 +34,7 @@ const OrderDetail = () => {
   }, [id]);
 
   const handleRetryPayment = async () => {
+    setPaymentError('');
     setIsProcessingPayment(true);
     try {
       const paymentRes = await paymentService.initiate({ orderId: id });
@@ -40,9 +46,7 @@ const OrderDetail = () => {
         return;
       }
 
-      setIsProcessingPayment(false);
-
-      openRazorpayCheckout({
+      const opened = await openRazorpayCheckout({
         razorpayKeyId,
         razorpayOrderId,
         amount,
@@ -56,17 +60,21 @@ const OrderDetail = () => {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
             });
-            window.location.href = `/payment-success?orderId=${id}&paymentId=${paymentId}`;
+            navigate(`/order-success?orderId=${id}`);
           } catch {
-            window.location.href = `/payment-failure?orderId=${id}&paymentId=${paymentId}`;
+            navigate(`/payment-failure?orderId=${id}&paymentId=${paymentId}`);
           }
         },
-        onFailure: () => {
-          window.location.href = `/payment-failure?orderId=${id}&paymentId=${paymentId}`;
+        onFailure: (reason) => {
+          setIsProcessingPayment(false);
+          navigate(`/payment-failure?orderId=${id}&paymentId=${paymentId}&reason=${encodeURIComponent(reason || 'Payment was not completed')}`);
         },
       });
+      if (!opened) {
+        setIsProcessingPayment(false);
+      }
     } catch (err) {
-      alert(err.response?.data?.message || 'Payment initiation failed');
+      setPaymentError(err.response?.data?.message || 'Payment initiation failed');
       setIsProcessingPayment(false);
     }
   };
@@ -157,7 +165,7 @@ const OrderDetail = () => {
                     )}
                   </div>
                   <div className="text-right font-bold text-gray-900 dark:text-white">
-                    ₹{item.price * item.quantity}
+                    {formatPrice(item.price * item.quantity, currency)}
                   </div>
                 </div>
               ))}
@@ -174,20 +182,20 @@ const OrderDetail = () => {
             <div className="space-y-3 text-gray-600 dark:text-gray-400 mb-6 border-b border-gray-100 dark:border-gray-800 pb-6">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span className="font-medium text-gray-900 dark:text-white">₹{order.itemsPrice}</span>
+                <span className="font-medium text-gray-900 dark:text-white">{formatPrice(order.itemsPrice, currency)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Shipping</span>
-                <span className="font-medium text-gray-900 dark:text-white">₹{order.shippingPrice}</span>
+                <span className="font-medium text-gray-900 dark:text-white">{formatPrice(order.shippingPrice, currency)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Taxes</span>
-                <span className="font-medium text-gray-900 dark:text-white">₹{order.taxPrice}</span>
+                <span className="font-medium text-gray-900 dark:text-white">{formatPrice(order.taxPrice, currency)}</span>
               </div>
             </div>
             <div className="flex justify-between items-center">
               <span className="font-bold text-gray-900 dark:text-white text-lg">Total</span>
-              <span className="font-bold text-primary-600 text-2xl">₹{order.totalPrice}</span>
+              <span className="font-bold text-primary-600 text-2xl">{formatPrice(order.totalPrice, currency)}</span>
             </div>
           </div>
 
@@ -205,14 +213,19 @@ const OrderDetail = () => {
                 </span>
               </p>
               
-              {order.paymentInfo.status !== 'paid' && order.status !== 'cancelled' && (
-                <button 
-                  onClick={handleRetryPayment}
-                  disabled={isProcessingPayment}
-                  className="btn-primary w-full py-2 mt-4 text-sm"
-                >
-                  {isProcessingPayment ? 'Processing...' : 'Pay Now'}
-                </button>
+              {order.paymentInfo.method !== 'cod' && ['pending', 'failed'].includes(order.paymentInfo.status) && order.status !== 'cancelled' && (
+                <>
+                  <button 
+                    onClick={handleRetryPayment}
+                    disabled={isProcessingPayment}
+                    className="btn-primary w-full py-2 mt-4 text-sm"
+                  >
+                    {isProcessingPayment ? 'Processing...' : 'Pay Now'}
+                  </button>
+                  {paymentError && (
+                    <p role="alert" className="text-red-500 text-xs mt-2">{paymentError}</p>
+                  )}
+                </>
               )}
             </div>
             

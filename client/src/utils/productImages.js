@@ -11,6 +11,7 @@ const SYNTHETIC_PRODUCT_MEDIA = [
   '/assets/luxury/generated/',
   '/assets/luxury/fallbacks/',
   '/assets/placeholders/',
+  '/photo-unavailable.svg',
 ];
 
 export function isRealProductImage(image) {
@@ -20,6 +21,20 @@ export function isRealProductImage(image) {
     && !SYNTHETIC_PRODUCT_MEDIA.some(prefix => url.includes(prefix))
     && !publicId.startsWith('generated-')
     && publicId !== 'fallback';
+}
+
+// Older listings can have generated primaries even after a real gallery upload.
+export function productPhotos(product = {}, preferred = []) {
+  const seen = new Set();
+  return [...preferred, product.primaryImage, ...(product.images || []), ...(product.galleryImages || []),
+    product.thumbnail, product.hoverImage, product.image,
+    ...(product.variants || []).flatMap(v => [v.image, ...(v.images || [])])]
+    .map(image => typeof image === 'string' ? { url: image } : image)
+    .filter(image => {
+      if (!isRealProductImage(image) || seen.has(image.url)) return false;
+      seen.add(image.url);
+      return true;
+    });
 }
 
 export function validateProductImages(fileList, availableSlots = MAX_PRODUCT_IMAGES) {

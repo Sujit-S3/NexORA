@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, ArrowLeft, CheckCircle, Copy, ExternalLink } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle } from 'lucide-react';
 import AuthLayout from '@components/layout/AuthLayout';
 import MainLogo from '@components/common/MainLogo';
 import FloatingInput from '@components/common/FloatingInput';
@@ -12,30 +12,20 @@ export default function ForgotPassword() {
   const [loading, setLoading]     = useState(false);
   const [sent, setSent]           = useState(false);
   const [error, setError]         = useState('');
-  const [devLink, setDevLink]     = useState('');
-  const [copied, setCopied]       = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email) { setError('Please enter your email address'); return; }
     setLoading(true); setError('');
     try {
-      const { data } = await authService.forgotPassword(email);
+      await authService.forgotPassword(email);
       setSent(true);
-      // Development: server returns the reset link directly (no email configured)
-      if (data?.data?.resetUrl) setDevLink(data.data.resetUrl);
     } catch (err) {
       const msg = err.response?.data?.message || 'Something went wrong. Please try again.';
       setError(msg);
     } finally {
       setLoading(false);
     }
-  };
-
-  const copyLink = () => {
-    navigator.clipboard.writeText(devLink);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -91,29 +81,10 @@ export default function ForgotPassword() {
             </div>
             <h2 className="text-xl font-semibold text-[#1A1A1A] dark:text-[#F5F2E8] mb-2">Check your email</h2>
             <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
-              If an account exists for <span className="text-[#D4AF37] font-medium">{email}</span>, a password reset link has been sent.
+              If an account exists for <span className="text-[#D4AF37] font-medium">{email}</span>, a password reset link has been sent to your email inbox.
             </p>
 
-            {/* Development mode: show link directly since email isn't configured */}
-            {devLink && (
-              <div className="mb-6 p-4 bg-amber-50/50 dark:bg-amber-500/10 border border-amber-200/50 dark:border-amber-500/20 rounded-xl text-center">
-                <p className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-bold mb-3">
-                  TO CHANGE PASSWORD
-                </p>
-                <div className="flex justify-center gap-2">
-                  <button onClick={copyLink}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#D4AF37]/20 border border-[#D4AF37]/30 text-[#D4AF37] text-xs rounded-lg hover:bg-[#D4AF37]/30 transition-colors">
-                    <Copy size={12} /> {copied ? 'Copied!' : 'Copy Link'}
-                  </button>
-                  <a href={devLink}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[#D4AF37] text-black text-xs font-bold rounded-lg hover:bg-white transition-colors">
-                    <ExternalLink size={12} /> Open Link
-                  </a>
-                </div>
-              </div>
-            )}
-
-            <button onClick={() => { setSent(false); setEmail(''); setDevLink(''); }}
+            <button onClick={() => { setSent(false); setEmail(''); }}
               className="text-sm text-[#D4AF37] hover:text-[#B38945] transition-colors">
               Try a different email
             </button>

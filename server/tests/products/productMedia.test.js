@@ -171,4 +171,40 @@ describe('product media and product authoring', () => {
     expect(res.status).toBe(400);
     expect(res.body.message).toMatch(/real product image/i);
   });
+
+  it('allocates global stock to variants when variant stock is left at 0 and syncs stock from variant totals', async () => {
+    const token = await createAdmin();
+    const category = await Category.create({ name: 'Accessories', slug: 'accessories' });
+
+    const createRes = await request(app)
+      .post('/api/products')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Fountain Pen Variant Test',
+        description: 'Testing variant stock allocation',
+        price: 100,
+        category: category._id.toString(),
+        stock: 100,
+        variants: [{ size: '10 cm', color: 'blue', stock: 0 }],
+      });
+
+    expect(createRes.status).toBe(201);
+    expect(createRes.body.data.stock).toBe(100);
+    expect(createRes.body.data.variants[0].stock).toBe(100);
+    expect(createRes.body.data.variants[0].availability).toBe(true);
+
+    const productId = createRes.body.data._id;
+    const updateRes = await request(app)
+      .put(`/api/products/${productId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        stock: 0,
+        variants: [{ size: '10 cm', color: 'blue', stock: 25 }, { size: '12 cm', color: 'black', stock: 15 }],
+      });
+
+    expect(updateRes.status).toBe(200);
+    expect(updateRes.body.data.stock).toBe(40);
+    expect(updateRes.body.data.variants[0].stock).toBe(25);
+    expect(updateRes.body.data.variants[1].stock).toBe(15);
+  });
 });

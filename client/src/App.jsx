@@ -3,6 +3,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+import GuestReceipt from './pages/GuestReceipt';
 
 // Context providers
 import { ThemeProvider } from '@context/ThemeContext';
@@ -277,6 +278,7 @@ const App = () => {
                     </AppLayout>
                   }
                 />
+                <Route path="/guest-receipt" element={<AppLayout><GuestReceipt /></AppLayout>} />
                 <Route
                   path="/payment-failure"
                   element={

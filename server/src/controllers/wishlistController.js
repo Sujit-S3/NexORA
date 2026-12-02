@@ -75,7 +75,8 @@ const removeFromWishlist = asyncHandler(async (req, res) => {
   const { productId } = req.params;
 
   const user = await User.findById(req.user._id);
-  user.wishlist = user.wishlist.filter(item => item.product.toString() !== productId);
+  user.wishlist = user.wishlist.filter(item => item.product.toString() !== productId ||
+    (req.query.itemId && item.id !== req.query.itemId));
   await user.save();
 
   const updatedUser = await User.findById(req.user._id).populate({

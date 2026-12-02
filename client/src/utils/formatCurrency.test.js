@@ -1,5 +1,12 @@
-import { describe, it, expect } from 'vitest';
-import { formatCurrency, calcDiscountPercent, formatCompact } from './formatCurrency';
+import { describe, it, expect, afterEach } from 'vitest';
+import {
+  formatCurrency,
+  calcDiscountPercent,
+  formatCompact,
+  resolveCurrencyFromPhone,
+  resolveUserCurrency,
+  setActiveCurrency,
+} from './formatCurrency';
 
 describe('formatCurrency', () => {
   it('formats an INR amount with the rupee symbol', () => {
@@ -41,5 +48,30 @@ describe('formatCompact', () => {
   it('returns "0" for null/undefined', () => {
     expect(formatCompact(null)).toBe('0');
     expect(formatCompact(undefined)).toBe('0');
+  });
+});
+
+describe('phone-to-currency resolution', () => {
+  afterEach(() => {
+    setActiveCurrency('INR');
+  });
+
+  it('resolves Indian numbers (+91) to INR and non-Indian numbers to their country currency', () => {
+    expect(resolveCurrencyFromPhone('+91', '9876543210')).toBe('INR');
+    expect(resolveCurrencyFromPhone('+1', '4155550100')).toBe('USD');
+    expect(resolveCurrencyFromPhone('+44', '7911123456')).toBe('GBP');
+    expect(resolveCurrencyFromPhone('+49', '15123456789')).toBe('EUR');
+    expect(resolveCurrencyFromPhone('+971', '501234567')).toBe('AED');
+    expect(resolveCurrencyFromPhone('+81', '9012345678')).toBe('JPY');
+    expect(resolveCurrencyFromPhone('+91', '+447911123456')).toBe('GBP');
+    expect(resolveUserCurrency(null)).toBe('INR');
+    expect(resolveUserCurrency({ countryCode: '+44', mobile: '7911123456', currency: 'INR' })).toBe('GBP');
+  });
+
+  it('uses active currency as default when formatting', () => {
+    setActiveCurrency('USD');
+    expect(formatCurrency(1000)).toContain('$');
+    setActiveCurrency('INR');
+    expect(formatCurrency(1000)).toContain('₹');
   });
 });

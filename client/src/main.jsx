@@ -15,8 +15,10 @@ if (!container) {
   throw new Error('Root element #root not found in index.html');
 }
 
-// Initialize PostHog if configured
-if (import.meta.env.VITE_POSTHOG_KEY) {
+const isConfiguredKey = (value) => Boolean(value && !/your_|placeholder/i.test(value));
+
+// Initialize PostHog if configured with a real key
+if (isConfiguredKey(import.meta.env.VITE_POSTHOG_KEY)) {
   posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
     api_host: import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com',
     autocapture: true,
@@ -26,7 +28,7 @@ if (import.meta.env.VITE_POSTHOG_KEY) {
 
 // Initialize Sentry if configured — silently disabled otherwise (no crash,
 // no console noise), same pattern as PostHog above.
-if (import.meta.env.VITE_SENTRY_DSN) {
+if (isConfiguredKey(import.meta.env.VITE_SENTRY_DSN)) {
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN,
     environment: import.meta.env.MODE,

@@ -1,8 +1,9 @@
 import { getOptimizedImageUrl } from '../../utils/cloudinary';
+import { productPhotos } from '../../utils/productImages';
 
 export function getProductImage(product, fallback) {
   const categoryName = typeof product?.category === 'object' ? product?.category?.name : product?.category;
-  const raw = product?.images?.[0]?.url || product?.image || (fallback ? fallback(categoryName) : '');
+  const raw = productPhotos(product || {})[0]?.url || (fallback ? fallback(categoryName) : '');
   return getOptimizedImageUrl(raw, { width: 400 });
 }
 

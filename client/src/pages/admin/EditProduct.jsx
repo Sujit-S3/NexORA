@@ -7,6 +7,7 @@ import { productService } from '@services/productService';
 import { categoryService } from '@services/categoryService';
 import Spinner from '@components/common/Spinner';
 import { isRealProductImage, MAX_PRODUCT_IMAGES, validateProductImages } from '../../utils/productImages';
+import { createEmptyVariant, normalizeProductStockAndVariants } from '../../utils/productVariants';
 
 const Toggle = ({ value, onChange, label }) => (
   <div className="flex items-center justify-between">
@@ -124,7 +125,13 @@ const EditProduct = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || form.price === '' || form.stock === '' || !form.category) return alert('Name, price, stock and category are required');
+    if (!form.name.trim() || !form.description.trim() || form.price === '' || form.stock === '' || !form.category) return alert('Name, description, price, stock and category are required');
+    if (form.discountPrice !== '' && form.discountPrice !== null && Number(form.discountPrice) >= Number(form.price)) {
+      return alert('Discount / Sale Price must be strictly less than Price (leave blank if no discount).');
+    }
+    if (form.variants.some(v => !String(v.size || '').trim())) {
+      return alert('Every added variation must have a Size.');
+    }
     const hasRealMedia = existingImages.some(isRealProductImage) || newFiles.length > 0;
     if (form.isActive && !hasRealMedia) {
       return alert('Add at least one real product image before publishing.');
@@ -134,9 +141,10 @@ const EditProduct = () => {
       const payload = { ...form };
       if (!payload.discountPrice) delete payload.discountPrice;
       payload.price = Number(payload.price);
-      payload.stock = Number(payload.stock);
       if (payload.discountPrice) payload.discountPrice = Number(payload.discountPrice);
-      payload.variants = payload.variants.map(v => ({ ...v, stock: Number(v.stock) }));
+      const normalized = normalizeProductStockAndVariants(payload.variants, payload.stock);
+      payload.stock = normalized.stock;
+      payload.variants = normalized.variants;
 
       const shouldPublishAfterUpload = payload.isActive
         && newFiles.length > 0
@@ -159,7 +167,8 @@ const EditProduct = () => {
 
       navigate('/admin/products');
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to update product');
+      const details = err.response?.data?.errors;
+      alert((Array.isArray(details) && details.length > 0 ? details.join(' ') : null) || err.response?.data?.message || 'Failed to update product');
     } finally {
       setSaving(false);
     }
@@ -238,7 +247,7 @@ const EditProduct = () => {
               <div className="grid grid-cols-3 gap-4">
                 {[
                   { key: 'price', label: 'Price (₹) *' },
-                  { key: 'discountPrice', label: 'Compare Price (₹)' },
+                  { key: 'discountPrice', label: 'Discount / Sale Price (₹)' },
                   { key: 'stock', label: 'Stock *' },
                 ].map(f => (
                   <div key={f.key}>
@@ -282,7 +291,7 @@ const EditProduct = () => {
                   <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">5</div>
                   <h2 className="text-base font-semibold text-gray-900 dark:text-white">Sizes & Variations</h2>
                 </div>
-                <button type="button" onClick={() => setForm(f => ({ ...f, variants: [...f.variants, { size: '', color: '', sku: '', stock: 0 }] }))} className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#B38945]">
+                <button type="button" onClick={() => setForm(f => ({ ...f, variants: [...f.variants, createEmptyVariant(f.stock, f.variants)] }))} className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#B38945]">
                   + Add Variant
                 </button>
               </div>
@@ -291,6 +300,13 @@ const EditProduct = () => {
                 <p className="text-sm text-gray-500">No variations added. Using global stock.</p>
               ) : (
                 <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-500 px-1">
+                    <span className="flex-1">Size *</span>
+                    <span className="flex-1">Color</span>
+                    <span className="flex-1">SKU</span>
+                    <span className="w-24">Variant Stock *</span>
+                    <span className="w-10" />
+                  </div>
                   {form.variants.map((v, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <input type="text" value={v.size} onChange={e => {

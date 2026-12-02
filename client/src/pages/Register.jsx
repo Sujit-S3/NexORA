@@ -5,6 +5,12 @@ import MainLogo from '@components/common/MainLogo';
 import FloatingInput from '@components/common/FloatingInput';
 import AuthLayout from '@components/layout/AuthLayout';
 import { motion } from 'framer-motion';
+import { COUNTRY_CURRENCY_OPTIONS, resolveCurrencyFromPhone } from '@utils/formatCurrency';
+
+const DB_CURRENCIES = ['INR', 'USD', 'GBP', 'EUR', 'AED'];
+const UNIQUE_CURRENCY_OPTIONS = Array.from(
+  new Map(COUNTRY_CURRENCY_OPTIONS.map((opt) => [opt.currency, opt])).values(),
+);
 
 const Register = () => {
   const navigate = useNavigate();
@@ -22,19 +28,24 @@ const Register = () => {
   const [formError, setFormError] = useState('');
 
   const handleChange = (e) => {
-    setFormData(prev => ({ ...prev, [e.target.id]: e.target.value }));
+    const { id, value } = e.target;
+    setFormData((prev) => {
+      const next = { ...prev, [id]: value };
+      if (id === 'mobile') {
+        next.currency = resolveCurrencyFromPhone(next.countryCode, value, next.currency);
+      }
+      return next;
+    });
     if (formError) setFormError('');
   };
 
   const handleCountryChange = (e) => {
     const code = e.target.value;
-    let newCurrency = 'INR';
-    if (code === '+1') newCurrency = 'USD';
-    if (code === '+44') newCurrency = 'GBP';
-    if (code === '+971') newCurrency = 'AED';
-    if (code === '+49' || code === '+33') newCurrency = 'EUR';
-    
-    setFormData(prev => ({ ...prev, countryCode: code, currency: newCurrency }));
+    setFormData((prev) => ({
+      ...prev,
+      countryCode: code,
+      currency: resolveCurrencyFromPhone(code, prev.mobile, 'INR'),
+    }));
     if (formError) setFormError('');
   };
 
@@ -56,7 +67,7 @@ const Register = () => {
         password: formData.password,
         mobile: formData.mobile,
         countryCode: formData.countryCode,
-        currency: formData.currency
+        currency: DB_CURRENCIES.includes(formData.currency) ? formData.currency : 'USD',
       });
       if (result && result.success) {
         const from = location.state?.from?.pathname || '/';
@@ -116,11 +127,11 @@ const Register = () => {
                 onChange={handleCountryChange}
                 className="w-full px-4 py-3.5 rounded-xl bg-[#FDFBF7] dark:bg-white/5 border border-[#EBE0CF] dark:border-white/10 text-[#2C241B] dark:text-white transition-all duration-300 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]"
               >
-                <option value="+91" className="bg-white dark:bg-[#1A1008]">India (+91)</option>
-                <option value="+1" className="bg-white dark:bg-[#1A1008]">US/Canada (+1)</option>
-                <option value="+44" className="bg-white dark:bg-[#1A1008]">UK (+44)</option>
-                <option value="+971" className="bg-white dark:bg-[#1A1008]">UAE (+971)</option>
-                <option value="+49" className="bg-white dark:bg-[#1A1008]">EU (+49)</option>
+                {COUNTRY_CURRENCY_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#1A1008]">
+                    {opt.label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="w-2/3 mt-[18px]">
@@ -136,18 +147,19 @@ const Register = () => {
           </div>
 
           <div className="w-full">
-            <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1 px-1">Preferred Currency</label>
+            <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1 px-1">Store Currency (Auto from phone country)</label>
             <select 
               id="currency" 
               value={formData.currency} 
               onChange={handleChange}
-              className="w-full px-5 py-3 rounded-xl bg-[#FDFBF7] dark:bg-white/5 border border-[#EBE0CF] dark:border-white/10 text-[#2C241B] dark:text-white transition-all duration-300 focus:outline-none focus:border-[#D4AF37] focus:ring-1 focus:ring-[#D4AF37]"
+              disabled
+              className="w-full px-5 py-3 rounded-xl bg-[#FDFBF7] dark:bg-white/5 border border-[#EBE0CF] dark:border-white/10 text-[#2C241B] dark:text-white transition-all duration-300 opacity-90 cursor-not-allowed"
             >
-              <option value="INR" className="bg-white dark:bg-[#1A1008]">INR (₹)</option>
-              <option value="USD" className="bg-white dark:bg-[#1A1008]">USD ($)</option>
-              <option value="GBP" className="bg-white dark:bg-[#1A1008]">GBP (£)</option>
-              <option value="EUR" className="bg-white dark:bg-[#1A1008]">EUR (€)</option>
-              <option value="AED" className="bg-white dark:bg-[#1A1008]">AED (د.إ)</option>
+              {UNIQUE_CURRENCY_OPTIONS.map((opt) => (
+                <option key={opt.currency} value={opt.currency} className="bg-white dark:bg-[#1A1008]">
+                  {opt.currency} ({opt.symbol})
+                </option>
+              ))}
             </select>
           </div>
 

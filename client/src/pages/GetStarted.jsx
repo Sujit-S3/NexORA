@@ -107,7 +107,6 @@ export default function GetStarted() {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [showLoader, setShowLoader] = useState(false);
 
   useEffect(() => {
     const isPreview = new URLSearchParams(window.location.search).get('preview') === '1';
@@ -140,8 +139,6 @@ export default function GetStarted() {
   const bgX = useTransform(smoothMouseX, [0, 1], [15, -15]);
   const bgY = useTransform(smoothMouseY, [0, 1], [15, -15]);
 
-  const bloomX = useTransform(smoothMouseX, [0, 1], [30, -30]);
-  const bloomY = useTransform(smoothMouseY, [0, 1], [30, -30]);
 
   // Deep Parallax Blurred Logos
   useEffect(() => {
@@ -172,7 +169,7 @@ export default function GetStarted() {
   return (
     <div className="gs-root">
       <ParticleLayer disableParticles={prefersReducedMotion} />
-      <AnimatePresence>{showLoader && <LuxuryLoader />}</AnimatePresence>
+      <AnimatePresence>{isTransitioning && !prefersReducedMotion && <LuxuryLoader />}</AnimatePresence>
       
       {/* ── Background Layers ── */}
       <motion.div className="gs-bg-gradient" style={{ x: bgX, y: bgY }} />

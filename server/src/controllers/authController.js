@@ -10,6 +10,18 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
 const { sendTokenResponse, issueRefreshToken, revokeAllRefreshTokens, baseCookieOptions } = require('../utils/generateToken');
+const { resolveCurrencyFromPhone, toPersistableCurrency } = require('../utils/currency');
+
+const serializeAuthUser = (user) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  avatar: user.avatar,
+  mobile: user.mobile || '',
+  countryCode: user.countryCode || '+91',
+  currency: resolveCurrencyFromPhone(user.countryCode, user.mobile, user.currency),
+});
 
 const wishlistContains = (wishlist, productId) => wishlist.some(item =>
   String(item?.product || item) === String(productId),
@@ -42,13 +54,18 @@ const register = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('User already exists with this email');
   }
 
+  const normalizedCountryCode = countryCode || '+91';
+  const resolvedCurrency = toPersistableCurrency(
+    resolveCurrencyFromPhone(normalizedCountryCode, mobile, currency || 'INR'),
+  );
+
   const user = await User.create({
     name,
     email,
     password,
     mobile,
-    countryCode,
-    currency,
+    countryCode: normalizedCountryCode,
+    currency: resolvedCurrency,
   });
 
   sendTokenResponse(res, user);
@@ -104,13 +121,7 @@ const register = asyncHandler(async (req, res) => {
   }
 
   sendResponse(res, 201, 'User registered successfully', {
-    user: {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      avatar: user.avatar,
-    },
+    user: serializeAuthUser(user),
   });
 });
 
@@ -184,13 +195,7 @@ const login = asyncHandler(async (req, res) => {
   }
 
   sendResponse(res, 200, 'Login successful', {
-    user: {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      avatar: user.avatar,
-    },
+    user: serializeAuthUser(user),
   });
 });
 
@@ -265,7 +270,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   await stored.save();
 
   sendResponse(res, 200, 'Session refreshed', {
-    user: { _id: user._id, name: user.name, email: user.email, role: user.role, avatar: user.avatar },
+    user: serializeAuthUser(user),
   });
 });
 
@@ -275,8 +280,12 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 const getMe = asyncHandler(async (req, res) => {
   // req.user is set by the `protect` middleware
   const user = await User.findById(req.user._id);
+  const payload = user ? {
+    ...user.toObject(),
+    currency: resolveCurrencyFromPhone(user.countryCode, user.mobile, user.currency),
+  } : user;
 
-  sendResponse(res, 200, 'User profile retrieved', user);
+  sendResponse(res, 200, 'User profile retrieved', payload);
 });
 
 // @desc    Change password
@@ -346,6 +355,18 @@ const mergeSessionPreferences = async (userId, sessionId) => {
   await UserPreference.deleteOne({ _id: guestPref._id });
 };
 
+const resolveClientResetOrigin = (req) => {
+  const configured = (process.env.CLIENT_ORIGIN || '')
+    .split(',')
+    .map(origin => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  const requestOrigin = req.headers.origin?.trim().replace(/\/+$/, '');
+  if (requestOrigin && configured.includes(requestOrigin)) {
+    return requestOrigin;
+  }
+  return configured[0] || 'http://localhost:5173';
+};
+
 // @desc    Forgot password — generate reset token
 // @route   POST /api/auth/forgot-password
 // @access  Public
@@ -367,21 +388,16 @@ const forgotPassword = asyncHandler(async (req, res) => {
   user.passwordResetExpires = Date.now() + 15 * 60 * 1000; // 15 minutes
   await user.save({ validateBeforeSave: false });
 
-  // Send reset email via emailService (console.log in dev, real email in production)
+  // Send reset email only to the user's email address — never expose the token/link in HTTP responses.
   const emailService = require('../services/emailService');
-  const resetUrl = `${process.env.CLIENT_ORIGIN}/reset-password/${rawToken}`;
+  const resetUrl = `${resolveClientResetOrigin(req)}/reset-password/${rawToken}`;
 
-  await emailService.sendPasswordReset(email, resetUrl, user.name);
-
-  // Log in development for quick testing without checking email
-  if (process.env.NODE_ENV === 'development') {
-    console.log(`[AUTH DEV] Password reset URL for ${email}: ${resetUrl}`);
+  const delivery = await emailService.sendPasswordReset(user.email, resetUrl, user.name);
+  if (!delivery?.success) {
+    console.error(`[AUTH] Password reset email failed for ${user.email}: ${delivery?.error || 'unknown error'}`);
   }
 
-  sendResponse(res, 200, 'Password reset link sent. Please check your email.', {
-    // Only expose token in development to allow frontend testing without email
-    ...(process.env.NODE_ENV === 'development' && { resetToken: rawToken, resetUrl }),
-  });
+  sendResponse(res, 200, 'If an account with that email exists, a reset link has been sent.');
 });
 
 // @desc    Reset password using token
@@ -418,7 +434,7 @@ const resetPassword = asyncHandler(async (req, res) => {
   await issueRefreshToken(res, user);
 
   sendResponse(res, 200, 'Password reset successful. You are now logged in.', {
-    user: { _id: user._id, name: user.name, email: user.email, role: user.role },
+    user: serializeAuthUser(user),
   });
 });
 

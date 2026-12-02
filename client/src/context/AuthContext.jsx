@@ -7,6 +7,7 @@
 import { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
 import { authService } from '@services/authService';
 import { identifyUser, resetUser } from '@services/analyticsService';
+import { resolveUserCurrency, setActiveCurrency } from '@utils/formatCurrency';
 
 // ── Initial state ─────────────────────────────────────────────────────────
 const initialState = {
@@ -64,13 +65,19 @@ export const AuthProvider = ({ children }) => {
     const verifyAuth = async () => {
       try {
         const { data } = await authService.getMe();
+        setActiveCurrency(resolveUserCurrency(data.data));
         dispatch({ type: 'AUTH_SUCCESS', payload: { user: data.data } });
       } catch {
+        setActiveCurrency('INR');
         dispatch({ type: 'AUTH_FAILURE', payload: null });
       }
     };
     verifyAuth();
   }, []);
+
+  useEffect(() => {
+    setActiveCurrency(resolveUserCurrency(state.user));
+  }, [state.user]);
 
   const readGuestData = () => {
     let guestCart = [];
@@ -100,6 +107,7 @@ export const AuthProvider = ({ children }) => {
 
       // Identify this user in PostHog for product analytics
       identifyUser(user);
+      setActiveCurrency(resolveUserCurrency(user));
 
       dispatch({ type: 'AUTH_SUCCESS', payload: { user } });
       return { success: true, user };
@@ -122,6 +130,7 @@ export const AuthProvider = ({ children }) => {
 
       // Identify this user in PostHog for product analytics
       identifyUser(user);
+      setActiveCurrency(resolveUserCurrency(user));
 
       dispatch({ type: 'AUTH_SUCCESS', payload: { user } });
       return { success: true };
@@ -137,6 +146,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       // Reset PostHog identity so the next session starts fresh
       resetUser();
+      setActiveCurrency('INR');
       dispatch({ type: 'AUTH_LOGOUT' });
     }
   }, []);
@@ -152,11 +162,13 @@ export const AuthProvider = ({ children }) => {
   // Direct auth injection (used after password reset — the server has
   // already set the session cookie, so there's nothing to store here).
   const loginWithData = useCallback((user) => {
+    setActiveCurrency(resolveUserCurrency(user));
     dispatch({ type: 'AUTH_SUCCESS', payload: { user } });
   }, []);
 
   const value = {
     ...state,
+    currency: resolveUserCurrency(state.user),
     login,
     register,
     logout,

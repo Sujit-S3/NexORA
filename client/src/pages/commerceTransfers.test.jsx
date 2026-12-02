@@ -55,6 +55,18 @@ beforeEach(() => {
 });
 
 describe('commerce list transfers', () => {
+  it('moves a signed-in wishlist variant through one server operation', async () => {
+    mocks.cartState.transferSavedItem = vi.fn().mockResolvedValue({ success: true });
+    mocks.wishlistState.syncWishlist = vi.fn();
+    mocks.wishlistState.wishlistItems = [{ ...product, wishlistItemId: 'wish-row', size: '',
+      variants: [{ _id: 'variant-blue', size: 'M', color: 'Blue', stock: 3 }] }];
+    render(<MemoryRouter><Wishlist /></MemoryRouter>);
+    fireEvent.change(screen.getByRole('combobox', { name: /size and color/i }), { target: { value: 'variant-blue' } });
+    fireEvent.click(screen.getByRole('button', { name: /add to cart/i }));
+    await waitFor(() => expect(mocks.cartState.transferSavedItem).toHaveBeenCalledWith('wish-row', 'cart', 'variant-blue'));
+    expect(mocks.removeFromWishlist).not.toHaveBeenCalled();
+    expect(mocks.addToCart).not.toHaveBeenCalled();
+  });
   it('keeps the cart item when saving to the wishlist fails', async () => {
     mocks.addToWishlist.mockResolvedValue({ success: false, message: 'Wishlist unavailable' });
 

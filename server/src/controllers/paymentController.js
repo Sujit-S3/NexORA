@@ -6,6 +6,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
 const paymentService = require('../services/paymentService');
+const recordCapture = require('../services/recordCapture');
 const { isRazorpayConfigured } = require('../services/razorpayClient');
 
 const toCheckoutPayload = (payment, razorpayOrder) => ({
@@ -26,12 +27,6 @@ const getPaymentConfig = asyncHandler(async (_req, res) => {
   });
 });
 
-// When two verify/webhook requests race on the same payment, MongoDB aborts
-// the losing transaction with a WriteConflict rather than letting its
-// findOneAndUpdate simply return null — this recognizes that case so it can
-// be treated the same as "already processed" instead of a raw 500.
-const isWriteConflict = (error) =>
-  (typeof error?.hasErrorLabel === 'function' && error.hasErrorLabel('TransientTransactionError')) || error?.codeName === 'WriteConflict';
 
 // @desc    Initiate a payment (creates a Razorpay order for online methods)
 // @route   POST /api/payments/initiate
@@ -55,6 +50,9 @@ const initiatePayment = asyncHandler(async (req, res) => {
   if (order.paymentInfo.status === 'paid') {
     throw ApiError.badRequest('Order is already paid');
   }
+  if (order.status === 'cancelled' || order.paymentInfo.status === 'refunded') {
+    throw ApiError.badRequest('This order can no longer accept payment');
+  }
 
   const method = order.paymentInfo.method;
 
@@ -64,25 +62,27 @@ const initiatePayment = asyncHandler(async (req, res) => {
 
   // A retry caused by a lost client response must reuse the already-created
   // Razorpay order instead of producing duplicate pending payment attempts.
-  const existingPayment = await Payment.findOne({
-    order: orderId,
-    user: req.user._id,
-    status: 'pending',
-    razorpayOrderId: { $ne: null },
-  }).sort({ createdAt: -1 });
-
-  if (existingPayment && method !== 'cod') {
-    return sendResponse(res, 200, 'Payment already initiated', toCheckoutPayload(existingPayment));
-  }
-
-  const payment = await Payment.create({
-    order: orderId,
-    user: req.user._id,
-    amount: order.totalPrice,
-    method,
-    status: 'pending',
+  const { payment, existing } = await mongoose.connection.transaction(async session => {
+    const current = await Order.findById(orderId).session(session);
+    if (!current || ['paid', 'refunded'].includes(current.paymentInfo.status) || current.status === 'cancelled') {
+      throw ApiError.badRequest('This order can no longer accept payment');
+    }
+    const previous = await Payment.findOne({ order: orderId, user: req.user._id,
+      status: { $in: ['pending', 'failed'] }, ...(method === 'cod' ? {} : { razorpayOrderId: { $ne: null } }),
+    }).sort({ createdAt: -1 }).session(session);
+    if (previous) {return { payment: previous, existing: true };}
+    const claimed = current.checkoutAttempt && await Payment.findById(current.checkoutAttempt).session(session);
+    if (claimed?.status === 'pending' && Date.now() - claimed.createdAt.getTime() < 120000) {
+      throw new ApiError(409, 'Payment is already starting. Check your order shortly.');
+    }
+    const [attempt] = await Payment.create([{ order: orderId, user: req.user._id,
+      amount: current.totalPrice, method, status: 'pending' }], { session });
+    current.checkoutAttempt = attempt._id;
+    await current.save({ session });
+    return { payment: attempt, existing: false };
   });
 
+  if (existing) {return sendResponse(res, 200, 'Payment already initiated', method === 'cod' ? payment : toCheckoutPayload(payment));}
   if (method === 'cod') {
     return sendResponse(res, 201, 'Payment initiated', payment);
   }
@@ -94,8 +94,12 @@ const initiatePayment = asyncHandler(async (req, res) => {
       receipt: payment.transactionId,
     });
 
-    payment.razorpayOrderId = razorpayOrder.id;
-    await payment.save();
+    await mongoose.connection.transaction(async session => {
+      const owner = await Order.exists({ _id: orderId, checkoutAttempt: payment._id,
+        status: { $ne: 'cancelled' }, 'paymentInfo.status': { $in: ['pending', 'failed'] } }).session(session);
+      if (!owner) {throw ApiError.badRequest('This payment attempt has expired');}
+      await Payment.updateOne({ _id: payment._id }, { razorpayOrderId: razorpayOrder.id }, { session });
+    });
 
     return sendResponse(res, 201, 'Payment initiated', toCheckoutPayload(payment, razorpayOrder));
   } catch (error) {
@@ -106,7 +110,7 @@ const initiatePayment = asyncHandler(async (req, res) => {
     
     if (error?.statusCode === 400 && error?.error?.description?.includes('maximum amount')) {
       failureReason = 'Amount exceeds maximum online transaction limit';
-      userMessage = 'Transaction limit exceeded. Please use VIP direct payment methods.';
+      userMessage = 'The order exceeds the gateway limit. Contact the store through your order page.';
     }
 
     payment.failureReason = failureReason;
@@ -139,79 +143,24 @@ const verifyPayment = asyncHandler(async (req, res) => {
     throw ApiError.forbidden('Not authorized to verify this payment');
   }
 
-  if (payment.status !== 'pending') {
-    throw ApiError.badRequest(`Payment is already ${payment.status}`);
+  if (payment.razorpayOrderId !== razorpayOrderId) {throw ApiError.badRequest('Order ID mismatch');}
+  if (!paymentService.verifyPaymentSignature({
+    orderId: payment.razorpayOrderId, paymentId: razorpayPaymentId, signature: razorpaySignature,
+  })) {throw ApiError.badRequest('Payment verification failed');}
+
+  if (payment.status === 'success' && payment.razorpayPaymentId === razorpayPaymentId) {
+    return sendResponse(res, 200, 'Payment already verified', { payment, order: await Order.findById(payment.order) });
   }
-
-  if (payment.razorpayOrderId !== razorpayOrderId) {
-    throw ApiError.badRequest('Order ID mismatch');
-  }
-
-  const isValidSignature = paymentService.verifyPaymentSignature({
-    orderId: razorpayOrderId,
-    paymentId: razorpayPaymentId,
-    signature: razorpaySignature,
-  });
-
-  if (!isValidSignature) {
-    await Payment.findOneAndUpdate(
-      { _id: paymentId, status: 'pending' },
-      {
-        status: 'failed',
-        failureReason: 'Signature verification failed',
-        razorpayPaymentId,
-      },
-    );
-    throw ApiError.badRequest('Payment verification failed');
-  }
-
-  const session = await mongoose.startSession();
+  if (!['pending', 'failed'].includes(payment.status)) {throw ApiError.badRequest('Payment already processed');}
+  let entity;
   try {
-    session.startTransaction();
-
-    // Atomic guard: only transitions a still-pending payment — protects
-    // against a concurrently replayed verify request double-processing it.
-    const updatedPayment = await Payment.findOneAndUpdate(
-      { _id: paymentId, status: 'pending' },
-      {
-        status: 'success',
-        razorpayPaymentId,
-        razorpaySignature,
-        gatewayResponse: { verifiedAt: new Date(), source: 'checkout-callback' },
-      },
-      { session, new: true },
-    );
-
-    if (!updatedPayment) {
-      await session.abortTransaction();
-      throw ApiError.badRequest('Payment already processed');
-    }
-
-    const order = await Order.findByIdAndUpdate(
-      updatedPayment.order,
-      {
-        'paymentInfo.status': 'paid',
-        'paymentInfo.transactionId': updatedPayment.transactionId,
-        'paymentInfo.paidAt': Date.now(),
-        status: 'processing',
-      },
-      { session, new: true },
-    );
-
-    await session.commitTransaction();
-
-    return sendResponse(res, 200, 'Payment verified successfully', { payment: updatedPayment, order });
-  } catch (error) {
-    if (session.inTransaction()) {
-      await session.abortTransaction();
-    }
-    if (isWriteConflict(error)) {
-      throw ApiError.badRequest('Payment already processed');
-    }
-    throw error;
-  } finally {
-    session.endSession();
+    entity = await paymentService.fetchPayment(razorpayPaymentId);
+  } catch {
+    throw new ApiError(503, 'Gateway confirmation is unavailable. Check order status before retrying.');
   }
+  if (entity?.id !== razorpayPaymentId) {throw ApiError.badRequest('Payment ID mismatch');}
+  const result = await recordCapture(payment._id, entity);
+  return sendResponse(res, 200, 'Payment verified successfully', result);
 });
 
 // @desc    Refund a successful payment via Razorpay
@@ -248,46 +197,26 @@ const refundPayment = asyncHandler(async (req, res) => {
     notes: { reason: reason || 'Refund issued by admin', orderId: payment.order.toString() },
   });
 
-  const session = await mongoose.startSession();
-  try {
-    session.startTransaction();
-
-    const updatedPayment = await Payment.findOneAndUpdate(
-      { _id: id, status: 'success' },
-      {
-        status: 'refunded',
-        refundedAt: new Date(),
-        refundId: refund.id,
-        gatewayResponse: { ...(payment.gatewayResponse || {}), refund },
-      },
-      { session, new: true },
-    );
-
-    if (!updatedPayment) {
-      await session.abortTransaction();
-      throw ApiError.badRequest('Payment already processed');
-    }
-
-    await Order.findByIdAndUpdate(
-      updatedPayment.order,
-      { 'paymentInfo.status': 'refunded' },
-      { session },
-    );
-
-    await session.commitTransaction();
-    return sendResponse(res, 200, 'Refund processed successfully', updatedPayment);
-  } catch (error) {
-    if (session.inTransaction()) {
-      await session.abortTransaction();
-    }
-    if (isWriteConflict(error)) {
-      throw ApiError.badRequest('Payment already processed');
-    }
-    throw error;
-  } finally {
-    session.endSession();
-  }
+  const result = await recordRefund(payment, refund);
+  return sendResponse(res, refund.status === 'processed' ? 200 : 202, 'Refund status received', result);
 });
+
+async function recordRefund(payment, refund) {
+  return mongoose.connection.transaction(async session => {
+    const current = await Payment.findById(payment._id).session(session);
+    if (current.status === 'refunded') {return current;}
+    if (current.status !== 'success') {throw ApiError.badRequest('Payment no longer refundable');}
+    current.refundId = refund.id;
+    current.gatewayResponse = { ...current.gatewayResponse, refund: { id: refund.id, status: refund.status } };
+    if (refund.status === 'processed') {
+      current.status = 'refunded';
+      current.refundedAt = new Date();
+      await Order.findByIdAndUpdate(current.order, { 'paymentInfo.status': 'refunded' }, { session });
+    }
+    await current.save({ session });
+    return current;
+  });
+}
 
 // @desc    Razorpay webhook — server-to-server payment reconciliation
 // @route   POST /api/payments/webhook
@@ -310,20 +239,8 @@ const handleWebhook = asyncHandler(async (req, res) => {
     const refundEntity = req.body?.payload?.refund?.entity;
     if (refundEntity?.payment_id) {
       const payment = await Payment.findOne({ razorpayPaymentId: refundEntity.payment_id });
-      // Only reconciles a payment still marked 'success' — if the admin's
-      // own refund request already flipped it to 'refunded', this is a
-      // benign duplicate webhook delivery.
-      if (payment && payment.status === 'success' && event === 'refund.processed') {
-        await Payment.findOneAndUpdate(
-          { _id: payment._id, status: 'success' },
-          {
-            status: 'refunded',
-            refundedAt: new Date(),
-            refundId: refundEntity.id,
-            gatewayResponse: { ...(payment.gatewayResponse || {}), refund: refundEntity },
-          },
-        );
-        await Order.findByIdAndUpdate(payment.order, { 'paymentInfo.status': 'refunded' });
+      if (payment && payment.status === 'success' && refundEntity.amount === Math.round(payment.amount * 100)) {
+        await recordRefund(payment, refundEntity);
       }
     }
     return res.status(200).json({ success: true });
@@ -338,63 +255,21 @@ const handleWebhook = asyncHandler(async (req, res) => {
 
   const payment = await Payment.findOne({ razorpayOrderId: paymentEntity.order_id });
 
-  // Idempotent by design: Razorpay may deliver the same event more than
-  // once, and the checkout-callback verify may have already resolved this
-  // payment. Only a still-pending payment is transitioned.
-  if (payment && payment.status === 'pending') {
-    if (event === 'payment.captured') {
-      const session = await mongoose.startSession();
-      try {
-        session.startTransaction();
-
-        const updatedPayment = await Payment.findOneAndUpdate(
-          { _id: payment._id, status: 'pending' },
-          {
-            status: 'success',
-            razorpayPaymentId: paymentEntity.id,
-            gatewayResponse: paymentEntity,
-          },
-          { session, new: true },
-        );
-
-        if (updatedPayment) {
-          await Order.findByIdAndUpdate(
-            updatedPayment.order,
-            {
-              'paymentInfo.status': 'paid',
-              'paymentInfo.transactionId': updatedPayment.transactionId,
-              'paymentInfo.paidAt': Date.now(),
-              status: 'processing',
-            },
-            { session },
-          );
-        }
-
-        await session.commitTransaction();
-      } catch (error) {
-        if (session.inTransaction()) {
-          await session.abortTransaction();
-        }
-        // A write conflict here just means the checkout-callback verify (or
-        // another webhook delivery) already resolved this payment — benign.
-        if (!isWriteConflict(error)) {
-          throw error;
-        }
-      } finally {
-        session.endSession();
-      }
-    } else if (event === 'payment.failed') {
-      await Payment.findOneAndUpdate(
+  if (payment && event === 'payment.captured' && payment.status !== 'refunded') {
+    await recordCapture(payment._id, paymentEntity);
+  } else if (payment && event === 'payment.failed') {
+    // A gateway order can have another attempt. Never overwrite a captured order.
+    await mongoose.connection.transaction(async (session) => {
+      const failed = await Payment.findOneAndUpdate(
         { _id: payment._id, status: 'pending' },
-        {
-          status: 'failed',
-          failureReason: 'Payment failed (webhook)',
-          razorpayPaymentId: paymentEntity.id,
-          gatewayResponse: paymentEntity,
-        },
+        { status: 'failed', failureReason: 'Payment failed (webhook)', razorpayPaymentId: paymentEntity.id },
+        { session },
       );
-      await Order.findByIdAndUpdate(payment.order, { 'paymentInfo.status': 'failed' });
-    }
+      if (failed) {
+        await Order.updateOne({ _id: payment.order, 'paymentInfo.status': 'pending' },
+          { 'paymentInfo.status': 'failed' }, { session });
+      }
+    });
   }
 
   // Always acknowledge quickly — Razorpay retries aggressively on non-2xx.

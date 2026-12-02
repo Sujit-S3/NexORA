@@ -1,5 +1,7 @@
 // NexORA — Order Controller
 const Order = require('../models/Order');
+const mongoose = require('mongoose');
+const { isRazorpayConfigured } = require('../services/razorpayClient');
 const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const Discount = require('../models/Discount');
@@ -19,13 +21,15 @@ const placeOrder = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Shipping address and payment method are required');
   }
 
-  let itemsToProcess = [];
+  if (!Order.schema.path('paymentInfo.method').enumValues.includes(paymentMethod)) {
+    throw ApiError.badRequest('Unsupported payment method');
+  }
+  if (paymentMethod !== 'cod' && (!req.user || !isRazorpayConfigured())) {
+    throw ApiError.badRequest('Online payments require sign-in and an available gateway.');
+  }
 
-  const mongoose = require('mongoose');
-  const session = await mongoose.startSession();
-  session.startTransaction();
-
-  try {
+  const placedOrder = await mongoose.connection.transaction(async (session) => {
+    let itemsToProcess = [];
     // Get user's cart or use client items for guest
     if (req.user) {
       const cart = await Cart.findOne({ user: req.user._id }).populate('items.product').session(session);
@@ -36,16 +40,17 @@ const placeOrder = asyncHandler(async (req, res) => {
         product: item.product,
         quantity: item.quantity,
         size: item.size || null,
+        color: item.color || '',
       }));
     } else {
       // Guest Checkout
-      if (!clientItems || clientItems.length === 0) {
+      if (!Array.isArray(clientItems) || clientItems.length === 0) {
         throw ApiError.badRequest('Cart is empty');
       }
       for (const item of clientItems) {
         const dbProduct = await Product.findById(item.product || item._id).session(session);
         if (!dbProduct) {throw ApiError.badRequest(`The product "${item.name || 'Unknown'}" no longer exists.`);}
-        itemsToProcess.push({ product: dbProduct, quantity: item.quantity, size: item.size || null });
+        itemsToProcess.push({ product: dbProduct, quantity: item.quantity, size: item.size || null, color: item.color || '' });
       }
     }
 
@@ -63,10 +68,13 @@ const placeOrder = asyncHandler(async (req, res) => {
       }
 
       let availableStock = product.stock;
-      if (item.size && product.variants && product.variants.length > 0) {
-        const variant = product.variants.find(v => v.size === item.size);
+      if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {throw ApiError.badRequest('Quantity must be a positive whole number');}
+      if (product.variants?.length) {
+        const variant = product.variants.find(v => v.size === item.size && (!item.color || v.color === item.color));
         if (!variant) {throw ApiError.badRequest(`Invalid size ${item.size} for ${product.name}.`);}
         availableStock = variant.stock;
+        item.color = variant.color || '';
+        item.variantId = variant._id;
       }
 
       if (availableStock === 0) {
@@ -85,6 +93,8 @@ const placeOrder = asyncHandler(async (req, res) => {
         price, // Securely calculated from DB
         quantity: item.quantity,
         size: item.size,
+        color: item.color,
+        variantId: item.variantId,
       });
 
       itemsPrice += price * item.quantity;
@@ -158,12 +168,13 @@ const placeOrder = asyncHandler(async (req, res) => {
     for (const item of itemsToProcess) {
       const productId = item.product._id || item.product;
       const dec = -item.quantity;
-      if (item.size) {
+      if (item.variantId) {
         // Decrease both total stock and the specific variant's stock
         const updatedProduct = await Product.findOneAndUpdate(
           { 
             _id: productId, 
-            variants: { $elemMatch: { size: item.size, stock: { $gte: item.quantity } } },
+            stock: { $gte: item.quantity },
+            variants: { $elemMatch: { _id: item.variantId, stock: { $gte: item.quantity } } },
           },
           { 
             $inc: { 
@@ -202,19 +213,11 @@ const placeOrder = asyncHandler(async (req, res) => {
       await Cart.findOneAndUpdate({ user: req.user._id }, { items: [] }, { session });
     }
 
-    await session.commitTransaction();
-    session.endSession();
-
-    // Emit journey event
-    const sessionId = req.headers['x-session-id'];
-    eventBus.emit(EVENTS.PURCHASE_COMPLETED, { userId: req.user ? req.user._id : null, sessionId, order: order[0] });
-
-    sendResponse(res, 201, 'Order placed successfully', order[0]);
-  } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
-    throw error;
-  }
+    return order[0];
+  });
+  const sessionId = req.headers['x-session-id'];
+  eventBus.emit(EVENTS.PURCHASE_COMPLETED, { userId: req.user ? req.user._id : null, sessionId, order: placedOrder });
+  sendResponse(res, 201, 'Order placed successfully', placedOrder);
 });
 
 // @desc    Get current user's orders
@@ -277,7 +280,7 @@ const cancelOrder = asyncHandler(async (req, res) => {
       if (item.size) {
         // Restore both total stock and the specific variant's stock
         await Product.findOneAndUpdate(
-          { _id: item.product, 'variants.size': item.size },
+          { _id: item.product, variants: { $elemMatch: item.variantId ? { _id: item.variantId } : { size: item.size } } },
           {
             $inc: {
               stock: item.quantity,

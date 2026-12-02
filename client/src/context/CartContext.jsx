@@ -3,7 +3,7 @@
 // Full cart logic implemented in Phase 4.
 
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
+import { createContext, useContext, useReducer, useEffect, useCallback, useState, useRef } from 'react';
 import { cartService } from '@services/cartService';
 import { productService } from '@services/productService';
 import { useAuth } from './AuthContext';
@@ -35,6 +35,10 @@ const cartReducer = (state, action) => {
             cartItemId: item._id, // keep original cart item ID if needed
             name: item.product.name,
             brand: item.product.brand,
+            images: item.product.images,
+            primaryImage: item.product.primaryImage,
+            galleryImages: item.product.galleryImages,
+            thumbnail: item.product.thumbnail,
             slug: item.product.slug,
             image: item.image || item.product.primaryImage?.url || item.product.images?.[0]?.url || item.product.image || '',
             price: item.price ?? (item.product.discountPrice !== null && item.product.discountPrice !== undefined ? item.product.discountPrice : item.product.price),
@@ -76,7 +80,10 @@ const CartContext = createContext(null);
 // ── Provider ──────────────────────────────────────────────────────────────
 export const CartProvider = ({ children }) => {
   const [state, dispatch] = useReducer(cartReducer, initialState);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
+  const owner = user?._id || 'guest';
+  const [loadedOwner, setLoadedOwner] = useState(null);
+  const syncVersion = useRef(null);
 
   const saveLocalCart = (items) => {
     // Repair missing prices for existing broken local items
@@ -105,25 +112,34 @@ export const CartProvider = ({ children }) => {
   };
 
   useEffect(() => {
+    if (authLoading) return;
     if (isAuthenticated) {
       fetchCart();
     } else {
       const localItems = getLocalCartItems();
       saveLocalCart(localItems);
+      setLoadedOwner(owner);
     }
-  // fetchCart is stable and this effect intentionally follows auth transitions.
+    return () => { syncVersion.current = Symbol('expired'); };
+  // Reload only when session hydration or the owner changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated]);
+  }, [authLoading, isAuthenticated, owner]);
 
   const fetchCart = useCallback(async () => {
+    const version = Symbol('cart request');
+    syncVersion.current = version;
     dispatch({ type: 'CART_LOADING' });
     try {
       const { data } = await cartService.getCart();
+      if (version !== syncVersion.current) return;
       dispatch({ type: 'SET_CART', payload: data.data || {} });
     } catch (error) {
+      if (version !== syncVersion.current) return;
       dispatch({ type: 'CART_ERROR', payload: error.message });
+    } finally {
+      if (version === syncVersion.current) setLoadedOwner(owner);
     }
-  }, []);
+  }, [owner]);
 
   const addToCart = useCallback(async (productOrId, quantity = 1, size = '', color = '') => {
     dispatch({ type: 'CART_LOADING' });
@@ -143,7 +159,7 @@ export const CartProvider = ({ children }) => {
       // Guest logic
       try {
         let productData = typeof productOrId === 'object' ? productOrId : null;
-        if (!productData) {
+        if (!productData || productData.isActive == null || productData.stock == null) {
           // Fallback fetch if only ID provided
           const { data: resData } = await productService.getById(productId);
           productData = resData.data;
@@ -295,6 +311,16 @@ export const CartProvider = ({ children }) => {
 
   const value = {
     ...state,
+    hydrating: authLoading || loadedOwner !== owner,
+    transferSavedItem: isAuthenticated ? async (sourceId, destination, variantId) => {
+      try {
+        await cartService.transfer(sourceId, destination, variantId);
+        await fetchCart();
+        return { success: true };
+      } catch (error) {
+        return { success: false, message: error.response?.data?.message || error.message };
+      }
+    } : null,
     fetchCart,
     addToCart,
     updateItem,

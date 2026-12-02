@@ -15,6 +15,7 @@ import {
 import { Link } from 'react-router-dom';
 import { getLuxuryFallback } from '../../utils/getLuxuryFallback';
 import { formatPrice } from '../../utils/formatPrice';
+import { useCurrency } from '@hooks/useCurrency';
 import { getProductImage } from './utils';
 
 function LuxuryProductCard({
@@ -28,6 +29,7 @@ function LuxuryProductCard({
   onToggleWishlist,
   product,
 }) {
+  useCurrency();
   const matchScore = Math.round(product?.matchScore || product?.score || product?.match || 0);
   const image = getProductImage(product, getLuxuryFallback);
   const availability = product?.availability || ((product?.stock || 0) > 0 ? 'In stock' : 'Sold out');

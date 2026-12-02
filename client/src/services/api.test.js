@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
 import api from './api';
+import { productService } from './productService';
+
+it('preserves the actual product photo as multipart data through Axios serialization', async () => {
+  const original = api.defaults.adapter;
+  const body = new FormData();
+  body.append('images', new File(['photo'], 'product.webp', { type: 'image/webp' }));
+  try {
+    api.defaults.adapter = async config => {
+      expect(config.data).toBe(body);
+      expect(config.data.get('images').name).toBe('product.webp');
+      return { config, status: 200, headers: {}, data: { success: true } };
+    };
+    await productService.uploadImages('product-id', body);
+  } finally { api.defaults.adapter = original; }
+});
 
 // Axios exposes registered interceptors on `.handlers` — grabbing the
 // rejection handler directly lets us test the error-normalization logic

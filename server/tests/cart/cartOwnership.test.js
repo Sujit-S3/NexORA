@@ -8,7 +8,7 @@ process.env.CLIENT_ORIGIN = 'http://localhost:5173';
 
 const mongoose = require('mongoose');
 const request = require('supertest');
-const { MongoMemoryServer } = require('mongodb-memory-server');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
 
 const app = require('../../src/app');
 const User = require('../../src/models/User');
@@ -18,7 +18,7 @@ const Cart = require('../../src/models/Cart');
 let mongod;
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
+  mongod = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   await mongoose.connect(mongod.getUri());
 }, 60000);
 
@@ -38,6 +38,22 @@ const loginAs = async (email) => {
 };
 
 describe('Cart ownership isolation', () => {
+  it('moves both ways atomically; a replay cannot add a second unit', async () => {
+    const product = await Product.create({ name: 'Transfer item', description: 'One transfer',
+      price: 100, stock: 5, category: new mongoose.Types.ObjectId() });
+    const cookie = await loginAs('transfer@nexora.test');
+    const added = await request(app).post('/api/cart/add').set('Cookie', cookie).send({ productId: product.id });
+    const move = (sourceId, destination) => request(app).post('/api/cart/transfer').set('Cookie', cookie).send({ sourceId, destination });
+    expect((await move(added.body.data.items[0]._id, 'wishlist')).status).toBe(200);
+    const user = await User.findOne({ email: 'transfer@nexora.test' });
+    expect(user.wishlist).toHaveLength(1);
+    expect((await Cart.findOne({ user: user.id })).items).toHaveLength(0);
+    const source = user.wishlist[0].id;
+    expect((await move(source, 'cart')).status).toBe(200);
+    expect((await move(source, 'cart')).status).toBe(409);
+    expect((await User.findById(user.id)).wishlist).toHaveLength(0);
+    expect((await Cart.findOne({ user: user.id })).items[0].quantity).toBe(1);
+  });
   it("a user's cart is invisible to a different logged-in user", async () => {
     const product = await Product.create({
       name: 'Shared Catalog Item',

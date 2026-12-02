@@ -11,12 +11,15 @@ import { paymentService } from '@services/paymentService';
 import { discountService } from '@services/discountService';
 import { userService } from '@services/userService';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
+import { productPhotos } from '../utils/productImages';
 import { formatPrice } from '../utils/formatPrice';
 import { openRazorpayCheckout } from '../utils/razorpay';
+import { useCurrency } from '@hooks/useCurrency';
 import api from '@services/api';
 
 export default function Checkout() {
-  const { items: cartItems, totalPrice: cartTotal, clearCart, addToCart } = useCart();
+  const activeCurrency = useCurrency();
+  const { items: cartItems, totalPrice: cartTotal, clearCart, fetchCart, addToCart, hydrating, error: cartError } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -134,11 +137,11 @@ export default function Checkout() {
   const orderCompletedRef = useRef(false);
 
   useEffect(() => {
-    if (orderCompletedRef.current) return;
+    if (orderCompletedRef.current || hydrating || cartError) return;
     if (!cartItems || cartItems.length === 0) {
       navigate('/cart');
     }
-  }, [cartItems, navigate]);
+  }, [cartItems, navigate, hydrating, cartError]);
 
   // Fetch AI checkout suggestions when entering Step 2
   useEffect(() => {
@@ -153,7 +156,7 @@ export default function Checkout() {
   }, [aiSuggestions.length, cartItems, step]);
 
   if (!cartItems || cartItems.length === 0) {
-    return null;
+    return <p className="section container-app" role="status">{cartError || (orderCompletedRef.current ? 'Finishing checkout…' : 'Loading your cart…')}</p>;
   }
 
   // Delivery Options
@@ -243,12 +246,16 @@ export default function Checkout() {
       const { data: orderData } = await orderService.placeOrder(orderPayload);
       const orderId = orderData.data._id;
 
+      orderCompletedRef.current = true;
+      // Server order placement already cleared the signed-in cart atomically.
+      // A second DELETE here could remove items added in another tab.
+      if (user) await fetchCart();
+      else await clearCart();
+      sessionStorage.removeItem('nexora_discount_code');
       if (payment === 'cod') {
-        orderCompletedRef.current = true;
-        await clearCart();
-        sessionStorage.removeItem('nexora_discount_code');
         setLoading(false);
-        navigate(`/order-success?orderId=${orderId}`);
+        if (user) navigate(`/order-success?orderId=${orderId}`);
+        else navigate('/guest-receipt', { replace: true, state: { reference: orderData.data.orderNumber, total: orderData.data.totalPrice } });
         return;
       }
 
@@ -263,8 +270,6 @@ export default function Checkout() {
       }
 
       const { _id: paymentId, razorpayOrderId, razorpayKeyId, amount, currency } = initData.data;
-      setLoading(false);
-
       openRazorpayCheckout({
         razorpayKeyId,
         razorpayOrderId,
@@ -279,9 +284,6 @@ export default function Checkout() {
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
             });
-            orderCompletedRef.current = true;
-            await clearCart();
-            sessionStorage.removeItem('nexora_discount_code');
             navigate(`/order-success?orderId=${orderId}`);
           } catch {
             navigate(`/payment-failure?orderId=${orderId}&paymentId=${paymentId}`);
@@ -474,7 +476,7 @@ export default function Checkout() {
                                   {aiSuggestions.map(p => (
                                     <div key={p._id} className="shrink-0 w-[180px] rounded-lg overflow-hidden" style={{ border: `1px solid ${BORD}`, background: isDark ? '#111' : '#fff' }}>
                                       <div className="h-28 flex items-center justify-center p-3" style={{ background: isDark ? '#0d0d0d' : '#f5f0e8' }}>
-                                        <img src={p.primaryImage?.url || p.images?.[0]?.url || getLuxuryFallback(p.category?.name || p.category || 'default')} alt={p.name} className="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getLuxuryFallback(p.category?.name || p.category || 'default'); }} />
+                                        <img src={productPhotos(p)[0]?.url || getLuxuryFallback(p.category?.name || p.category || 'default')} alt={p.name} className="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getLuxuryFallback(p.category?.name || p.category || 'default'); }} />
                                       </div>
                                       <div className="p-3">
                                         <p className="text-[8px] uppercase tracking-widest mb-0.5" style={{ color: SUB }}>{p.brand}</p>
@@ -579,7 +581,7 @@ export default function Checkout() {
                         <div className="flex flex-col gap-4">
                           {cartItems.map(item => (
                             <div key={item._id} className="flex items-center gap-4">
-                              <img loading="lazy" src={item.image || getLuxuryFallback(item.category?.name || item.category || 'default')} alt={item.name} className="w-16 h-16 object-contain rounded" style={{ background: isDark ? '#111' : '#F2EDE4' }} onError={(e) => {
+                              <img loading="lazy" src={productPhotos(item, [item.image])[0]?.url || getLuxuryFallback()} alt={item.name} className="w-16 h-16 object-contain rounded" style={{ background: isDark ? '#111' : '#F2EDE4' }} onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = getLuxuryFallback(item.category?.name || item.category || 'default');
                               }} />
@@ -689,10 +691,16 @@ export default function Checkout() {
                 {discountError && <p className="text-red-500 text-[11px] mt-2">{discountError}</p>}
               </div>
 
-              <div className="flex justify-between items-end mb-8">
+              <div className="flex justify-between items-end mb-2">
                 <span className="text-[14px] font-medium">Total</span>
                 <span className="text-3xl font-medium tracking-tight">{formatPrice(finalTotal)}</span>
               </div>
+              {activeCurrency !== 'INR' && (
+                <p className="text-[11px] mb-6 text-right" style={{ color: SUB }}>
+                  Estimated in {activeCurrency}. Final charge settles at {formatPrice(finalTotal, 'INR')}.
+                </p>
+              )}
+              {activeCurrency === 'INR' && <div className="mb-6" />}
 
               <button 
                 type="submit" form="checkout-form" disabled={loading}

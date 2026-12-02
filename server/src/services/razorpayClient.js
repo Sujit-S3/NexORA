@@ -5,7 +5,9 @@
 let client = null;
 
 const isRazorpayConfigured = () =>
-  Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+  /^rzp_(test|live)_[a-z\d_]+$/i.test(process.env.RAZORPAY_KEY_ID || '') &&
+  Boolean(process.env.RAZORPAY_KEY_SECRET?.trim()) &&
+  (process.env.NODE_ENV !== 'production' || Boolean(process.env.RAZORPAY_WEBHOOK_SECRET?.trim()));
 
 const getRazorpayClient = () => {
   if (!isRazorpayConfigured()) {

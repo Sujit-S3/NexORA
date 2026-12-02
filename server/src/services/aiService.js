@@ -32,7 +32,6 @@ if (!GOOGLE_API_KEY) {
   console.error('[AI SERVICE] CRITICAL: GEMINI_API_KEY is missing.');
 } else {
   console.log('[AI SERVICE] Environment Loaded');
-  console.log(`[AI SERVICE] API Loaded. Key Length: ${GOOGLE_API_KEY.length}`);
 }
 
 // ── V10 Model Router (Rule 7) ────────────────────────────────────────────────

@@ -2,8 +2,11 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { orderService } from '@services/orderService';
 import Spinner from '@components/common/Spinner';
+import { useCurrency } from '@hooks/useCurrency';
+import { formatPrice } from '../utils/formatPrice';
 
 const Orders = () => {
+  const currency = useCurrency();
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -67,7 +70,7 @@ const Orders = () => {
 
               <div className="text-left md:text-right w-full md:w-auto">
                 <p className="text-[#6B7280] dark:text-[#9CA3AF] text-sm mb-1">Total</p>
-                <p className="font-bold text-xl text-[#111827] dark:text-[#F5F5F5] mb-3">₹{order.totalPrice}</p>
+                <p className="font-bold text-xl text-[#111827] dark:text-[#F5F5F5] mb-3">{formatPrice(order.totalPrice, currency)}</p>
                 <Link to={`/orders/${order._id}`} className="inline-flex w-full md:w-auto items-center justify-center px-4 py-2 bg-white/5 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-full hover:shadow-[0_4px_20px_rgba(212,175,55,0.2)] transition-all text-sm font-medium">View Details</Link>
               </div>
             </div>

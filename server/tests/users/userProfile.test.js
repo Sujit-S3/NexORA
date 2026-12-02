@@ -92,6 +92,18 @@ describe('PUT /api/users/profile', () => {
     const res = await request(app).put('/api/users/profile').send({ name: 'Nope' });
     expect(res.status).toBe(401);
   });
+
+  it('auto-syncs currency when countryCode is updated without an explicit currency', async () => {
+    const { token } = await buildUser({ countryCode: '+91', currency: 'INR' });
+    const res = await request(app)
+      .put('/api/users/profile')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ countryCode: '+44', mobile: '7911123456' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.countryCode).toBe('+44');
+    expect(res.body.data.currency).toBe('GBP');
+  });
 });
 
 describe('POST /api/users/avatar', () => {

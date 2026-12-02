@@ -3,9 +3,11 @@ import { motion } from 'framer-motion';
 import { Award, CheckCircle, Minus, ShoppingBag, X } from 'lucide-react';
 import { getLuxuryFallback } from '../../utils/getLuxuryFallback';
 import { formatPrice } from '../../utils/formatPrice';
+import { useCurrency } from '@hooks/useCurrency';
 import { getProductImage } from './utils';
 
 function CompareTable({ data, onAddCart, onClose }) {
+  useCurrency();
   if (!data) return null;
 
   const { cons, products = [], pros, rows = [], verdict } = data;

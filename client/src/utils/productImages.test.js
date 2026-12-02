@@ -2,10 +2,17 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_PRODUCT_IMAGE_BYTES,
   isRealProductImage,
+  productPhotos,
   validateProductImages,
 } from './productImages';
 
 describe('validateProductImages', () => {
+  it('uses real gallery and variant photos behind a generated primary and deduplicates them', () => {
+    const gallery = { url: '/catalog/watch.webp' };
+    expect(productPhotos({ primaryImage: { url: '/assets/luxury/generated/watch.svg' },
+      images: [gallery], galleryImages: [gallery], variants: [{ image: '/catalog/blue.webp' }] }))
+      .toEqual([gallery, { url: '/catalog/blue.webp' }]);
+  });
   it('accepts supported product images within the size and slot limits', () => {
     const files = [
       new File(['jpeg'], 'front.jpg', { type: 'image/jpeg' }),

@@ -103,9 +103,9 @@ export const WishlistProvider = ({ children }) => {
       }
     } else {
       const local = getLocalWishlist();
-      const localIndex = local.findIndex(item => sameId(item._id, product._id));
+      const localIndex = local.findIndex(item => sameId(item._id, product._id) && (item.size || '') === size && (item.color || '') === color);
       if (localIndex === -1) {
-        local.push({ ...product, size, color });
+        local.push({ ...product, size, color, wishlistItemId: crypto.randomUUID() });
       } else {
         local[localIndex] = { ...local[localIndex], ...product, size, color };
       }
@@ -114,16 +114,16 @@ export const WishlistProvider = ({ children }) => {
     }
   };
 
-  const removeFromWishlist = async (productId) => {
+  const removeFromWishlist = async (productId, itemId) => {
     if (!productId) return { success: false, message: 'Product ID is required' };
 
     if (isAuthenticated) {
       try {
         setLoading(true);
         setError(null);
-        await wishlistService.removeFromWishlist(productId);
+        await wishlistService.removeFromWishlist(productId, itemId);
         // Instant UI update
-        setWishlistItems((prev) => prev.filter((item) => !sameId(item._id, productId)));
+        setWishlistItems((prev) => prev.filter((item) => !sameId(item._id, productId) || (itemId && item.wishlistItemId !== itemId)));
         return { success: true };
       } catch (err) {
         const message = err.response?.data?.message || err.message || 'Failed to remove from wishlist';
@@ -137,7 +137,7 @@ export const WishlistProvider = ({ children }) => {
       }
     } else {
       const local = getLocalWishlist();
-      saveLocalWishlist(local.filter((item) => !sameId(item._id, productId)));
+      saveLocalWishlist(local.filter((item) => !sameId(item._id, productId) || (itemId && item.wishlistItemId !== itemId)));
       return { success: true };
     }
   };

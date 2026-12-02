@@ -8,8 +8,10 @@ import MainLogo from '../components/common/MainLogo';
 import api from '../services/api';
 
 import { formatPrice } from '../utils/formatPrice';
+import { useCurrency } from '@hooks/useCurrency';
 import { getSessionId } from '../hooks/usePreferenceTracking';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
+import { productPhotos } from '../utils/productImages';
 import SEO from '../components/common/SEO';
 
 /* ─── STATIC DATA ─────────────────────────────────────────── */
@@ -60,6 +62,7 @@ const NOrb = ({ size = 100, isDark }) => (
 
 /* ─── DYNAMIC ROW COMPONENTS ───────────────────────────────── */
 const DynamicProductRow = ({ title, products, isDark, CARD, BORD, TEXT, SUB }) => {
+  useCurrency();
   const [carIdx, setCarIdx] = useState(0);
   
   if (!products || products.length === 0) return null;
@@ -102,7 +105,7 @@ const DynamicProductRow = ({ title, products, isDark, CARD, BORD, TEXT, SUB }) =
                 
                 <div className="h-32 mb-3 relative flex items-center justify-center">
                   <img loading="lazy"
-                    src={p.primaryImage?.url || p.images?.[0]?.url || (p.slug ? `/assets/luxury/generated/${p.slug}.svg` : '/assets/luxury/fallbacks/default-luxury.webp')} alt={p.name}
+                    src={productPhotos(p)[0]?.url || getLuxuryFallback()} alt={p.name}
                     className="max-w-full max-h-full object-contain transition-transform duration-700 group-hover:scale-105"
                     style={{ mixBlendMode: isDark ? 'lighten' : 'multiply' }}
                    onError={(e) => {

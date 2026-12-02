@@ -4,10 +4,13 @@ import { ChevronLeft, ChevronRight, Send, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LUXURY_COLLECTIONS } from './constants';
 import { getLuxuryFallback } from '../../utils/getLuxuryFallback';
+import { productPhotos } from '../../utils/productImages';
 import { formatPrice } from '../../utils/formatPrice';
+import { useCurrency } from '@hooks/useCurrency';
 import SuggestionBar from './SuggestionBar';
 
 function DiscoveryProductRow({ products = [], title }) {
+  useCurrency();
   const [start, setStart] = useState(0);
   if (!products.length) return null;
 
@@ -46,7 +49,7 @@ function DiscoveryProductRow({ products = [], title }) {
             <div className="mb-3 flex h-32 items-center justify-center rounded-xl bg-[#F8F7F3] dark:bg-[#111]">
               <img
                 loading="lazy"
-                src={product.image || product.images?.[0]?.url || getLuxuryFallback(product.category?.name)}
+                src={productPhotos(product)[0]?.url || getLuxuryFallback()}
                 alt={product.name}
                 className="h-full w-full object-contain p-3"
                 onError={event => {

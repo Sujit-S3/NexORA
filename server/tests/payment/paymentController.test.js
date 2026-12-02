@@ -96,7 +96,7 @@ describe('POST /api/payments/verify', () => {
 
     const reloadedPayment = await Payment.findById(payment._id);
     const reloadedOrder = await Order.findById(order._id);
-    expect(reloadedPayment.status).toBe('failed');
+    expect(reloadedPayment.status).toBe('pending');
     expect(reloadedOrder.paymentInfo.status).not.toBe('paid');
   });
 
@@ -104,6 +104,9 @@ describe('POST /api/payments/verify', () => {
     const { token, order, payment, razorpayOrderId } = await buildFixtures();
     const razorpayPaymentId = `pay_${crypto.randomBytes(8).toString('hex')}`;
     const signature = hmac(`${razorpayOrderId}|${razorpayPaymentId}`);
+    jest.spyOn(gatewayService, 'fetchPayment').mockResolvedValue({
+      id: razorpayPaymentId, order_id: razorpayOrderId, status: 'captured', amount: 115000, currency: 'INR',
+    });
 
     const res = await request(app)
       .post('/api/payments/verify')
@@ -146,6 +149,9 @@ describe('POST /api/payments/verify', () => {
     const { token, order, payment, razorpayOrderId } = await buildFixtures();
     const razorpayPaymentId = `pay_${crypto.randomBytes(8).toString('hex')}`;
     const signature = hmac(`${razorpayOrderId}|${razorpayPaymentId}`);
+    jest.spyOn(gatewayService, 'fetchPayment').mockResolvedValue({
+      id: razorpayPaymentId, order_id: razorpayOrderId, status: 'captured', amount: 115000, currency: 'INR',
+    });
 
     const body = {
       paymentId: payment._id.toString(),
@@ -160,7 +166,7 @@ describe('POST /api/payments/verify', () => {
     ]);
 
     const statuses = [resA.status, resB.status].sort();
-    expect(statuses).toEqual([200, 400]);
+    expect(statuses).toEqual([200, 200]);
 
     const reloadedOrder = await Order.findById(order._id);
     expect(reloadedOrder.paymentInfo.status).toBe('paid');
@@ -168,6 +174,21 @@ describe('POST /api/payments/verify', () => {
 });
 
 describe('Razorpay payment initiation', () => {
+  it.each(['card', 'upi', 'netbanking', 'wallet'])('accepts a signed %s capture followed by the browser callback', async method => {
+    const { token, order, payment, razorpayOrderId } = await buildFixtures();
+    const entity = { id: 'pay_captured', order_id: razorpayOrderId, method, amount: 115000, currency: 'INR', status: 'captured' };
+    const raw = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity } } });
+    const signature = crypto.createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET).update(raw).digest('hex');
+    const webhook = await request(app).post('/api/payments/webhook').set('Content-Type', 'application/json')
+      .set('X-Razorpay-Signature', signature).send(raw);
+    expect(webhook.status).toBe(200);
+    const callback = await request(app).post('/api/payments/verify').set('Authorization', `Bearer ${token}`).send({
+      paymentId: payment.id, razorpay_order_id: razorpayOrderId, razorpay_payment_id: entity.id,
+      razorpay_signature: hmac(`${razorpayOrderId}|${entity.id}`),
+    });
+    expect(callback.status).toBe(200);
+    expect((await Order.findById(order.id)).paymentInfo.status).toBe('paid');
+  });
   it('reports online payment capability without exposing a key', async () => {
     const res = await request(app).get('/api/payments/config');
 

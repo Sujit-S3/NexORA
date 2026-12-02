@@ -6,16 +6,21 @@
 const crypto = require('crypto');
 const { getRazorpayClient } = require('./razorpayClient');
 
+const requireRazorpayClient = () => {
+  const razorpay = getRazorpayClient();
+  if (!razorpay) {
+    throw new Error('Razorpay is not configured');
+  }
+  return razorpay;
+};
+
 /**
  * Creates a Razorpay Order, required before opening the Checkout widget.
  * @param {object} params - { amount (major units, e.g. rupees), currency, receipt }
  * @returns {Promise<object>} Razorpay order object (contains order.id)
  */
 const createRazorpayOrder = async ({ amount, currency = 'INR', receipt }) => {
-  const razorpay = getRazorpayClient();
-  if (!razorpay) {
-    throw new Error('Razorpay is not configured');
-  }
+  const razorpay = requireRazorpayClient();
 
   // Razorpay expects the smallest currency unit (paise for INR).
   const amountInPaise = Math.round(amount * 100);
@@ -29,6 +34,7 @@ const createRazorpayOrder = async ({ amount, currency = 'INR', receipt }) => {
 
 /** Constant-time hex string comparison (avoids leaking match length via timing). */
 const timingSafeEqualHex = (a, b) => {
+  if (typeof b !== 'string' || !/^[a-f\d]{64}$/i.test(b)) {return false;}
   const bufA = Buffer.from(String(a), 'hex');
   const bufB = Buffer.from(String(b), 'hex');
   if (bufA.length !== bufB.length) {
@@ -84,21 +90,20 @@ const verifyWebhookSignature = ({ rawBody, signature }) => {
  * @returns {Promise<object>} Razorpay refund object (contains refund.id, status)
  */
 const processRefund = async ({ razorpayPaymentId, amount, notes }) => {
-  const razorpay = getRazorpayClient();
-  if (!razorpay) {
-    throw new Error('Razorpay is not configured');
-  }
+  const razorpay = requireRazorpayClient();
 
   const amountInPaise = Math.round(amount * 100);
 
   return razorpay.payments.refund(razorpayPaymentId, {
     amount: amountInPaise,
+    receipt: 'full-' + razorpayPaymentId,
     speed: 'normal',
     notes,
   });
 };
 
 module.exports = {
+  fetchPayment: (id) => requireRazorpayClient().payments.fetch(id),
   createRazorpayOrder,
   verifyPaymentSignature,
   verifyWebhookSignature,

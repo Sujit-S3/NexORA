@@ -11,16 +11,21 @@ import api from '@services/api';
 import { getSessionId } from '../hooks/usePreferenceTracking';
 import { Activity } from 'lucide-react';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
+import { productPhotos } from '../utils/productImages';
 import { formatPrice } from '../utils/formatPrice';
+import { useCurrency } from '@hooks/useCurrency';
 
 export default function Cart() {
+  useCurrency();
   const { 
     items: cartItems = [], 
     removeItem: removeFromCart, 
+    transferSavedItem,
+    hydrating, error: cartError, fetchCart,
     updateItem: updateQuantity, 
     totalPrice: cartTotal = 0
   } = useCart();
-  const { addToWishlist } = useWishlist();
+  const { addToWishlist, syncWishlist } = useWishlist();
   const [transferError, setTransferError] = useState('');
 
   const navigate = useNavigate();
@@ -36,6 +41,12 @@ export default function Cart() {
 
   const handleMoveToWishlist = async (item) => {
     setTransferError('');
+    if (transferSavedItem) {
+      const result = await transferSavedItem(item.cartItemId, 'wishlist');
+      syncWishlist();
+      if (!result.success) setTransferError(result.message);
+      return;
+    }
     const wishlistResult = await addToWishlist(item, item.size || '', item.color || '');
     if (!wishlistResult?.success) {
       setTransferError(wishlistResult?.message || 'Could not move this item to your wishlist. Your cart was not changed.');
@@ -126,6 +137,8 @@ export default function Cart() {
   const ACC  = isDark ? '#D4AF37' : '#C9A96E';
 
   // ── EMPTY STATE ──
+  if (hydrating) return <p role="status" className="section container-app">Loading your cart…</p>;
+  if (cartError && !cartItems.length) return <div className="section container-app"><p role="alert">{cartError}</p><button onClick={fetchCart}>Retry</button></div>;
   if (cartItems.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center pt-20" style={{ background: BG }}>
@@ -187,7 +200,7 @@ export default function Cart() {
 
                     {/* Image */}
                     <Link to={`/product/${item.slug || item._id}`} className="w-full sm:w-40 h-40 rounded-xl flex items-center justify-center shrink-0 overflow-hidden" style={{ background: isDark ? '#111' : '#F2EDE4' }}>
-                      <img loading="lazy" src={item.image || getLuxuryFallback(item.category?.name || item.category || 'default')} alt={item.name} className="w-full h-full object-contain p-4 mix-blend-multiply dark:mix-blend-normal group-hover:scale-110 transition-transform duration-700" onError={(e) => {
+                      <img loading="lazy" src={productPhotos(item, [item.image])[0]?.url || getLuxuryFallback()} alt={item.name} className="w-full h-full object-contain p-4 mix-blend-multiply dark:mix-blend-normal group-hover:scale-110 transition-transform duration-700" onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = getLuxuryFallback(item.category?.name || item.category || 'default');
                       }} />
@@ -419,7 +432,7 @@ export default function Cart() {
                         recommendations.map(r => (
                           <Link key={r._id} to={`/product/${r.slug}`} className="flex items-center gap-4 group">
                             <div className="w-16 h-16 rounded flex items-center justify-center bg-[#111] shrink-0 border border-white/5 group-hover:border-[#D4AF37]/50 transition-colors">
-                              <img loading="lazy" src={r.primaryImage?.url || r.images?.[0]?.url || getLuxuryFallback(r.category?.name || r.category || 'default')} alt="" className="w-10 h-10 object-contain" onError={(e) => {
+                              <img loading="lazy" src={productPhotos(r)[0]?.url || getLuxuryFallback(r.category?.name || r.category || 'default')} alt="" className="w-10 h-10 object-contain" onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = getLuxuryFallback(r.category?.name || r.category || 'default');
                               }} />

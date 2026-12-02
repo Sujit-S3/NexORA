@@ -28,7 +28,7 @@ const errorHandler = (err, req, res, next) => {
   // ── Mongoose: Validation error ───────────────────────────────────────
   if (err.name === 'ValidationError') {
     const errors = Object.values(err.errors).map((e) => e.message);
-    error = ApiError.badRequest('Validation failed', errors);
+    error = ApiError.badRequest(errors.join('. ') || 'Validation failed', errors);
   }
 
   // ── JWT errors ───────────────────────────────────────────────────────

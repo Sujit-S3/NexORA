@@ -1,6 +1,7 @@
 const slugify = require('slugify');
 const Product = require('../models/Product');
 const Category = require('../models/Category');
+const SizeChart = require('../models/SizeChart');
 
 const CATEGORIES = [
   { name: 'Fashion', slug: 'fashion', description: 'Luxury designer clothing and footwear' },
@@ -10,6 +11,238 @@ const CATEGORIES = [
   { name: 'Lifestyle', slug: 'lifestyle', description: 'Premium home and personal care' },
   { name: 'Luxury Gifts', slug: 'luxury-gifts', description: 'Curated premium gift collections' },
 ];
+
+const SIZE_CHARTS = [
+  {
+    key: 'mensTops',
+    name: "Men's Tops - Standard Size Guide",
+    measurementType: 'clothing',
+    columns: ['Size', 'Chest (in)', 'Shoulder (in)', 'Length (in)'],
+    rows: [
+      { label: 'XS', measurements: { 'Chest (in)': '34', 'Shoulder (in)': '16.5', 'Length (in)': '26' } },
+      { label: 'S', measurements: { 'Chest (in)': '36', 'Shoulder (in)': '17', 'Length (in)': '27' } },
+      { label: 'M', measurements: { 'Chest (in)': '38-40', 'Shoulder (in)': '17.5', 'Length (in)': '28' } },
+      { label: 'L', measurements: { 'Chest (in)': '42-44', 'Shoulder (in)': '18', 'Length (in)': '29' } },
+      { label: 'XL', measurements: { 'Chest (in)': '46', 'Shoulder (in)': '18.5', 'Length (in)': '30' } },
+      { label: 'XXL', measurements: { 'Chest (in)': '48', 'Shoulder (in)': '19', 'Length (in)': '31' } },
+    ],
+    howToMeasure: 'Measure under your arms at the fullest part of your chest. Keep the tape level.',
+    fitRecommendation: 'Our tops run true to size for a tailored fit. For a relaxed fit, we recommend sizing up.',
+  },
+  {
+    key: 'womensTops',
+    name: "Women's Tops - Standard Size Guide",
+    measurementType: 'clothing',
+    columns: ['Size', 'Bust (in)', 'Waist (in)', 'Length (in)'],
+    rows: [
+      { label: 'XS', measurements: { 'Bust (in)': '32', 'Waist (in)': '24', 'Length (in)': '24' } },
+      { label: 'S', measurements: { 'Bust (in)': '34', 'Waist (in)': '26', 'Length (in)': '25' } },
+      { label: 'M', measurements: { 'Bust (in)': '36', 'Waist (in)': '28', 'Length (in)': '26' } },
+      { label: 'L', measurements: { 'Bust (in)': '38', 'Waist (in)': '30', 'Length (in)': '27' } },
+      { label: 'XL', measurements: { 'Bust (in)': '40', 'Waist (in)': '32', 'Length (in)': '28' } },
+      { label: 'XXL', measurements: { 'Bust (in)': '42', 'Waist (in)': '34', 'Length (in)': '29' } },
+    ],
+    howToMeasure: 'Measure around the fullest part of your bust and your natural waistline.',
+    fitRecommendation: 'True to size. Designed for an elegant, contouring silhouette.',
+  },
+  {
+    key: 'bottoms',
+    name: 'Belts & Waist - Standard Size Guide',
+    measurementType: 'bottoms',
+    columns: ['Size', 'Waist (in)', 'Length (cm)'],
+    rows: [
+      { label: '28', measurements: { 'Waist (in)': '28', 'Length (cm)': '85' } },
+      { label: '30', measurements: { 'Waist (in)': '30', 'Length (cm)': '90' } },
+      { label: '32', measurements: { 'Waist (in)': '32', 'Length (cm)': '95' } },
+      { label: '34', measurements: { 'Waist (in)': '34', 'Length (cm)': '100' } },
+      { label: '36', measurements: { 'Waist (in)': '36', 'Length (cm)': '105' } },
+      { label: '38', measurements: { 'Waist (in)': '38', 'Length (cm)': '110' } },
+    ],
+    howToMeasure: 'Measure around your waist where you wear your belt or trousers.',
+    fitRecommendation: 'Choose one size above your trouser waist for effortless buckle adjustment.',
+  },
+  {
+    key: 'footwear',
+    name: 'Footwear - Standard Size Guide',
+    measurementType: 'footwear',
+    columns: ['UK Size', 'US Size', 'EU Size', 'Foot Length (cm)'],
+    rows: [
+      { label: 'UK 6', measurements: { 'US Size': '7', 'EU Size': '40', 'Foot Length (cm)': '24.6' } },
+      { label: 'UK 7', measurements: { 'US Size': '8', 'EU Size': '41', 'Foot Length (cm)': '25.4' } },
+      { label: 'UK 8', measurements: { 'US Size': '9', 'EU Size': '42', 'Foot Length (cm)': '26.2' } },
+      { label: 'UK 9', measurements: { 'US Size': '10', 'EU Size': '43', 'Foot Length (cm)': '27.1' } },
+      { label: 'UK 10', measurements: { 'US Size': '11', 'EU Size': '44', 'Foot Length (cm)': '27.9' } },
+      { label: 'UK 11', measurements: { 'US Size': '12', 'EU Size': '45', 'Foot Length (cm)': '28.8' } },
+      { label: 'UK 12', measurements: { 'US Size': '13', 'EU Size': '46', 'Foot Length (cm)': '29.6' } },
+    ],
+    howToMeasure: 'Measure from the tip of your longest toe to the back of your heel.',
+    fitRecommendation: 'Luxury footwear tends to run slightly narrow. Consider half a size up for wider feet.',
+  },
+  {
+    key: 'scarves',
+    name: 'Scarves - Length Size Guide',
+    measurementType: 'clothing',
+    columns: ['Size', 'Length (m)'],
+    rows: [
+      { label: '2 Meters', measurements: { 'Length (m)': '2.0' } },
+      { label: '2.5 Meters', measurements: { 'Length (m)': '2.5' } },
+      { label: '3 Meters', measurements: { 'Length (m)': '3.0' } },
+    ],
+    howToMeasure: 'Measurement indicates the full length of the scarf from end to end.',
+    fitRecommendation: '2 meters suits a classic drape; 3 meters allows layered wraps.',
+  },
+  {
+    key: 'oneSize',
+    name: 'Accessories - One Size',
+    measurementType: 'watches',
+    columns: ['Size', 'Dimensions'],
+    rows: [
+      { label: 'OS', measurements: { Dimensions: 'Standard Universal Fit' } },
+    ],
+    howToMeasure: 'Standard universal luxury sizing.',
+    fitRecommendation: 'Designed as a universal fit.',
+  },
+];
+
+// Maps each product slug to its real local image under client/public/assets/luxury/
+const PRODUCT_IMAGE_MAP = {
+  'gucci-wool-cashmere-jacket': '/assets/luxury/fashion/gucci_jacket.png',
+  'prada-re-nylon-sneakers': '/assets/luxury/fashion/prada_sneakers.png',
+  'versace-medusa-silk-shirt': '/assets/luxury/fashion/versace_silk_shirt.png',
+  'balenciaga-triple-s-sneakers': '/assets/luxury/fashion/balenciaga_triple_s.png',
+  'louis-vuitton-monogram-belt': '/assets/luxury/fashion/lv_monogram_belt.png',
+  'dior-b23-high-top-sneakers': '/assets/luxury/fashion/dior_b23.png',
+  'hermes-cashmere-scarf': '/assets/luxury/fashion/hermes_scarf.png',
+  'nike-air-jordan-1-retro-high-og': '/assets/luxury/fashion/jordan_1_chicago.png',
+  'off-white-industrial-belt': '/assets/luxury/fashion/offwhite_industrial_belt.png',
+  'moncler-grenoble-down-jacket': '/assets/luxury/fashion/moncler_grenoble_jacket.png',
+  'chanel-classic-tweed-jacket': '/assets/luxury/fashion/chanel_tweed_jacket.jpg',
+  'burberry-kensington-heritage-trench': '/assets/luxury/fashion/gucci_jacket.png',
+  'christian-louboutin-so-kate-pumps': '/assets/luxury/fashion/louboutin_so_kate_pumps.jpg',
+
+  'apple-macbook-pro-16-m4-max': '/assets/luxury/electronics/macbook_pro.png',
+  'iphone-16-pro-max': '/assets/luxury/electronics/iphone_16_pro.png',
+  'sony-wh-1000xm6': '/assets/luxury/electronics/sony_xm6.png',
+  'samsung-galaxy-s26-ultra': '/assets/luxury/electronics/samsung_galaxy_s26_ultra.png',
+  'apple-ipad-pro-13-m4': '/assets/luxury/electronics/ipad_pro_m4.png',
+  'bose-quietcomfort-ultra': '/assets/luxury/electronics/bose_quietcomfort_ultra.png',
+  'dell-xps-15-oled': '/assets/luxury/electronics/dell_xps_15_oled.png',
+  'sony-playstation-5-pro': '/assets/luxury/electronics/ps5_pro_console.png',
+  'apple-watch-ultra-2': '/assets/luxury/electronics/apple_watch_ultra.png',
+  'microsoft-surface-pro-11': '/assets/luxury/electronics/microsoft_surface_pro_11.png',
+  'dyson-zone-headphones': '/assets/luxury/electronics/dyson_zone_headphones.png',
+  'nvidia-rtx-5090-gpu': '/assets/luxury/electronics/nvidia_rtx_5090.png',
+  'lg-oled-flex-42': '/assets/luxury/electronics/lg_oled_flex_tv.png',
+  'rode-nt-usb-microphone': '/assets/luxury/electronics/rode_nt_usb_microphone.png',
+  'gopro-hero-13-black': '/assets/luxury/electronics/gopro_hero13_black.png',
+  'bang-and-olufsen-beolit-20': '/assets/luxury/electronics/bo_beolit_20.png',
+
+  'rolex-submariner-date-41mm': '/assets/luxury/watches/rolex_submariner.png',
+  'omega-seamaster-300-coaxial': '/assets/luxury/watches/omega_seamaster_blue.png',
+  'patek-philippe-calatrava': '/assets/luxury/watches/patek_calatrava.png',
+  'patek-philippe-nautilus-57111r': '/assets/luxury/watches/patek.png',
+  'audemars-piguet-royal-oak': '/assets/luxury/watches/ap_royal_oak.png',
+  'casio-g-shock-ga-2100': '/assets/luxury/watches/rolex_daytona.png',
+  'tissot-prx-powermatic-80': '/assets/luxury/watches/ap_royal_oak_blue.png',
+  'grand-seiko-sbga413-spring-drive': '/assets/luxury/watches/cartier_santos.png',
+  'breitling-navitimer-b01': '/assets/luxury/watches/omega_speedmaster.png',
+  'seiko-presage-sharp-edged': '/assets/luxury/watches/rolex_daytona_wg.png',
+
+  'nexora-signature-rollerball-pen': '/assets/luxury/accessories/nexora_signature_pen.jpg',
+  'louis-vuitton-keepall-55': '/assets/luxury/bags/dark_bag_1.png',
+  'hermes-birkin-30-togo': '/assets/luxury/bags/hermes.png',
+  'ray-ban-aviator-classic': '/assets/luxury/bags/rayban_aviator.jpg',
+  'gucci-dionysus-gg-canvas-bag': '/assets/luxury/bags/dior.png',
+  'montblanc-meisterstuck-wallet': '/assets/luxury/bags/montblanc_wallet.jpg',
+  'bottega-veneta-intrecciato-cardholder': '/assets/luxury/bags/bottega_cardholder.jpg',
+  'prada-saffiano-leather-backpack': '/assets/luxury/bags/chanel.png',
+  'tom-ford-aviator-sunglasses': '/assets/luxury/bags/tom_ford_sunglasses.jpg',
+  'rimowa-essential-trunk-plus': '/assets/luxury/bags/rimowa_trunk.jpg',
+  'cartier-santos-chain-bracelet': '/assets/luxury/bags/cartier_bracelet.jpg',
+
+  'dyson-v15-detect-absolute': '/assets/luxury/electronics/dyson_v15.png',
+  'dyson-airwrap-multi-styler': '/assets/luxury/electronics/dyson_airwrap.png',
+  'aesop-resurrection-hand-balm-75ml': '/assets/luxury/lifestyle/aesop_hand_balm.png',
+  'moleskine-limited-edition-smart-writing-set': '/assets/luxury/lifestyle/moleskine_smart_set.png',
+  'moleskine-smart-writing-set': '/assets/luxury/lifestyle/executive_office.png',
+  'le-labo-santal-33-eau-de-parfum': '/assets/luxury/lifestyle/le_labo_santal_33.png',
+  'smeg-2-slice-toaster-tsf01': '/assets/luxury/lifestyle/smeg_toaster.jpg',
+  'nespresso-vertuo-next': '/assets/luxury/lifestyle/nespresso_vertuo_next.jpg',
+  'theragun-pro-gen-6': '/assets/luxury/lifestyle/designer_living_space.png',
+  'yeti-rambler-30oz-tumbler': '/assets/luxury/lifestyle/yeti_rambler_tumbler.jpg',
+
+  'the-executive-gift-set': '/assets/luxury/gifts/executive_gift_box.png',
+  'the-luxury-watch-starter-set': '/assets/luxury/watches/rolex.png',
+  'the-wellness-ritual-box': '/assets/luxury/lifestyle/luxury_interior.png',
+  'the-tech-lover-hamper': '/assets/luxury/electronics/leica_camera.png',
+  'the-fashion-connoisseur-box': '/assets/luxury/bags/light_bag_2.png',
+};
+
+const buildSizingProfile = (product, chartMap) => {
+  const lower = product.name.toLowerCase();
+  if (/sneaker|jordan|pump|shoe/.test(lower)) {
+    return { chart: chartMap.footwear, color: 'Signature', fitType: 'Regular' };
+  }
+  if (/belt/.test(lower)) {
+    return { chart: chartMap.bottoms, color: 'Signature', fitType: 'Regular' };
+  }
+  if (/scarf/.test(lower)) {
+    return { chart: chartMap.scarves, color: 'Signature', fitType: 'Regular' };
+  }
+  if (/chanel|burberry/.test(lower)) {
+    return { chart: chartMap.womensTops, color: 'Classic', fitType: 'Regular' };
+  }
+  if (/jacket|shirt/.test(lower)) {
+    return { chart: chartMap.mensTops, color: 'Signature', fitType: 'Regular' };
+  }
+  return null;
+};
+
+const enrichProduct = (raw, index, chartMap) => {
+  const slug = slugify(raw.name, { lower: true, strict: true });
+  const imageUrl = PRODUCT_IMAGE_MAP[slug] || '/assets/luxury/gifts/executive_gift_box.png';
+  const media = { url: imageUrl, publicId: `luxury-${slug}`, alt: raw.name };
+  const sku = `NX-${String(index + 1).padStart(3, '0')}`;
+
+  const sizing = buildSizingProfile(raw, chartMap);
+  let variants = [];
+  let sizeChart = chartMap.oneSize?._id || null;
+  let fitType = '';
+  let totalStock = raw.stock;
+
+  if (sizing?.chart) {
+    sizeChart = sizing.chart._id;
+    fitType = sizing.fitType;
+    const sizeLabels = sizing.chart.rows.map(r => r.label);
+    const perSizeStock = Math.max(2, Math.ceil(raw.stock / sizeLabels.length));
+    variants = sizeLabels.map((size) => ({
+      size,
+      color: sizing.color,
+      sku: `${sku}-${size.replace(/\s+/g, '')}`,
+      stock: perSizeStock,
+      availability: true,
+      priceAdjustment: 0,
+      image: imageUrl,
+      images: [media],
+    }));
+    totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
+  }
+
+  return {
+    ...raw,
+    slug,
+    sku,
+    stock: totalStock,
+    sizeChart,
+    fitType,
+    variants,
+    primaryImage: media,
+    thumbnail: media,
+    hoverImage: media,
+    galleryImages: [media],
+    images: [media],
+  };
+};
 
 const buildProducts = (categoryMap) => [
   // ── FASHION (10) ──────────────────────────────────────────────────────────
@@ -360,7 +593,16 @@ const buildProducts = (categoryMap) => [
     images: [{ url: '/assets/luxury/generated/seiko-presage-sharp-edged.svg', publicId: 'generated-seiko-presage-sharp-edged' }],
   },
 
-  // ── ACCESSORIES (10) ──────────────────────────────────────────────────────
+  // ── ACCESSORIES (11) ──────────────────────────────────────────────────────
+  {
+    name: 'NexORA Signature Rollerball Pen',
+    brand: 'NexORA', category: categoryMap['accessories'],
+    price: 100, discountPrice: null, stock: 50,
+    isFeatured: true, isBestSeller: true, isNewArrival: true,
+    description: 'Precision-balanced matte black and 18k gold-accented rollerball pen with smooth archival ink — crafted for effortless everyday signatures.',
+    tags: ['pen', 'stationery', 'rollerball', 'nexora', 'writing', 'accessories'],
+    images: [{ url: '/assets/luxury/accessories/nexora_signature_pen.jpg', publicId: 'luxury-nexora-signature-rollerball-pen' }],
+  },
   {
     name: 'Louis Vuitton Keepall 55',
     brand: 'Louis Vuitton', category: categoryMap['accessories'],
@@ -605,10 +847,11 @@ const seedLuxuryProducts = async () => {
   try {
     console.log('🌱 Starting NexORA luxury seed...');
 
-    // 1. Clear existing
+    // 1. Clear existing catalog & size charts
     await Product.deleteMany({});
     await Category.deleteMany({});
-    console.log('✅ Cleared existing products and categories');
+    await SizeChart.deleteMany({});
+    console.log('✅ Cleared existing products, categories, and size charts');
 
     // 2. Insert categories
     const insertedCategories = await Category.insertMany(CATEGORIES);
@@ -618,18 +861,34 @@ const seedLuxuryProducts = async () => {
     }, {});
     console.log(`✅ Created ${insertedCategories.length} categories`);
 
-    // 3. Build and insert products
-    const products = buildProducts(categoryMap).map(p => ({
-      ...p,
-      slug: slugify(p.name, { lower: true, strict: true }),
-    }));
+    // 3. Insert Size Charts (Fashion, Footwear, Belts, Scarves, Accessories)
+    const chartMap = {};
+    for (const def of SIZE_CHARTS) {
+      let categoryId = categoryMap['fashion'];
+      if (def.key === 'oneSize') {categoryId = categoryMap['accessories'];}
+      chartMap[def.key] = await SizeChart.create({
+        name: def.name,
+        category: categoryId,
+        measurementType: def.measurementType,
+        columns: def.columns,
+        rows: def.rows,
+        howToMeasure: def.howToMeasure,
+        fitRecommendation: def.fitRecommendation,
+        isDefault: true,
+      });
+    }
+    console.log(`✅ Created ${Object.keys(chartMap).length} size charts`);
+
+    // 4. Build, enrich (real images + variants + sizeChart), and insert products
+    const products = buildProducts(categoryMap).map((p, idx) => enrichProduct(p, idx, chartMap));
     const insertedProducts = await Product.insertMany(products);
     console.log(`✅ Created ${insertedProducts.length} products`);
 
     console.log('\n🎉 NexORA Luxury Catalog Seeded Successfully!');
     console.log(`📦 Categories: ${insertedCategories.length}`);
+    console.log(`📏 Size Charts: ${Object.keys(chartMap).length}`);
     console.log(`🛍️  Products: ${insertedProducts.length}`);
-    return { categories: insertedCategories.length, products: insertedProducts.length };
+    return { categories: insertedCategories.length, sizeCharts: Object.keys(chartMap).length, products: insertedProducts.length };
   } catch (error) {
     console.error('❌ Seeding Error:', error);
     throw error;

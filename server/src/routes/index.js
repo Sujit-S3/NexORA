@@ -38,6 +38,10 @@ router.get('/health', (req, res) => {
 });
 
 // Mount routers
+router.use((_req, res, next) => {
+  if (mongoose.connection.readyState === 1) {return next();}
+  res.set('Retry-After', '5').status(503).json({ success: false, message: 'The store database is temporarily unavailable. Please try again shortly.' });
+});
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/products', productRoutes);

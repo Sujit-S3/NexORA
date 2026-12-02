@@ -9,11 +9,7 @@ export const productService = {
   create: (data) => api.post('/products', data),
   update: (id, data) => api.put(`/products/${id}`, data),
   delete: (id) => api.delete(`/products/${id}`),
-  uploadImages: (id, formData) =>
-    api.post(`/products/${id}/images`, formData, {
-      // Let the browser add the multipart boundary. Supplying Content-Type
-      // manually can produce an unreadable body in some Axios/browser builds.
-    }),
+  uploadImages: (id, formData) => api.post(`/products/${id}/images`, formData),
   deleteImage: (id, publicId) =>
     api.delete(`/products/${id}/images`, { data: { publicId } }),
 };

@@ -18,6 +18,7 @@ const orderItemSchema = new mongoose.Schema(
     
     // Fit Intelligence & Variant Data
     size: { type: String, default: '' },
+    variantId: { type: mongoose.Schema.Types.ObjectId },
     color: { type: String, default: '' },
     sku: { type: String, default: '' },
     fitType: { type: String, default: '' },
@@ -49,6 +50,7 @@ const orderSchema = new mongoose.Schema(
       type: String,
       unique: true,
     },
+    checkoutAttempt: { type: mongoose.Schema.Types.ObjectId, ref: 'Payment' },
     items: {
       type: [orderItemSchema],
       validate: {
