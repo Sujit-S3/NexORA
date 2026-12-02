@@ -82,7 +82,16 @@ const initiatePayment = asyncHandler(async (req, res) => {
     return { payment: attempt, existing: false };
   });
 
-  if (existing) {return sendResponse(res, 200, 'Payment already initiated', method === 'cod' ? payment : toCheckoutPayload(payment));}
+  if (existing) {
+    if (method !== 'cod' && process.env.NODE_ENV !== 'test' && isRazorpayConfigured()) {
+      await reconcilePaymentRecord(payment);
+      const refreshed = await Payment.findById(payment._id);
+      if (refreshed?.status === 'success') {
+        throw ApiError.badRequest('This order has already been paid. Refresh your order page to view confirmation.');
+      }
+    }
+    return sendResponse(res, 200, 'Payment already initiated', method === 'cod' ? payment : toCheckoutPayload(payment));
+  }
   if (method === 'cod') {
     return sendResponse(res, 201, 'Payment initiated', payment);
   }
@@ -187,32 +196,59 @@ const refundPayment = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Payment has no associated Razorpay payment ID');
   }
 
-  // The gateway call happens outside the DB transaction below — Razorpay has
-  // no concept of our transaction. If the DB update fails after a refund is
-  // actually issued, the refund.processed webhook (handled further down)
-  // reconciles it, the same defense-in-depth pattern used for verifyPayment.
-  const refund = await paymentService.processRefund({
-    razorpayPaymentId: payment.razorpayPaymentId,
-    amount: payment.amount,
-    notes: { reason: reason || 'Refund issued by admin', orderId: payment.order.toString() },
-  });
+  let refund;
+  try {
+    refund = await paymentService.processRefund({
+      razorpayPaymentId: payment.razorpayPaymentId,
+      amount: payment.amount,
+      notes: { reason: reason || 'Refund issued by admin', orderId: payment.order.toString() },
+    });
+  } catch (err) {
+    const gatewayDesc = err?.error?.description || err?.message || 'Refund failed at payment gateway';
+    if (/already refunded|fully refunded/i.test(gatewayDesc)) {
+      const existingRefunds = await paymentService.fetchPaymentRefunds(payment.razorpayPaymentId).catch(() => null);
+      const matchedRefund = (existingRefunds?.items || []).find((r) => r.status !== 'failed');
+      if (matchedRefund) {
+        const synced = await recordRefund(payment, matchedRefund, reason);
+        return sendResponse(res, 200, 'Refund already recorded at gateway — status synced', synced);
+      }
+    }
+    throw new ApiError(err?.statusCode || 502, gatewayDesc);
+  }
 
-  const result = await recordRefund(payment, refund);
+  const result = await recordRefund(payment, refund, reason);
   return sendResponse(res, refund.status === 'processed' ? 200 : 202, 'Refund status received', result);
 });
 
-async function recordRefund(payment, refund) {
+async function recordRefund(payment, refund, reason = '') {
+  if (!refund || refund.status === 'failed') {
+    throw ApiError.badRequest(refund?.error_description || 'Refund was declined by the payment gateway');
+  }
+  if (!['processed', 'pending'].includes(refund.status)) {
+    throw ApiError.badRequest(`Unexpected refund status from gateway: ${refund.status}`);
+  }
+
   return mongoose.connection.transaction(async session => {
     const current = await Payment.findById(payment._id).session(session);
-    if (current.status === 'refunded') {return current;}
+    if (current.status === 'refunded') {
+      if (current.gatewayResponse?.refund?.status !== refund.status) {
+        current.gatewayResponse = {
+          ...current.gatewayResponse,
+          refund: { id: refund.id, status: refund.status, ...(reason ? { reason } : {}) },
+        };
+        await current.save({ session });
+      }
+      return current;
+    }
     if (current.status !== 'success') {throw ApiError.badRequest('Payment no longer refundable');}
     current.refundId = refund.id;
-    current.gatewayResponse = { ...current.gatewayResponse, refund: { id: refund.id, status: refund.status } };
-    if (refund.status === 'processed') {
-      current.status = 'refunded';
-      current.refundedAt = new Date();
-      await Order.findByIdAndUpdate(current.order, { 'paymentInfo.status': 'refunded' }, { session });
-    }
+    current.status = 'refunded';
+    current.refundedAt = current.refundedAt || new Date();
+    current.gatewayResponse = {
+      ...current.gatewayResponse,
+      refund: { id: refund.id, status: refund.status, ...(reason ? { reason } : {}) },
+    };
+    await Order.findByIdAndUpdate(current.order, { 'paymentInfo.status': 'refunded' }, { session });
     await current.save({ session });
     return current;
   });
@@ -239,8 +275,17 @@ const handleWebhook = asyncHandler(async (req, res) => {
     const refundEntity = req.body?.payload?.refund?.entity;
     if (refundEntity?.payment_id) {
       const payment = await Payment.findOne({ razorpayPaymentId: refundEntity.payment_id });
-      if (payment && payment.status === 'success' && refundEntity.amount === Math.round(payment.amount * 100)) {
+      if (payment && event === 'refund.processed' && ['success', 'refunded'].includes(payment.status) && refundEntity.amount === Math.round(payment.amount * 100)) {
         await recordRefund(payment, refundEntity);
+      } else if (payment && event === 'refund.failed') {
+        await Payment.updateOne(
+          { _id: payment._id },
+          {
+            status: 'success',
+            'gatewayResponse.refund': { id: refundEntity.id, status: 'failed', reason: refundEntity.error_description || 'Refund failed' },
+          },
+        );
+        await Order.updateOne({ _id: payment.order, 'paymentInfo.status': 'refunded' }, { 'paymentInfo.status': 'paid' });
       }
     }
     return res.status(200).json({ success: true });
@@ -276,10 +321,85 @@ const handleWebhook = asyncHandler(async (req, res) => {
   return res.status(200).json({ success: true });
 });
 
+async function reconcilePaymentRecord(payment) {
+  if (!payment || payment.method === 'cod') {return;}
+
+  try {
+    // 1. Reconcile captured payments that never completed client verification or webhook callback
+    if (['pending', 'failed'].includes(payment.status) && payment.razorpayOrderId) {
+      const res = await paymentService.fetchOrderPayments(payment.razorpayOrderId);
+      const captured = (res?.items || []).find((item) => item.status === 'captured');
+      if (captured) {
+        const expectedPaise = Math.round(payment.amount * 100);
+        if (captured.amount === expectedPaise && captured.currency === payment.currency) {
+          await recordCapture(payment._id, captured);
+          if (captured.amount_refunded >= expectedPaise) {
+            const refunds = await paymentService.fetchPaymentRefunds(captured.id);
+            const activeRefund = (refunds?.items || []).find((r) => r.status !== 'failed');
+            if (activeRefund) {
+              const updated = await Payment.findById(payment._id);
+              await recordRefund(updated, activeRefund);
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Sync refunds created in the Razorpay dashboard or settled asynchronously after 'pending'
+    if (payment.status === 'success' && payment.razorpayPaymentId) {
+      const entity = await paymentService.fetchPayment(payment.razorpayPaymentId);
+      if (entity?.amount_refunded >= Math.round(payment.amount * 100)) {
+        const refunds = await paymentService.fetchPaymentRefunds(payment.razorpayPaymentId);
+        const activeRefund = (refunds?.items || []).find((r) => r.status !== 'failed');
+        if (activeRefund) {
+          await recordRefund(payment, activeRefund);
+        }
+      }
+    } else if (
+      payment.status === 'refunded'
+      && payment.razorpayPaymentId
+      && payment.refundId
+      && payment.gatewayResponse?.refund?.status === 'pending'
+    ) {
+      const latestRefund = await paymentService.fetchPaymentRefund(payment.razorpayPaymentId, payment.refundId);
+      if (latestRefund && latestRefund.status !== 'pending') {
+        if (latestRefund.status === 'failed') {
+          await Payment.updateOne(
+            { _id: payment._id },
+            { status: 'success', 'gatewayResponse.refund': { id: latestRefund.id, status: 'failed' } },
+          );
+          await Order.updateOne({ _id: payment.order, 'paymentInfo.status': 'refunded' }, { 'paymentInfo.status': 'paid' });
+        } else {
+          await recordRefund(payment, latestRefund);
+        }
+      }
+    }
+  } catch {
+    // Skip transient gateway errors or stale non-existent test order IDs so listing stays resilient.
+  }
+}
+
+async function reconcilePaymentsList(payments) {
+  if (process.env.NODE_ENV === 'test' || !isRazorpayConfigured() || !Array.isArray(payments)) {
+    return;
+  }
+  const candidates = payments
+    .filter((p) => (
+      p.method !== 'cod'
+      && (['pending', 'failed', 'success'].includes(p.status)
+        || (p.status === 'refunded' && p.gatewayResponse?.refund?.status === 'pending'))
+    ))
+    .slice(0, 25);
+
+  await Promise.all(candidates.map((p) => reconcilePaymentRecord(p)));
+}
+
 // @desc    Get current user's payment history
 // @route   GET /api/payments/history
 // @access  Auth
 const getPaymentHistory = asyncHandler(async (req, res) => {
+  const initial = await Payment.find({ user: req.user._id }).sort({ createdAt: -1 });
+  await reconcilePaymentsList(initial);
   const payments = await Payment.find({ user: req.user._id }).sort({ createdAt: -1 });
   sendResponse(res, 200, 'Payment history retrieved', payments);
 });
@@ -288,6 +408,8 @@ const getPaymentHistory = asyncHandler(async (req, res) => {
 // @route   GET /api/payments
 // @access  Admin
 const getAllPayments = asyncHandler(async (req, res) => {
+  const initial = await Payment.find().sort({ createdAt: -1 });
+  await reconcilePaymentsList(initial);
   const payments = await Payment.find().populate('user', 'name email').sort({ createdAt: -1 });
   sendResponse(res, 200, 'All payments retrieved', payments);
 });

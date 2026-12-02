@@ -104,6 +104,9 @@ const processRefund = async ({ razorpayPaymentId, amount, notes }) => {
 
 module.exports = {
   fetchPayment: (id) => requireRazorpayClient().payments.fetch(id),
+  fetchOrderPayments: (orderId) => requireRazorpayClient().orders.fetchPayments(orderId),
+  fetchPaymentRefund: (paymentId, refundId) => requireRazorpayClient().payments.fetchRefund(paymentId, refundId),
+  fetchPaymentRefunds: (paymentId) => requireRazorpayClient().payments.fetchMultipleRefund(paymentId),
   createRazorpayOrder,
   verifyPaymentSignature,
   verifyWebhookSignature,

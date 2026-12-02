@@ -151,4 +151,46 @@ describe('POST /api/payments/:id/refund', () => {
     expect(second.status).toBe(400);
     expect(paymentService.processRefund).toHaveBeenCalledTimes(1);
   });
+
+  it('marks payment and order refunded when Razorpay returns pending refund status (UPI/async)', async () => {
+    jest.spyOn(paymentService, 'processRefund').mockResolvedValue({ id: 'rfnd_upi_pending', status: 'pending' });
+
+    const { admin, token } = await buildAdmin();
+    const { order, payment } = await buildOrderAndPayment(admin);
+
+    const res = await request(app)
+      .post(`/api/payments/${payment._id}/refund`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ reason: 'UPI refund' });
+
+    expect(res.status).toBe(202);
+    expect(res.body.data.status).toBe('refunded');
+    expect(res.body.data.refundId).toBe('rfnd_upi_pending');
+    const reloadedOrder = await Order.findById(order._id);
+    expect(reloadedOrder.paymentInfo.status).toBe('refunded');
+  });
+
+  it('syncs an existing gateway refund if Razorpay reports the payment was already refunded', async () => {
+    jest.spyOn(paymentService, 'processRefund').mockRejectedValue({
+      statusCode: 400,
+      error: { description: 'The payment has been fully refunded already' },
+    });
+    jest.spyOn(paymentService, 'fetchPaymentRefunds').mockResolvedValue({
+      items: [{ id: 'rfnd_existing789', status: 'processed' }],
+    });
+
+    const { admin, token } = await buildAdmin();
+    const { order, payment } = await buildOrderAndPayment(admin);
+
+    const res = await request(app)
+      .post(`/api/payments/${payment._id}/refund`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({});
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('refunded');
+    expect(res.body.data.refundId).toBe('rfnd_existing789');
+    const reloadedOrder = await Order.findById(order._id);
+    expect(reloadedOrder.paymentInfo.status).toBe('refunded');
+  });
 });

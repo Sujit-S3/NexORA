@@ -29,16 +29,24 @@ const SORTED_DIAL_CODES = Object.keys(DIAL_CODE_TO_CURRENCY).sort((a, b) => b.le
 
 const normalizeDialInput = (raw = '') => {
   const cleaned = String(raw || '').trim().replace(/[\s()-]/g, '');
-  if (!cleaned) return '';
-  if (cleaned.startsWith('00')) return `+${cleaned.slice(2)}`;
+  if (!cleaned) {
+    return '';
+  }
+  if (cleaned.startsWith('00')) {
+    return `+${cleaned.slice(2)}`;
+  }
   return cleaned;
 };
 
 const resolveFromDialString = (dialString) => {
-  if (!dialString) return null;
+  if (!dialString) {
+    return null;
+  }
   const prefixed = dialString.startsWith('+') ? dialString : `+${dialString}`;
   const matched = SORTED_DIAL_CODES.find((code) => prefixed.startsWith(code));
-  if (matched) return DIAL_CODE_TO_CURRENCY[matched];
+  if (matched) {
+    return DIAL_CODE_TO_CURRENCY[matched];
+  }
   return prefixed === '+91' ? 'INR' : 'USD';
 };
 

@@ -1,9 +1,11 @@
 // NexORA — Email Service
-// Sends real transactional emails via Resend whenever RESEND_API_KEY is configured
-// (outside NODE_ENV=test). Falls back to Resend's onboarding sender if EMAIL_FROM
+// Sends transactional emails via SMTP/Gmail (when configured) or Resend
+// outside NODE_ENV=test. Falls back to Resend's onboarding sender if EMAIL_FROM
 // still uses an unverified placeholder domain.
 
 let resend = null;
+let smtpTransport = null;
+
 const getResend = () => {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey || /your_resend_api_key/i.test(apiKey)) {
@@ -21,15 +23,77 @@ const getResend = () => {
   return resend;
 };
 
-const resolveFromAddress = () => {
+const getSmtpConfig = () => {
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailPass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '');
+  if (gmailUser && gmailPass) {
+    return {
+      user: gmailUser,
+      transportOptions: {
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
+        auth: { user: gmailUser, pass: gmailPass },
+      },
+    };
+  }
+
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  if (smtpHost && smtpUser && smtpPass) {
+    const port = Number(process.env.SMTP_PORT || 587);
+    return {
+      user: smtpUser,
+      transportOptions: {
+        host: smtpHost,
+        port,
+        secure: port === 465,
+        auth: { user: smtpUser, pass: smtpPass },
+      },
+    };
+  }
+
+  return null;
+};
+
+const getSmtpTransport = () => {
+  const cfg = getSmtpConfig();
+  if (!cfg) {
+    return null;
+  }
+  if (!smtpTransport) {
+    const nodemailer = require('nodemailer');
+    smtpTransport = nodemailer.createTransport(cfg.transportOptions);
+  }
+  return { transporter: smtpTransport, user: cfg.user };
+};
+
+const resolveFromAddress = (fallbackEmail = 'onboarding@resend.dev') => {
   const configured = process.env.EMAIL_FROM?.trim();
   if (configured && !/@(yourdomain\.com|example\.com)\b/i.test(configured)) {
     return configured;
   }
-  return 'NexORA <onboarding@resend.dev>';
+  return `NexORA <${fallbackEmail}>`;
 };
 
 // ── Internal send helper ──────────────────────────────────────────────────────
+const sendViaSmtp = async ({ to, subject, html, replyTo }) => {
+  const smtp = getSmtpTransport();
+  if (!smtp) {
+    return null;
+  }
+  const from = resolveFromAddress(smtp.user);
+  const info = await smtp.transporter.sendMail({
+    from,
+    to,
+    subject,
+    html,
+    ...(replyTo && { replyTo }),
+  });
+  return { success: true, id: info?.messageId };
+};
+
 const sendEmail = async ({ to, subject, html, replyTo }) => {
   if (process.env.NODE_ENV === 'test') {
     console.log(`[EmailService] DEV — would send to: ${to}`);
@@ -37,10 +101,22 @@ const sendEmail = async ({ to, subject, html, replyTo }) => {
     return { success: true, dev: true };
   }
 
+  const smtp = getSmtpTransport();
   const client = getResend();
-  if (!client) {
-    console.warn(`[EmailService] RESEND_API_KEY not configured — skipped sending "${subject}" to ${to}`);
+  if (!smtp && !client) {
+    console.warn(`[EmailService] No email transport configured — skipped sending "${subject}" to ${to}`);
     return { success: false, error: 'Email client not configured' };
+  }
+
+  if (smtp) {
+    try {
+      return await sendViaSmtp({ to, subject, html, replyTo });
+    } catch (err) {
+      console.error(`[EmailService] SMTP failed for ${to}:`, err.message);
+      if (!client) {
+        return { success: false, error: err.message };
+      }
+    }
   }
 
   try {
