@@ -24,7 +24,7 @@ router.post(
   [
     body('name').trim().isLength({ min: 2 }).withMessage('Name must be at least 2 characters'),
     body('email').trim().isEmail().withMessage('Please provide a valid email'),
-    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
+    body('password').isLength({ min: 8, max: 128 }).withMessage('Password must be between 8 and 128 characters'),
     validate,
   ],
   register,
@@ -46,7 +46,7 @@ router.post(
 // Password reset (public)
 router.post('/forgot-password', authLimiter, forgotPassword);
 router.post('/reset-password/:token', authLimiter, [
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
+  body('password').isLength({ min: 8, max: 128 }).withMessage('Password must be between 8 and 128 characters'),
   validate,
 ], resetPassword);
 
@@ -62,7 +62,7 @@ router.put(
   authLimiter,
   [
     body('currentPassword').notEmpty().withMessage('Current password is required'),
-    body('newPassword').isLength({ min: 6 }).withMessage('New password must be at least 6 characters'),
+    body('newPassword').isLength({ min: 8, max: 128 }).withMessage('New password must be between 8 and 128 characters'),
     validate,
   ],
   changePassword,

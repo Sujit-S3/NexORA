@@ -69,9 +69,9 @@ export const PLACEHOLDER_IMAGE = 'https://placehold.co/400x400/e2e8f0/64748b?tex
 export const PLACEHOLDER_AVATAR = 'https://placehold.co/80x80/6366f1/ffffff?text=U';
 
 // ── Shipping ──────────────────────────────────────────────────────────────
-export const FREE_SHIPPING_THRESHOLD = 499; // Free shipping above ₹499
-export const SHIPPING_COST = 49;
-export const TAX_RATE = 0.18; // 18% GST
+export const FREE_SHIPPING_THRESHOLD = 0; // Standard delivery is free; express/priority priced at checkout
+export const SHIPPING_COST = 0;
+export const TAX_RATE = 0.15; // Matches server order tax
 
 // ── Route paths ───────────────────────────────────────────────────────────
 export const ROUTES = {

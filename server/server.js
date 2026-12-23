@@ -28,6 +28,15 @@ const server = app.listen(PORT, () => {
   console.log(`💊  Health check : http://localhost:${PORT}/api/health\n`);
 });
 
+// ── Graceful shutdown (Render sends SIGTERM on deploy/restart) ───────────
+const shutdown = (signal) => {
+  console.log(`${signal} received — closing HTTP server`);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 10000).unref();
+};
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
 // ── Unhandled rejections ─────────────────────────────────────────────────
 process.on('unhandledRejection', (err) => {
   console.error(`❌  Unhandled Rejection: ${err.message}`);

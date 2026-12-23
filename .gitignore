@@ -46,6 +46,11 @@ temp/
 nul.css
 tools/
 
+# Database backups (contain password hashes + PII — never commit)
+server/backups/
+*.json.gz
+*.json.gz.sha256
+
 # QA and Test Scratch Files
 check*.js
 fix*.js

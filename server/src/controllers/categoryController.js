@@ -10,7 +10,8 @@ const slugify = require('slugify');
 // @route   GET /api/categories
 // @access  Public
 const getCategories = asyncHandler(async (req, res) => {
-  const categories = await Category.find().populate('parent', 'name slug');
+  const filter = req.user?.role === 'admin' ? {} : { isActive: true };
+  const categories = await Category.find(filter).populate('parent', 'name slug');
   sendResponse(res, 200, 'Categories retrieved successfully', categories);
 });
 
@@ -18,12 +19,33 @@ const getCategories = asyncHandler(async (req, res) => {
 // @route   GET /api/categories/:slug
 // @access  Public
 const getCategoryBySlug = asyncHandler(async (req, res) => {
-  const category = await Category.findOne({ slug: req.params.slug }).populate('parent', 'name slug');
+  const filter = { slug: req.params.slug, ...(req.user?.role === 'admin' ? {} : { isActive: true }) };
+  const category = await Category.findOne(filter).populate('parent', 'name slug');
   if (!category) {
     throw ApiError.notFound('Category not found');
   }
   sendResponse(res, 200, 'Category retrieved successfully', category);
 });
+
+const validateParent = async (parent, selfId = null) => {
+  if (!parent) {return null;}
+  if (selfId && String(parent) === String(selfId)) {
+    throw ApiError.badRequest('A category cannot be its own parent');
+  }
+  let cursor = await Category.findById(parent);
+  if (!cursor) {throw ApiError.badRequest('Parent category does not exist');}
+  const seen = new Set();
+  while (cursor?.parent) {
+    const parentId = String(cursor.parent);
+    if (selfId && parentId === String(selfId)) {
+      throw ApiError.badRequest('Category parent would create a cycle');
+    }
+    if (seen.has(parentId)) {break;}
+    seen.add(parentId);
+    cursor = await Category.findById(cursor.parent);
+  }
+  return parent;
+};
 
 // @desc    Create category
 // @route   POST /api/categories
@@ -50,7 +72,7 @@ const createCategory = asyncHandler(async (req, res) => {
   const category = await Category.create({
     name,
     description,
-    parent: parent || null,
+    parent: await validateParent(parent),
     isActive: isActive !== undefined ? isActive : true,
     image: imageData,
   });
@@ -80,7 +102,7 @@ const updateCategory = asyncHandler(async (req, res) => {
   }
 
   if (description !== undefined) {category.description = description;}
-  if (parent !== undefined) {category.parent = parent || null;}
+  if (parent !== undefined) {category.parent = await validateParent(parent, category._id);}
   if (isActive !== undefined) {category.isActive = isActive;}
 
   if (req.file) {

@@ -3,6 +3,15 @@
 // outside NODE_ENV=test. Falls back to Resend's onboarding sender if EMAIL_FROM
 // still uses an unverified placeholder domain.
 
+// User-controlled fields (names, contact messages, product names) must
+// never be interpolated into HTML email unescaped.
+const escapeHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
+
 let resend = null;
 let smtpTransport = null;
 
@@ -153,7 +162,7 @@ const sendPasswordReset = async (to, resetUrl, name = 'Valued Customer') => send
               <p style="margin: 8px 0 0; color: #8a7a5a; font-size: 12px; letter-spacing: 2px;">LUXURY AI COMMERCE</p>
             </div>
             <div style="padding: 40px 32px;">
-              <p style="color: #c9a84c; font-size: 18px; margin: 0 0 16px;">Dear ${name},</p>
+              <p style="color: #c9a84c; font-size: 18px; margin: 0 0 16px;">Dear ${escapeHtml(name)},</p>
               <p style="color: #b0a090; line-height: 1.7; margin: 0 0 24px;">
                 We received a request to reset the password for your NexORA account. 
                 This link expires in <strong style="color: #c9a84c;">15 minutes</strong>.
@@ -201,7 +210,7 @@ const sendWelcomeEmail = async (to, name = 'Valued Customer') => sendEmail({
               <p style="margin: 8px 0 0; color: #8a7a5a; font-size: 12px; letter-spacing: 2px;">LUXURY AI COMMERCE</p>
             </div>
             <div style="padding: 40px 32px;">
-              <p style="color: #c9a84c; font-size: 18px; margin: 0 0 16px;">Welcome, ${name}.</p>
+              <p style="color: #c9a84c; font-size: 18px; margin: 0 0 16px;">Welcome, ${escapeHtml(name)}.</p>
               <p style="color: #b0a090; line-height: 1.7; margin: 0 0 24px;">
                 Your NexORA account is ready. You now have access to our curated collection of 
                 luxury goods and your personal AI Concierge — always at your service.
@@ -234,7 +243,7 @@ const sendWelcomeEmail = async (to, name = 'Valued Customer') => sendEmail({
 const sendOrderConfirmation = async (to, order, name = 'Valued Customer') => {
   const itemRows = (order.items || []).map(item => `
     <tr>
-      <td style="padding: 8px 0; color: #b0a090; border-bottom: 1px solid #2a2a1a;">${item.name}${item.size ? ` (${item.size})` : ''}</td>
+      <td style="padding: 8px 0; color: #b0a090; border-bottom: 1px solid #2a2a1a;">${escapeHtml(item.name)}${item.size ? ` (${escapeHtml(item.size)})` : ''}</td>
       <td style="padding: 8px 0; color: #b0a090; border-bottom: 1px solid #2a2a1a; text-align: center;">${item.quantity}</td>
       <td style="padding: 8px 0; color: #c9a84c; border-bottom: 1px solid #2a2a1a; text-align: right;">₹${item.price?.toLocaleString('en-IN')}</td>
     </tr>
@@ -253,7 +262,7 @@ const sendOrderConfirmation = async (to, order, name = 'Valued Customer') => {
               <p style="margin: 8px 0 0; color: #8a7a5a; font-size: 12px; letter-spacing: 2px;">ORDER CONFIRMED</p>
             </div>
             <div style="padding: 40px 32px;">
-              <p style="color: #c9a84c; font-size: 16px; margin: 0 0 8px;">Dear ${name},</p>
+              <p style="color: #c9a84c; font-size: 16px; margin: 0 0 8px;">Dear ${escapeHtml(name)},</p>
               <p style="color: #b0a090; margin: 0 0 24px;">Your order <strong style="color: #c9a84c;">${order.orderNumber}</strong> has been confirmed.</p>
               <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
                 <thead>
@@ -268,7 +277,7 @@ const sendOrderConfirmation = async (to, order, name = 'Valued Customer') => {
               <div style="text-align: right; border-top: 1px solid #3a2a1a; padding-top: 16px;">
                 <p style="color: #6a5a4a; margin: 4px 0; font-size: 13px;">Subtotal: ₹${order.itemsPrice?.toLocaleString('en-IN')}</p>
                 ${order.discountPrice > 0 ? `<p style="color: #4a8a4a; margin: 4px 0; font-size: 13px;">Discount: −₹${order.discountPrice?.toLocaleString('en-IN')}</p>` : ''}
-                <p style="color: #6a5a4a; margin: 4px 0; font-size: 13px;">Tax (15%): ₹${order.taxPrice?.toLocaleString('en-IN')}</p>
+                <p style="color: #6a5a4a; margin: 4px 0; font-size: 13px;">Tax: ₹${order.taxPrice?.toLocaleString('en-IN')}</p>
                 <p style="color: #c9a84c; font-size: 18px; margin: 8px 0 0; font-weight: bold;">Total: ₹${order.totalPrice?.toLocaleString('en-IN')}</p>
               </div>
             </div>
@@ -301,12 +310,12 @@ const sendContactMessage = async ({ name, email, subject, message }) => sendEmai
               <p style="margin: 8px 0 0; color: #8a7a5a; font-size: 12px; letter-spacing: 2px;">CONTACT FORM SUBMISSION</p>
             </div>
             <div style="padding: 40px 32px;">
-              <p style="color: #b0a090; margin: 0 0 8px;"><strong style="color: #c9a84c;">From:</strong> ${name} (${email})</p>
-              ${subject ? `<p style="color: #b0a090; margin: 0 0 16px;"><strong style="color: #c9a84c;">Subject:</strong> ${subject}</p>` : ''}
-              <p style="color: #b0a090; line-height: 1.7; white-space: pre-wrap; border-top: 1px solid #2a2a1a; padding-top: 16px;">${message}</p>
+              <p style="color: #b0a090; margin: 0 0 8px;"><strong style="color: #c9a84c;">From:</strong> ${escapeHtml(name)} (${escapeHtml(email)})</p>
+              ${subject ? `<p style="color: #b0a090; margin: 0 0 16px;"><strong style="color: #c9a84c;">Subject:</strong> ${escapeHtml(subject)}</p>` : ''}
+              <p style="color: #b0a090; line-height: 1.7; white-space: pre-wrap; border-top: 1px solid #2a2a1a; padding-top: 16px;">${escapeHtml(message)}</p>
             </div>
             <div style="padding: 20px 32px; border-top: 1px solid #2a2a1a; text-align: center;">
-              <p style="color: #4a3a2a; font-size: 11px; margin: 0;">Reply directly to this email to respond to ${name}.</p>
+              <p style="color: #4a3a2a; font-size: 11px; margin: 0;">Reply directly to this email to respond to ${escapeHtml(name)}.</p>
             </div>
           </div>
         </body>

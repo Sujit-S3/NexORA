@@ -2,6 +2,7 @@
 import { useState, useRef } from 'react';
 import { useAuth } from '@context/AuthContext';
 import { userService } from '@services/userService';
+import { authService } from '@services/authService';
 import FloatingInput from '@components/common/FloatingInput';
 import MainLogo from '@components/common/MainLogo';
 import { Camera, Loader2 } from 'lucide-react';
@@ -26,6 +27,34 @@ const AccountSettings = () => {
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [message, setMessage] = useState(null); // { type: 'success' | 'error', text }
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setMessage(null);
+    if (passwordForm.newPassword.length < 8) {
+      setMessage({ type: 'error', text: 'New password must be at least 8 characters.' });
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setMessage({ type: 'error', text: 'New passwords do not match.' });
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await authService.changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setMessage({ type: 'success', text: 'Password changed. Other sessions have been signed out.' });
+    } catch (err) {
+      setMessage({ type: 'error', text: err.response?.data?.message || 'Failed to change password.' });
+    } finally {
+      setChangingPassword(false);
+    }
+  };
 
   const handleChange = (field) => (e) => {
     const val = e.target.value;
@@ -162,6 +191,20 @@ const AccountSettings = () => {
               className="w-full py-4 text-[12px] font-bold tracking-widest uppercase bg-[#D4AF37] text-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {saving ? 'Saving…' : 'Save Changes'}
+            </button>
+          </form>
+
+          <form onSubmit={handlePasswordSubmit} className="mt-10 border-t border-gray-200/50 dark:border-white/10 pt-8">
+            <h2 className="text-lg font-bold text-[#111827] dark:text-[#F5F5F5] mb-6">Change Password</h2>
+            <FloatingInput id="settings-current-password" label="Current Password" type="password" autoComplete="current-password" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} required />
+            <FloatingInput id="settings-new-password" label="New Password (min. 8 characters)" type="password" autoComplete="new-password" value={passwordForm.newPassword} onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} required minLength={8} maxLength={128} />
+            <FloatingInput id="settings-confirm-password" label="Confirm New Password" type="password" autoComplete="new-password" value={passwordForm.confirmPassword} onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })} required minLength={8} maxLength={128} />
+            <button
+              type="submit"
+              disabled={changingPassword}
+              className="w-full py-4 text-[12px] font-bold tracking-widest uppercase border border-[#D4AF37] text-[#B38945] dark:text-[#D4AF37] rounded-lg hover:bg-[#D4AF37]/10 transition-colors disabled:opacity-50"
+            >
+              {changingPassword ? 'Changing…' : 'Change Password'}
             </button>
           </form>
         </div>

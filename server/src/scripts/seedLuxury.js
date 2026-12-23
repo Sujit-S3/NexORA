@@ -4,11 +4,17 @@ const { seedLuxuryProducts } = require('../data/luxurySeed');
 const User = require('../models/User');
 
 const ensureAdminUser = async () => {
-  const email = (process.env.ADMIN_EMAIL || 'admin@nexora.com').toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || 'Admin@NexORA2026';
-  let admin = await User.findOne({ email });
-  if (!admin) {
-    admin = await User.create({
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD || '';
+  if (!email || !password) {
+    throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in the environment to seed an admin user. No default credential is used.');
+  }
+  if (password.length < 12) {
+    throw new Error('ADMIN_PASSWORD must be at least 12 characters.');
+  }
+  const existing = await User.findOne({ email });
+  if (!existing) {
+    await User.create({
       name: 'NexORA Admin',
       email,
       password,
@@ -18,13 +24,13 @@ const ensureAdminUser = async () => {
       currency: 'INR',
       isActive: true,
     });
-    console.log(`👑 Admin user created: ${email}`);
-  } else if (admin.role !== 'admin') {
-    admin.role = 'admin';
-    await admin.save();
-    console.log(`👑 Existing user promoted to admin: ${email}`);
+    console.log(`Admin user created: ${email}`);
+  } else if (existing.role !== 'admin') {
+    // Never auto-promote a pre-existing account: whoever registered that
+    // email first would otherwise gain admin on the next seed run.
+    throw new Error(`An account already exists for ${email} and is not an admin. Refusing to promote it automatically; promote it manually after verifying ownership.`);
   } else {
-    console.log(`👑 Admin user verified: ${email}`);
+    console.log(`Admin user verified: ${email}`);
   }
 };
 

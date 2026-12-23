@@ -3,6 +3,7 @@ const User = require('../models/User');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
+const { parsePagination } = require('../utils/pagination');
 const uploadService = require('../middleware/upload');
 const { resolveCurrencyFromPhone, toPersistableCurrency } = require('../utils/currency');
 
@@ -10,7 +11,7 @@ const { resolveCurrencyFromPhone, toPersistableCurrency } = require('../utils/cu
 // @route   GET /api/users/profile
 // @access  Auth
 const getProfile = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user._id);
+  const user = await User.findById(req.user._id).select('-password -passwordResetToken -passwordResetExpires');
   const payload = user ? {
     ...user.toObject(),
     currency: resolveCurrencyFromPhone(user.countryCode, user.mobile, user.currency),
@@ -64,6 +65,9 @@ const updateProfile = asyncHandler(async (req, res) => {
 
   const payload = user ? {
     ...user.toObject(),
+    password: undefined,
+    passwordResetToken: undefined,
+    passwordResetExpires: undefined,
     currency: resolveCurrencyFromPhone(user.countryCode, user.mobile, user.currency),
   } : user;
 
@@ -91,7 +95,11 @@ const uploadAvatar = asyncHandler(async (req, res) => {
     uploadService.deleteFromCloudinary(previousPublicId).catch(() => {});
   }
 
-  sendResponse(res, 200, 'Avatar updated', user);
+  const safeUser = user.toObject();
+  delete safeUser.password;
+  delete safeUser.passwordResetToken;
+  delete safeUser.passwordResetExpires;
+  sendResponse(res, 200, 'Avatar updated', safeUser);
 });
 
 const REQUIRED_ADDRESS_FIELDS = ['street', 'city', 'state', 'zip'];
@@ -188,14 +196,11 @@ const deleteAddress = asyncHandler(async (req, res) => {
 // @route   GET /api/users
 // @access  Admin
 const getAllUsers = asyncHandler(async (req, res) => {
-  const { page = 1, limit = 50 } = req.query;
-  const pageNum = Number(page);
-  const limitNum = Number(limit);
-  const skip = (pageNum - 1) * limitNum;
+  const { pageNum, limitNum, skip } = parsePagination(req.query);
 
   const total = await User.countDocuments();
   const users = await User.find()
-    .select('-password')
+    .select('-password -passwordResetToken -passwordResetExpires')
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limitNum);
@@ -210,7 +215,7 @@ const getAllUsers = asyncHandler(async (req, res) => {
 // @route   GET /api/users/:id
 // @access  Admin
 const getUserById = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.params.id).select('-password');
+  const user = await User.findById(req.params.id).select('-password -passwordResetToken -passwordResetExpires');
   if (!user) {throw ApiError.notFound('User not found');}
   sendResponse(res, 200, 'User retrieved', user);
 });
@@ -261,6 +266,16 @@ const deleteUser = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Cannot delete an admin user');
   }
 
+  // Remove account-bound data; orders/payments are retained as business
+  // records (their user reference simply no longer resolves).
+  const Cart = require('../models/Cart');
+  const RefreshToken = require('../models/RefreshToken');
+  const UserPreference = require('../models/UserPreference');
+  await Promise.all([
+    Cart.deleteMany({ user: user._id }),
+    RefreshToken.deleteMany({ user: user._id }),
+    UserPreference.deleteMany({ userId: user._id }),
+  ]);
   await user.deleteOne();
   sendResponse(res, 200, 'User deleted successfully');
 });

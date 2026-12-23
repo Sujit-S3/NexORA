@@ -10,14 +10,16 @@ import ThemeToggle from '@components/common/ThemeToggle';
 
 const SIDEBAR_MAIN = [
   { label: 'Executive Board', path: '/admin', icon: Home, end: true },
-  { label: 'Storefront', path: '/', icon: Sparkles, exact: true },
+  { label: 'Storefront', path: '/', icon: Sparkles, end: true },
   { label: 'Catalog', path: '/admin/products', icon: Package },
+  { label: 'Categories', path: '/admin/categories', icon: Folder },
   { label: 'Size Charts', path: '/admin/sizes', icon: Folder },
   { label: 'Orders', path: '/admin/orders', icon: FileText },
   { label: 'Customers', path: '/admin/customers', icon: Users },
   { label: 'Reviews', path: '/admin/reviews', icon: MessageSquare },
   { label: 'Discounts', path: '/admin/discounts', icon: Ticket },
-  { label: 'Analytics', path: '/admin/reports', icon: BarChart2 },
+  { label: 'Analytics', path: '/admin/analytics', icon: BarChart2 },
+  { label: 'Reports', path: '/admin/reports', icon: FileText },
 ];
 
 const SIDEBAR_STORE = [
@@ -30,6 +32,7 @@ const SIDEBAR_STORE = [
 
 const SIDEBAR_AI = [
   { label: 'AI Studio', path: '/admin/ai-studio', icon: BrainCircuit, highlight: true },
+  { label: 'AI Test', path: '/admin/ai-test', icon: Sparkles },
 ];
 
 const AdminLayout = ({ children }) => {

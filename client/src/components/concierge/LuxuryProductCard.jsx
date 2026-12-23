@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Eye,
@@ -47,8 +47,11 @@ function LuxuryProductCard({
     return notes.slice(0, 3);
   }, [product]);
 
-  const addToCart = () => {
-    onAddCart?.(product, 1, product?.variants?.length > 0 ? product.variants[0].size : '');
+  const [cartError, setCartError] = useState('');
+  const addToCart = async () => {
+    const variant = product?.variants?.[0];
+    const result = await onAddCart?.(product, 1, variant?.size || '', variant?.color || '');
+    setCartError(result?.success === false ? (result.message || 'Could not add to cart.') : '');
   };
 
   return (
@@ -198,6 +201,7 @@ function LuxuryProductCard({
           </button>
         </div>
       </div>
+      {cartError && <p role="alert" className="px-4 pb-3 text-xs text-red-500">{cartError}</p>}
     </motion.article>
   );
 }

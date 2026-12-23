@@ -18,6 +18,22 @@ const OrderDetail = () => {
   const [error, setError] = useState(null);
   const [paymentError, setPaymentError] = useState('');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
+
+  const handleCancelOrder = async () => {
+    if (!window.confirm('Cancel this order? Stock will be released.')) return;
+    setCancelling(true);
+    setCancelError('');
+    try {
+      const { data } = await orderService.cancel(id, 'Customer requested cancellation');
+      setOrder(data.data);
+    } catch (err) {
+      setCancelError(err.response?.data?.message || 'Could not cancel this order.');
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   useEffect(() => {
     const fetchOrder = async () => {
@@ -37,11 +53,16 @@ const OrderDetail = () => {
     setPaymentError('');
     setIsProcessingPayment(true);
     try {
+      if (order?.paymentInfo?.method === 'cod') {
+        // COD orders have nothing to verify with a gateway — never create
+        // a payment record for them.
+        setIsProcessingPayment(false);
+        return;
+      }
       const paymentRes = await paymentService.initiate({ orderId: id });
       const { _id: paymentId, razorpayOrderId, razorpayKeyId, amount, currency } = paymentRes.data.data;
 
-      if (order?.paymentInfo?.method === 'cod' || !razorpayOrderId) {
-        // COD orders have nothing to verify with a gateway.
+      if (!razorpayOrderId) {
         setIsProcessingPayment(false);
         return;
       }
@@ -229,6 +250,19 @@ const OrderDetail = () => {
               )}
             </div>
             
+            {['pending', 'processing'].includes(order.status) && order.paymentInfo.status !== 'paid' && (
+              <div className="border-t border-gray-100 dark:border-gray-800 pt-6">
+                <button
+                  onClick={handleCancelOrder}
+                  disabled={cancelling}
+                  className="w-full py-2 text-sm font-medium text-red-600 border border-red-300 rounded hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                >
+                  {cancelling ? 'Cancelling…' : 'Cancel Order'}
+                </button>
+                {cancelError && <p role="alert" className="text-red-500 text-xs mt-2">{cancelError}</p>}
+              </div>
+            )}
+
             <div className="border-t border-gray-100 dark:border-gray-800 pt-6">
               <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase mb-2">Shipping Address</h3>
               <address className="not-italic text-sm text-gray-600 dark:text-gray-400 space-y-1">

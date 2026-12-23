@@ -60,6 +60,8 @@ const aiService = {
     api.post('/ai/cart/recommend', { cartItems }, { headers: getSessionHeaders() }),
 
   // ── Admin Tools ──────────────────────────────────────────────────────────
+  testConnection: async (prompt) =>
+    api.post('/ai/test', { prompt }),
   generateProductMetadata: async (productId) =>
     api.post('/ai/product/generate', { productId }),
   analyzeReviews: async (productId) =>

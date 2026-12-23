@@ -5,7 +5,7 @@ const SEO = ({ title, description, keywords, image, url }) => {
   const defaultTitle = 'NexORA | Luxury E-Commerce';
   const defaultDescription = 'Discover an exclusive collection of luxury watches, bags, and accessories at NexORA.';
   const defaultKeywords = 'luxury, ecommerce, watches, bags, premium, nexora';
-  const defaultImage = '/assets/nexora-og.png';
+  const defaultImage = '/logo-nexora.png';
   const siteUrl = window.location.origin;
 
   const seoTitle = title ? `${title} | NexORA` : defaultTitle;

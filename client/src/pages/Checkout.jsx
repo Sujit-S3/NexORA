@@ -15,10 +15,12 @@ import { productPhotos } from '../utils/productImages';
 import { formatPrice } from '../utils/formatPrice';
 import { openRazorpayCheckout } from '../utils/razorpay';
 import { useCurrency } from '@hooks/useCurrency';
+import { useTaxRate } from '@hooks/useTaxRate';
 import api from '@services/api';
 
 export default function Checkout() {
   const activeCurrency = useCurrency();
+  const taxRate = useTaxRate();
   const { items: cartItems, totalPrice: cartTotal, clearCart, fetchCart, addToCart, hydrating, error: cartError } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -28,6 +30,7 @@ export default function Checkout() {
 
   // Local State
   const [address, setAddress] = useState({ street: '', city: '', state: '', zip: '', country: '' });
+  const [guestContact, setGuestContact] = useState({ name: '', phone: '', email: '' });
   const [delivery, setDelivery] = useState('standard');
   const [payment, setPayment] = useState('card');
   const [paymentConfig, setPaymentConfig] = useState({ loading: true, onlinePaymentsAvailable: false });
@@ -90,21 +93,24 @@ export default function Checkout() {
   // have to re-enter what they already validated one step ago.
   useEffect(() => {
     const carriedCode = sessionStorage.getItem('nexora_discount_code');
-    if (!carriedCode || !cartTotal) return;
-
-    discountService.validate(carriedCode, cartTotal)
-      .then(({ data }) => {
-        setDiscountAmount(data.data.discountAmount);
-        setAppliedDiscountCode(carriedCode);
-      })
-      .catch(() => {
-        // Silently drop an invalid/expired carried-over code — the user can
-        // still enter a fresh one manually, no need to surface an error for
-        // something they didn't just type in on this page.
-        sessionStorage.removeItem('nexora_discount_code');
-      });
+    if (carriedCode && !appliedDiscountCode) setAppliedDiscountCode(carriedCode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartTotal > 0]);
+  }, []);
+
+  // Validate/revalidate the applied code whenever the cart total changes.
+  useEffect(() => {
+    if (!appliedDiscountCode || !cartTotal) return undefined;
+    const timer = setTimeout(() => {
+      discountService.validate(appliedDiscountCode, cartTotal)
+        .then(({ data }) => setDiscountAmount(data.data.discountAmount))
+        .catch(() => {
+          setDiscountAmount(0);
+          setAppliedDiscountCode('');
+          sessionStorage.removeItem('nexora_discount_code');
+        });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [appliedDiscountCode, cartTotal]);
 
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [aiSuggestLoading, setAiSuggestLoading] = useState(false);
@@ -173,7 +179,7 @@ export default function Checkout() {
   ];
 
   const shippingPrice = deliveryOptions.find(d => d.id === delivery)?.price || 0;
-  const taxPrice = cartTotal * 0.15;
+  const taxPrice = cartTotal * (taxRate / 100);
   const finalTotal = cartTotal + shippingPrice + taxPrice - discountAmount;
 
   const handleApplyDiscount = async () => {
@@ -217,9 +223,6 @@ export default function Checkout() {
     setLoading(true);
 
     try {
-      const taxPrice = cartTotal * 0.15;
-      const computedFinalTotal = cartTotal + shippingPrice + taxPrice;
-
       const orderPayload = {
         orderItems: cartItems.map(item => ({
           product: item.product?._id || item.product || item._id,
@@ -234,13 +237,12 @@ export default function Checkout() {
           confidence: item.confidence
         })),
         shippingAddress: address,
+        ...(!user ? { guestContact } : {}),
         paymentMethod: payment,
         deliveryMethod: delivery,
         discountCode: appliedDiscountCode || undefined,
-        itemsPrice: cartTotal,
-        taxPrice: taxPrice,
-        shippingPrice: shippingPrice,
-        totalPrice: computedFinalTotal - discountAmount
+        // Totals are recomputed server-side from DB prices; the values
+        // below are display estimates only and are not sent.
       };
 
       const { data: orderData } = await orderService.placeOrder(orderPayload);
@@ -379,6 +381,24 @@ export default function Checkout() {
                       )}
 
                       <div className="grid gap-6">
+                        {!user && (
+                          <>
+                            <div className="grid grid-cols-2 gap-6">
+                              <div>
+                                <label htmlFor="checkout-guest-name" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Full Name</label>
+                                <input id="checkout-guest-name" required minLength={2} type="text" autoComplete="name" value={guestContact.name} onChange={(e) => setGuestContact({ ...guestContact, name: e.target.value })} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} placeholder="Your name" />
+                              </div>
+                              <div>
+                                <label htmlFor="checkout-guest-phone" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Phone</label>
+                                <input id="checkout-guest-phone" required type="tel" autoComplete="tel" pattern="[+0-9][0-9 \-]{6,}" value={guestContact.phone} onChange={(e) => setGuestContact({ ...guestContact, phone: e.target.value })} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} placeholder="+91 98765 43210" />
+                              </div>
+                            </div>
+                            <div>
+                              <label htmlFor="checkout-guest-email" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Email (for order confirmation)</label>
+                              <input id="checkout-guest-email" type="email" autoComplete="email" value={guestContact.email} onChange={(e) => setGuestContact({ ...guestContact, email: e.target.value })} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} placeholder="you@example.com" />
+                            </div>
+                          </>
+                        )}
                         <div>
                           <label htmlFor="checkout-street" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Street Address</label>
                           <input id="checkout-street" required type="text" name="street" value={address.street} onChange={(e) => setAddress({...address, street: e.target.value})} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} placeholder="123 Luxury Ave" />
@@ -485,7 +505,10 @@ export default function Checkout() {
                                           <span className="text-[10px] font-medium" style={{ color: TEXT }}>{formatPrice(p.discountPrice || p.price)}</span>
                                           <button
                                             type="button"
-                                            onClick={() => addToCart(p, 1)}
+                                            onClick={async () => {
+                                              const result = await addToCart(p, 1, p.variants?.[0]?.size || '', p.variants?.[0]?.color || '');
+                                              if (result?.success === false) setError(result.message || 'Could not add the suggested item.');
+                                            }}
                                             disabled={!p.stock}
                                             className="text-[8px] px-2 py-1 rounded font-bold uppercase tracking-wider transition-colors disabled:opacity-30"
                                             style={{ background: ACC, color: '#000' }}

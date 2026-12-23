@@ -9,7 +9,7 @@ import { motion } from 'framer-motion';
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, loading, error, clearError } = useAuth();
+  const { login, isLoading: loading, error, clearError } = useAuth();
   
   useEffect(() => {
     if (error) clearError();

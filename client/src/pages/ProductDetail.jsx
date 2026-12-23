@@ -50,6 +50,7 @@ export default function ProductDetail() {
   const [selectedColor, setSelectedColor] = useState('');
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [sizeError, setSizeError] = useState(false);
+  const [cartError, setCartError] = useState('');
 
   const hasVariants = product?.variants && product.variants.length > 0;
   
@@ -311,6 +312,7 @@ export default function ProductDetail() {
                     </div>
                   </div>
 
+                  {cartError && <p role="alert" className="mb-4 text-sm text-red-500">{cartError}</p>}
                   {availableStock > 0 ? (
                     <div className="flex flex-col gap-4">
                       <button onClick={async () => {
@@ -319,7 +321,8 @@ export default function ProductDetail() {
                           setTimeout(() => setSizeError(false), 2000);
                           return;
                         }
-                        await addToCart(product, Math.min(qty, availableStock), selectedSize, selectedColor);
+                        const result = await addToCart(product, Math.min(qty, availableStock), selectedSize, selectedColor);
+                        setCartError(result?.success === false ? (result.message || 'Could not add to cart.') : '');
                       }} className="w-full py-4 text-[12px] font-bold tracking-widest uppercase transition-opacity hover:opacity-90 flex items-center justify-center gap-3" style={{ background: ACC, color: '#000', borderRadius: 4 }}>
                         <ShoppingBag size={16} /> Add To Cart
                       </button>
@@ -330,7 +333,11 @@ export default function ProductDetail() {
                             setTimeout(() => setSizeError(false), 2000);
                             return;
                           }
-                          await addToCart(product, Math.min(qty, availableStock), selectedSize, selectedColor);
+                          const result = await addToCart(product, Math.min(qty, availableStock), selectedSize, selectedColor);
+                          if (result?.success === false) {
+                            setCartError(result.message || 'Could not add to cart.');
+                            return;
+                          }
                           navigate('/cart');
                         }} className="flex-1 py-4 text-[12px] font-bold tracking-widest uppercase transition-colors flex items-center justify-center gap-3 hover:bg-[#D4AF37] hover:text-black" style={{ background: 'transparent', border: `1px solid ${ACC}`, color: ACC, borderRadius: 4 }}>
                           Buy Now

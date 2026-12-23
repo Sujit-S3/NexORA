@@ -59,3 +59,18 @@ describe('api response interceptor — network/timeout error messaging', () => {
     });
   });
 });
+
+describe('api response interceptor — 401 redirect scope', () => {
+  it('does not redirect guests on public/guest pages when the session probe 401s', async () => {
+    for (const path of ['/checkout', '/cart', '/contact', '/privacy-policy', '/guest-receipt']) {
+      window.history.pushState({}, '', path);
+      const probeError = {
+        message: 'Request failed with status code 401',
+        response: { status: 401, data: { message: 'Not authenticated' } },
+        config: { url: '/auth/me', _retry: true },
+      };
+      await expect(rejectedHandler(probeError)).rejects.toMatchObject({ message: 'Not authenticated' });
+      expect(window.location.pathname).toBe(path);
+    }
+  });
+});

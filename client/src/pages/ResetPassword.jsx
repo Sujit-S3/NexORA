@@ -21,7 +21,7 @@ export default function ResetPassword() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!password || password.length < 6) { setError('Password must be at least 6 characters'); return; }
+    if (!password || password.length < 8) { setError('Password must be at least 8 characters'); return; }
     if (password !== confirm) { setError('Passwords do not match'); return; }
     setLoading(true); setError('');
 
@@ -105,7 +105,7 @@ export default function ResetPassword() {
                 {[1,2,3,4].map(i => (
                   <div key={i} className={`h-1 flex-1 rounded-full transition-all ${
                     password.length === 0 ? 'bg-gray-200 dark:bg-[#222]' :
-                    password.length < 6  ? (i <= 1 ? 'bg-red-400' : 'bg-gray-200 dark:bg-[#222]') :
+                    password.length < 8  ? (i <= 1 ? 'bg-red-400' : 'bg-gray-200 dark:bg-[#222]') :
                     password.length < 10 ? (i <= 2 ? 'bg-amber-400' : 'bg-gray-200 dark:bg-[#222]') :
                     password.length < 14 ? (i <= 3 ? 'bg-[#D4AF37]' : 'bg-gray-200 dark:bg-[#222]') :
                     'bg-emerald-400'

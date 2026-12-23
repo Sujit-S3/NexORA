@@ -43,7 +43,7 @@ export const AIProvider = ({ children }) => {
   });
   const [loading,       setLoading]       = useState(false);
   const [journeyStage,  setJourneyStage]  = useState('browsing');
-  const [aiHealth,      setAiHealth]      = useState({ status: 'CHECKING', available: true, model: '' });
+  const [aiHealth,      setAiHealth]      = useState({ status: 'CHECKING', available: false, model: '' });
   const [statusMessage, setStatusMessage] = useState('');   // V13: streaming status ticker
   const [statusStep,    setStatusStep]    = useState(0);    // V13: 1-5 progress
   const [sessionGoal,   setSessionGoal]   = useState(null); // V13: current shopping goal
@@ -51,6 +51,8 @@ export const AIProvider = ({ children }) => {
   const [sessionData,   setSessionData]   = useState(null); // V13: recommendation session metadata
 
   const abortControllerRef = useRef(null);
+  const messagesRef = useRef(messages);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
 
   const { addToCart, items: cartItems }            = useCart();
   const { toggleWishlist, wishlistItems } = useWishlist();
@@ -70,6 +72,7 @@ export const AIProvider = ({ children }) => {
     const startBackgroundPolling = () => {
       if (backgroundPollId) return;
       backgroundPollId = setInterval(async () => {
+        if (document.hidden) return; // don't poll a hidden tab
         try {
           const r = await aiService.checkHealth();
           if (!cancelled && r.data?.success) {
@@ -132,13 +135,28 @@ export const AIProvider = ({ children }) => {
   // V13: Execute machine-readable action frames from SSE
   const executeAction = useCallback((actionType, payload = {}) => {
     switch (actionType) {
-      case 'ADD_TO_CART':
-        if (payload.productId && cartItems) {
-          // Find product from latest message products
-          // Action fired from SSE — we'll toast it
-          addTimelineEvent('cart', `Added to cart`, { productName: payload.productName });
+      case 'ADD_TO_CART': {
+        // Resolve the product from the payload itself, or from the latest
+        // recommendation set, and actually add it — never claim success
+        // for an add that did not happen.
+        const product = payload.product
+          || (payload.productId
+            ? (messagesRef.current || []).flatMap((m) => m.products || [])
+              .find((prod) => String(prod._id || prod.id) === String(payload.productId))
+            : null);
+        if (product) {
+          Promise.resolve(addToCart(product, payload.quantity || 1)).then((result) => {
+            if (result && result.success === false) {
+              addTimelineEvent('cart', result.message || 'Could not add to cart', { productName: product.name });
+            } else {
+              addTimelineEvent('cart', `Added ${product.name || 'item'} to cart`, { productName: product.name });
+            }
+          });
+        } else {
+          addTimelineEvent('cart', 'Could not add to cart — product not found', { productName: payload.productName });
         }
         break;
+      }
       case 'TOGGLE_WISHLIST':
         if (payload.product) {
           toggleWishlist(payload.product);
@@ -151,9 +169,14 @@ export const AIProvider = ({ children }) => {
           addTimelineEvent('cart', `Added ${payload.product.name} to cart`);
         }
         break;
-      case 'NAVIGATE':
-        if (payload.to) navigate(payload.to);
+      case 'NAVIGATE': {
+        // Server-driven navigation must stay inside the storefront.
+        const allowed = ['/', '/products', '/product/', '/cart', '/checkout', '/wishlist', '/concierge', '/contact'];
+        if (typeof payload.to === 'string' && allowed.some((prefix) => payload.to === prefix || payload.to.startsWith(prefix))) {
+          navigate(payload.to);
+        }
         break;
+      }
       case 'NAVIGATE_CHECKOUT':
         navigate('/checkout');
         addTimelineEvent('checkout', 'Navigated to checkout');
@@ -167,7 +190,7 @@ export const AIProvider = ({ children }) => {
       default:
         console.warn('[AIContext] Unknown action:', actionType, payload);
     }
-  }, [addToCart, toggleWishlist, navigate, addTimelineEvent, cartItems]);
+  }, [addToCart, toggleWishlist, navigate, addTimelineEvent]);
 
   const abortStream = useCallback(() => {
     if (abortControllerRef.current) {
@@ -390,12 +413,14 @@ export const AIProvider = ({ children }) => {
 
   const forgetMe = useCallback(async () => {
     if (!window.confirm('Permanently delete all your preference data?')) return;
-    try { await aiService.forgetMe(); } catch (e) {
+    let serverErased = false;
+    try { await aiService.forgetMe(); serverErased = true; } catch (e) {
       console.error('Forget Me Error:', e);
-      window.alert('Failed to reach server, but clearing local session.');
     }
     endSession();
-    window.alert('Your personal AI profile has been permanently erased.');
+    window.alert(serverErased
+      ? 'Your personal AI profile has been permanently erased.'
+      : 'Local session cleared, but server deletion was not confirmed. Please try again when the store services are reachable.');
   }, [endSession]);
 
   const exportMemory = useCallback(async (format = 'json') => {

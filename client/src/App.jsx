@@ -16,6 +16,7 @@ import { AIProvider } from '@context/AIContext';
 import Navbar from '@components/layout/Navbar';
 import Footer from '@components/layout/Footer';
 import AdminLayout from '@components/layout/AdminLayout';
+import ApiStatusBanner from '@components/common/ApiStatusBanner';
 
 // Public Pages
 import GetStarted from '@pages/GetStarted';
@@ -88,6 +89,7 @@ const PageLoader = () => (
 const AppLayout = ({ children }) => (
   <div className="min-h-screen flex flex-col">
     <Navbar />
+    <ApiStatusBanner />
     <main className="flex-1">
       {children}
     </main>

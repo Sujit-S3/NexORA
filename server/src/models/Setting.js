@@ -9,7 +9,7 @@ const settingSchema = new mongoose.Schema(
     supportPhone: { type: String, default: '' },
     currency: { type: String, default: 'INR' },
     currencySymbol: { type: String, default: '₹' },
-    taxRate: { type: Number, default: 0, min: 0, max: 100 },
+    taxRate: { type: Number, default: 15, min: 0, max: 100 },
     freeShippingThreshold: { type: Number, default: 999 },
     logoUrl: { type: String, default: '' },
     address: { type: String, default: '' },

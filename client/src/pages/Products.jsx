@@ -41,6 +41,7 @@ export default function Products() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
+  const [cartError, setCartError] = useState('');
   const [pages, setPages] = useState(1);
   const [page, setPage] = useState(parseInt(searchParams.get('page')) || 1);
 
@@ -277,7 +278,7 @@ export default function Products() {
 
         {/* ── PRODUCT GRID ── */}
         <div className="flex-1 w-full lg:w-3/4">
-          
+          {cartError && <p role="alert" className="mb-4 text-sm text-red-500">{cartError}</p>}
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
               {[...Array(8)].map((_, i) => (
@@ -401,7 +402,9 @@ export default function Products() {
                                   // Navigate to PDP for size selection
                                   navigate(`/product/${product.slug}`);
                                 } else if (product.stock > 0 && product.isActive) {
-                                  addToCart(product, 1);
+                                  addToCart(product, 1).then((result) => {
+                                    if (result?.success === false) setCartError(result.message || 'Could not add to cart.');
+                                  });
                                 }
                               }}
                               className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${(product.stock === 0 || !product.isActive) ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : 'bg-[#D4AF37] hover:bg-[#B38945] text-black'}`}
@@ -551,10 +554,20 @@ export default function Products() {
                 
                 <div className="flex gap-4 mt-auto">
                   <button 
-                    onClick={() => { 
+                    onClick={async () => {
+                      if (quickViewProduct.variants?.length > 0) {
+                        // Variant products need a size choice on the PDP.
+                        setQuickViewProduct(null);
+                        navigate(`/product/${quickViewProduct.slug}`);
+                        return;
+                      }
                       if (quickViewProduct.stock > 0 && quickViewProduct.isActive) {
-                        addToCart(quickViewProduct, 1); 
-                        setQuickViewProduct(null); 
+                        const result = await addToCart(quickViewProduct, 1);
+                        if (result?.success === false) {
+                          setCartError(result.message || 'Could not add to cart.');
+                          return;
+                        }
+                        setQuickViewProduct(null);
                       }
                     }}
                     disabled={quickViewProduct.stock === 0 || !quickViewProduct.isActive}

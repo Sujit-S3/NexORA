@@ -5,6 +5,7 @@ require('../models/SizeChart'); // Register the model used by populate('sizeChar
 const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
+const { parsePagination } = require('../utils/pagination');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../middleware/upload');
 const slugify = require('slugify');
 const RecommendationService = require('../services/recommendationService');
@@ -125,11 +126,12 @@ const productWriteFields = (body) => ({
   isNewArrival: body.isNewArrival,
   isBestSeller: body.isBestSeller,
   isActive: body.isActive,
-  tags: body.tags
-    ? (Array.isArray(body.tags) ? body.tags : body.tags.split(',').map(tag => tag.trim()))
-    : [],
+  // undefined (not []) when omitted, so a partial update cannot wipe tags.
+  tags: body.tags === undefined
+    ? undefined
+    : (Array.isArray(body.tags) ? body.tags : String(body.tags).split(',').map(tag => tag.trim()).filter(Boolean)),
   gender: body.gender,
-  variants: Array.isArray(body.variants) ? body.variants : [],
+  variants: body.variants === undefined ? undefined : (Array.isArray(body.variants) ? body.variants : []),
   fitType: body.fitType,
   sizeChartHtml: body.sizeChartHtml,
 });
@@ -144,12 +146,14 @@ const getProducts = asyncHandler(async (req, res) => {
   // Admins can pass isActive=all to see every product (including inactive drafts).
   // All public-facing calls default to showing only active products.
   const query = {};
-  if (isActive === 'all') {
+  const isAdmin = req.user?.role === 'admin';
+  if (isAdmin && isActive === 'all') {
     // No isActive filter — return everything (admin panel use)
-  } else if (isActive === 'false') {
+  } else if (isAdmin && isActive === 'false') {
     query.isActive = false;
   } else {
-    query.isActive = true; // default: public store shows only active products
+    // Public callers can never list inactive/draft products.
+    query.isActive = true;
   }
 
   // Search keyword: support partial/prefix matching across key catalog fields
@@ -208,9 +212,7 @@ const getProducts = asyncHandler(async (req, res) => {
   if (sort === 'top_rated') {sortOption = { 'ratings.average': -1 };}
 
   // 3. Pagination
-  const pageNum = Number(page);
-  const limitNum = Number(limit);
-  const skip = (pageNum - 1) * limitNum;
+  const { pageNum, limitNum, skip } = parsePagination({ page, limit }, 12);
 
   // 4. Execute Query
   // Trimmed to what list/grid views actually render — full detail (description,

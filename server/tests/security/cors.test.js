@@ -45,35 +45,35 @@ describe('production CORS allowlist (server/src/app.js corsOrigin)', () => {
     const res = await request(app).get('/api/health').set('Origin', 'https://attacker-site.vercel.app');
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(403);
   });
 
   it('rejects an unconfigured *.onrender.com origin (no suffix wildcard)', async () => {
     const res = await request(app).get('/api/health').set('Origin', 'https://some-other-service.onrender.com');
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(403);
   });
 
   it('rejects the literal "null" origin sent by sandboxed iframes / file:// pages', async () => {
     const res = await request(app).get('/api/health').set('Origin', 'null');
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(403);
   });
 
   it('rejects a malformed origin', async () => {
     const res = await request(app).get('/api/health').set('Origin', 'not-a-valid-origin');
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(403);
   });
 
   it('rejects an origin with a path/query appended (not a bare scheme://host[:port])', async () => {
     const res = await request(app).get('/api/health').set('Origin', `${PROD_ORIGIN}/some/path`);
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(403);
   });
 
   it('allows requests with no Origin header at all (server-to-server / curl / health probes)', async () => {

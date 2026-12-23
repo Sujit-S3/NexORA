@@ -37,28 +37,22 @@ api.interceptors.request.use((config) => {
 let refreshPromise = null;
 const NO_REFRESH_PATHS = ['/auth/refresh', '/auth/login', '/auth/register'];
 
-// Public routes where an unauthenticated 401 is totally expected and should
-// NOT trigger a redirect (e.g. background /auth/me check on homepage/register).
-// Must cover every route in App.jsx that isn't wrapped in <PrivateRoute> —
-// otherwise the mount-time auth check (AuthContext) can lose a race against
-// a same-tick client-side navigate() (e.g. Home -> /get-started for
-// first-time visitors) and force a hard redirect to /login on a page that
-// never required auth in the first place.
-const isPublicPage = () => {
+// Only protected routes force a login redirect on 401. Public/guest routes
+// (home, products, cart, guest checkout, contact, legal pages, receipts,
+// 404s, ...) must never be hijacked by a background session probe such as
+// GET /auth/me — PrivateRoute/AdminRoute already guard protected pages and
+// preserve the intended destination.
+const PROTECTED_PREFIXES = [
+  '/profile',
+  '/account-settings',
+  '/addresses',
+  '/orders',
+  '/order-success',
+  '/admin',
+];
+const isProtectedPage = () => {
   const p = window.location.pathname;
-  return (
-    p === '/' ||
-    p.startsWith('/login') ||
-    p.startsWith('/register') ||
-    p.startsWith('/products') ||
-    p.startsWith('/product/') ||
-    p.startsWith('/collections') ||
-    p.startsWith('/concierge') ||
-    p.startsWith('/wishlist') ||
-    p.startsWith('/get-started') ||
-    p.startsWith('/forgot-password') ||
-    p.startsWith('/reset-password')
-  );
+  return PROTECTED_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
 };
 
 // ── Response interceptor — normalise errors, transparently refresh on 401 ──
@@ -114,7 +108,7 @@ api.interceptors.response.use(
     // Auto-redirect on 401 ONLY when the user is on a protected route.
     // Background calls (/auth/me, /ai/health) on public/auth pages should
     // fail silently instead of hijacking the current page.
-    if (error.response?.status === 401 && !isPublicPage()) {
+    if (error.response?.status === 401 && isProtectedPage() && !originalRequest?.url?.includes('/auth/me')) {
       window.location.href = '/login';
     }
 

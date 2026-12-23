@@ -62,6 +62,13 @@ const orderSchema = new mongoose.Schema(
       type: shippingAddressSchema,
       required: true,
     },
+    // Contact identity for guest orders (user is null): without this a
+    // guest COD order is undeliverable and untrackable.
+    guestContact: {
+      name: { type: String, trim: true, maxlength: 100, default: '' },
+      email: { type: String, trim: true, lowercase: true, maxlength: 200, default: '' },
+      phone: { type: String, trim: true, maxlength: 30, default: '' },
+    },
     paymentInfo: {
       method: {
         type: String,
@@ -70,7 +77,7 @@ const orderSchema = new mongoose.Schema(
       },
       status: {
         type: String,
-        enum: ['pending', 'paid', 'failed', 'refunded'],
+        enum: ['pending', 'paid', 'failed', 'refunded', 'refund_pending'],
         default: 'pending',
       },
       transactionId: { type: String, default: null },

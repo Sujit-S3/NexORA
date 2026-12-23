@@ -15,12 +15,17 @@ const getSettings = asyncHandler(async (req, res) => {
 // @desc   Update store settings
 // @route  PUT /api/settings
 // @access Admin
+const SETTING_FIELDS = ['storeName', 'storeTagline', 'contactEmail', 'supportPhone', 'currency', 'currencySymbol', 'taxRate', 'freeShippingThreshold', 'logoUrl', 'address', 'socialLinks', 'maintenanceMode'];
 const updateSettings = asyncHandler(async (req, res) => {
+  const updates = {};
+  for (const field of SETTING_FIELDS) {
+    if (req.body[field] !== undefined) {updates[field] = req.body[field];}
+  }
   let setting = await Setting.findOne();
   if (!setting) {
-    setting = await Setting.create(req.body);
+    setting = await Setting.create(updates);
   } else {
-    Object.assign(setting, req.body);
+    Object.assign(setting, updates);
     await setting.save();
   }
   sendResponse(res, 200, 'Settings updated', setting);

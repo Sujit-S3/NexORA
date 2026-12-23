@@ -15,7 +15,7 @@ const UNIQUE_CURRENCY_OPTIONS = Array.from(
 const Register = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { register, loading, error, clearError } = useAuth();
+  const { register, isLoading: loading, error, clearError } = useAuth();
   
   useEffect(() => {
     if (error) clearError();
@@ -55,8 +55,8 @@ const Register = () => {
       setFormError('Please fill in all fields');
       return;
     }
-    if (formData.password.length < 6) {
-      setFormError('Password must be at least 6 characters long');
+    if (formData.password.length < 8) {
+      setFormError('Password must be at least 8 characters long');
       return;
     }
 
@@ -164,7 +164,7 @@ const Register = () => {
           </div>
 
           <FloatingInput 
-            label="Password (min. 6 characters)" 
+            label="Password (min. 8 characters)" 
             type="password" 
             id="password" 
             value={formData.password} 

@@ -14,9 +14,11 @@ import { getLuxuryFallback } from '../utils/getLuxuryFallback';
 import { productPhotos } from '../utils/productImages';
 import { formatPrice } from '../utils/formatPrice';
 import { useCurrency } from '@hooks/useCurrency';
+import { useTaxRate } from '@hooks/useTaxRate';
 
 export default function Cart() {
   useCurrency();
+  const taxRate = useTaxRate();
   const { 
     items: cartItems = [], 
     removeItem: removeFromCart, 
@@ -90,6 +92,23 @@ export default function Cart() {
       setDiscountLoading(false);
     }
   };
+
+  // Revalidate the applied discount whenever the cart total changes, so
+  // the displayed saving never goes stale after quantity/item changes.
+  useEffect(() => {
+    if (!appliedDiscountCode || !cartTotal) return undefined;
+    const timer = setTimeout(() => {
+      discountService.validate(appliedDiscountCode, cartTotal)
+        .then(({ data }) => setDiscountAmount(data.data.discountAmount))
+        .catch((err) => {
+          setDiscountAmount(0);
+          setAppliedDiscountCode('');
+          sessionStorage.removeItem('nexora_discount_code');
+          setDiscountError(err.response?.data?.message || 'Discount code is no longer valid for this cart');
+        });
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [appliedDiscountCode, cartTotal]);
 
   const handleRemoveDiscount = () => {
     setDiscountAmount(0);
@@ -166,7 +185,7 @@ export default function Cart() {
   }
 
   const shipping = cartTotal > 0 ? 0 : 0;
-  const tax = cartTotal * 0.08; // Example tax
+  const tax = cartTotal * (taxRate / 100); // Admin-configured rate, matches server
   const finalTotal = cartTotal + shipping + tax - discountAmount;
 
   return (
