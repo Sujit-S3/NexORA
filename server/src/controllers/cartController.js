@@ -47,6 +47,9 @@ const addToCart = asyncHandler(async (req, res) => {
   if (!productId) {
     throw ApiError.badRequest('Product ID is required');
   }
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
+    throw ApiError.badRequest('Quantity must be a whole number between 1 and 99');
+  }
 
   const product = await Product.findById(productId);
   if (!product) {
@@ -150,8 +153,8 @@ const updateCartItem = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Product ID and quantity are required');
   }
 
-  if (quantity < 1) {
-    throw ApiError.badRequest('Quantity must be at least 1. To remove, use remove endpoint.');
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
+    throw ApiError.badRequest('Quantity must be a whole number between 1 and 99. To remove, use remove endpoint.');
   }
 
   const product = await Product.findById(productId);
@@ -217,7 +220,11 @@ const removeFromCart = asyncHandler(async (req, res) => {
     const sameProduct = item.product._id.toString() === productId.toString();
     const sameCartItem = cartItemId ? item._id.toString() === cartItemId : true;
     const sameVariant = (item.size || '') === size && (item.color || '') === color;
-    const shouldRemove = sameProduct && sameCartItem && sameVariant;
+    // An explicit cartItemId identifies the exact line; variant fields are
+    // only needed when removing by product+variant.
+    const shouldRemove = cartItemId
+      ? sameProduct && sameCartItem
+      : sameProduct && sameVariant;
     if (shouldRemove) {removed = true;}
     return !shouldRemove;
   });

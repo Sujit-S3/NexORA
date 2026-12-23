@@ -5,6 +5,7 @@ vi.mock('../hooks/usePreferenceTracking', () => ({
 }));
 
 import aiService from './aiService';
+import api from './api';
 
 describe('AI streaming API routing', () => {
   afterEach(() => {
@@ -29,5 +30,22 @@ describe('AI streaming API routing', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
 
     await expect(aiService.chatStream('hello', [], {})).resolves.toBe(response);
+  });
+});
+
+describe('admin AI test connection', () => {
+  it('posts the prompt to the admin /ai/test endpoint', async () => {
+    const original = api.defaults.adapter;
+    try {
+      api.defaults.adapter = async (config) => {
+        expect(config.url).toBe('/ai/test');
+        expect(JSON.parse(config.data)).toEqual({ prompt: 'hello luxury' });
+        return { config, status: 200, headers: {}, data: { success: true, data: { text: 'ok' } } };
+      };
+      const res = await aiService.testConnection('hello luxury');
+      expect(res.data.data.text).toBe('ok');
+    } finally {
+      api.defaults.adapter = original;
+    }
   });
 });

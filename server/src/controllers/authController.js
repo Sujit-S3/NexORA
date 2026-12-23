@@ -27,7 +27,62 @@ const wishlistContains = (wishlist, productId) => wishlist.some(item =>
   String(item?.product || item) === String(productId),
 );
 
-const mergeGuestWishlist = async (user, guestWishlist = []) => {
+const normalizeEmail = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : email);
+
+const OBJECT_ID_PATTERN = /^[0-9a-fA-F]{24}$/;
+// Guest cart/wishlist arrive from localStorage and are fully untrusted:
+// cap counts, require real product IDs and whole-number quantities, and
+// drop anything malformed instead of 500ing the login/register request.
+const sanitizeGuestCart = (items) => (Array.isArray(items) ? items : [])
+  .slice(0, 50)
+  .map((item) => ({
+    product: String(item?.product || item?._id || ''),
+    quantity: item?.quantity,
+    size: typeof item?.size === 'string' ? item.size.slice(0, 50) : '',
+    color: typeof item?.color === 'string' ? item.color.slice(0, 50) : '',
+  }))
+  .filter((item) => OBJECT_ID_PATTERN.test(item.product)
+    && Number.isSafeInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 99);
+
+const sanitizeGuestWishlist = (items) => (Array.isArray(items) ? items : [])
+  .slice(0, 100)
+  .filter((item) => OBJECT_ID_PATTERN.test(String(item?._id || item?.product || item || '')));
+
+const mergeGuestCart = async (user, rawGuestCart) => {
+  const guestCart = sanitizeGuestCart(rawGuestCart);
+  if (guestCart.length === 0) {return;}
+  const Cart = require('../models/Cart');
+  const Product = require('../models/Product');
+  let cart = await Cart.findOne({ user: user._id });
+  if (!cart) {
+    cart = await Cart.create({ user: user._id, items: [] });
+  }
+  const productIds = [...new Set(guestCart.map((i) => i.product))];
+  const products = await Product.find({ _id: { $in: productIds } });
+  const productsById = new Map(products.map((prod) => [prod._id.toString(), prod]));
+  for (const guestItem of guestCart) {
+    const existing = cart.items.find((i) => i.product.toString() === guestItem.product
+      && (i.size || '') === guestItem.size && (i.color || '') === guestItem.color);
+    if (existing) {
+      existing.quantity = Math.min(99, existing.quantity + guestItem.quantity);
+    } else {
+      const product = productsById.get(guestItem.product);
+      if (product && product.isActive) {
+        cart.items.push({
+          product: guestItem.product,
+          quantity: guestItem.quantity,
+          price: product.discountPrice !== null && product.discountPrice !== undefined ? product.discountPrice : product.price,
+          size: guestItem.size,
+          color: guestItem.color,
+        });
+      }
+    }
+  }
+  await cart.save();
+};
+
+const mergeGuestWishlist = async (user, rawGuestWishlist = []) => {
+  const guestWishlist = sanitizeGuestWishlist(rawGuestWishlist);
   let modified = false;
   for (const item of guestWishlist) {
     const productId = item?._id || item?.product || item;
@@ -47,7 +102,8 @@ const mergeGuestWishlist = async (user, guestWishlist = []) => {
 // @route   POST /api/auth/register
 // @access  Public
 const register = asyncHandler(async (req, res) => {
-  const { name, email, password, mobile, countryCode, currency } = req.body;
+  const { name, password, mobile, countryCode, currency } = req.body;
+  const email = normalizeEmail(req.body.email);
 
   const userExists = await User.findOne({ email });
   if (userExists) {
@@ -82,43 +138,9 @@ const register = asyncHandler(async (req, res) => {
     console.error('[Auth] Welcome email failed:', err.message),
   );
 
-  // Merge Guest Cart
-  if (req.body.guestCart && req.body.guestCart.length > 0) {
-    const Cart = require('../models/Cart');
-    const Product = require('../models/Product');
-    let cart = await Cart.findOne({ user: user._id });
-    if (!cart) {
-      cart = await Cart.create({ user: user._id, items: [] });
-    }
+  await mergeGuestCart(user, req.body.guestCart);
 
-    // Batch-fetch every referenced product once instead of one findById per item.
-    const productIds = [...new Set(req.body.guestCart.map(i => i.product.toString()))];
-    const products = await Product.find({ _id: { $in: productIds } });
-    const productsById = new Map(products.map(p => [p._id.toString(), p]));
-
-    for (const guestItem of req.body.guestCart) {
-      const existing = cart.items.find(i => i.product.toString() === guestItem.product.toString() && (i.size || '') === (guestItem.size || ''));
-      if (existing) {
-        existing.quantity += guestItem.quantity;
-      } else {
-        const product = productsById.get(guestItem.product.toString());
-        if (product && product.isActive) {
-          cart.items.push({
-            product: guestItem.product,
-            quantity: guestItem.quantity,
-            price: product.discountPrice !== null ? product.discountPrice : product.price,
-            size: guestItem.size || '',
-          });
-        }
-      }
-    }
-    await cart.save();
-  }
-
-  // Merge Guest Wishlist
-  if (req.body.guestWishlist && req.body.guestWishlist.length > 0) {
-    await mergeGuestWishlist(user, req.body.guestWishlist);
-  }
+  await mergeGuestWishlist(user, req.body.guestWishlist);
 
   sendResponse(res, 201, 'User registered successfully', {
     user: serializeAuthUser(user),
@@ -129,7 +151,8 @@ const register = asyncHandler(async (req, res) => {
 // @route   POST /api/auth/login
 // @access  Public
 const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { password } = req.body;
+  const email = normalizeEmail(req.body.email);
 
   // 1. Check if user exists (and select password field since it is select: false)
   const user = await User.findOne({ email }).select('+password');
@@ -156,43 +179,9 @@ const login = asyncHandler(async (req, res) => {
     await mergeSessionPreferences(user._id, sessionId);
   }
 
-  // Merge Guest Cart
-  if (req.body.guestCart && req.body.guestCart.length > 0) {
-    const Cart = require('../models/Cart');
-    const Product = require('../models/Product');
-    let cart = await Cart.findOne({ user: user._id });
-    if (!cart) {
-      cart = await Cart.create({ user: user._id, items: [] });
-    }
+  await mergeGuestCart(user, req.body.guestCart);
 
-    // Batch-fetch every referenced product once instead of one findById per item.
-    const productIds = [...new Set(req.body.guestCart.map(i => i.product.toString()))];
-    const products = await Product.find({ _id: { $in: productIds } });
-    const productsById = new Map(products.map(p => [p._id.toString(), p]));
-
-    for (const guestItem of req.body.guestCart) {
-      const existing = cart.items.find(i => i.product.toString() === guestItem.product.toString() && (i.size || '') === (guestItem.size || ''));
-      if (existing) {
-        existing.quantity += guestItem.quantity;
-      } else {
-        const product = productsById.get(guestItem.product.toString());
-        if (product && product.isActive) {
-          cart.items.push({
-            product: guestItem.product,
-            quantity: guestItem.quantity,
-            price: product.discountPrice !== null ? product.discountPrice : product.price,
-            size: guestItem.size || '',
-          });
-        }
-      }
-    }
-    await cart.save();
-  }
-
-  // Merge Guest Wishlist
-  if (req.body.guestWishlist && req.body.guestWishlist.length > 0) {
-    await mergeGuestWishlist(user, req.body.guestWishlist);
-  }
+  await mergeGuestWishlist(user, req.body.guestWishlist);
 
   sendResponse(res, 200, 'Login successful', {
     user: serializeAuthUser(user),
@@ -238,19 +227,25 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   }
 
   const tokenHash = crypto.createHash('sha256').update(presentedRefreshToken).digest('hex');
-  const stored = await RefreshToken.findOne({ tokenHash });
+  // Atomically claim the token: exactly one concurrent refresh can win the
+  // rotation; the loser sees it as already-used instead of both succeeding.
+  const stored = await RefreshToken.findOneAndUpdate(
+    { tokenHash, revokedAt: null },
+    { revokedAt: new Date() },
+    { new: true },
+  );
 
   if (!stored) {
+    const existing = await RefreshToken.findOne({ tokenHash });
+    if (existing?.revokedAt) {
+      // This exact token was already rotated out (or logged out) and is being
+      // presented again — that's a replay/theft signal, not a normal retry.
+      // Burn every token for this user so a stolen cookie can't keep working.
+      await revokeAllRefreshTokens(existing.user);
+      throw ApiError.unauthorized('Refresh token already used — please log in again');
+    }
     // Never issued (or already pruned by the TTL index) — treat as invalid.
     throw ApiError.unauthorized('Invalid or expired refresh token');
-  }
-
-  if (stored.revokedAt) {
-    // This exact token was already rotated out (or logged out) and is being
-    // presented again — that's a replay/theft signal, not a normal retry.
-    // Burn every token for this user so a stolen cookie can't keep working.
-    await revokeAllRefreshTokens(stored.user);
-    throw ApiError.unauthorized('Refresh token already used — please log in again');
   }
 
   const user = await User.findById(decoded.id);
@@ -261,11 +256,10 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     throw ApiError.unauthorized('Password was changed recently — please log in again');
   }
 
-  // Rotate: mark this token used, issue a brand new access+refresh pair.
+  // Rotate: this token is already claimed/revoked above; issue a new pair.
   sendTokenResponse(res, user);
   const newRefreshToken = await issueRefreshToken(res, user);
   const newTokenHash = crypto.createHash('sha256').update(newRefreshToken).digest('hex');
-  stored.revokedAt = new Date();
   stored.replacedByTokenHash = newTokenHash;
   await stored.save();
 
@@ -279,7 +273,8 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 // @access  Auth
 const getMe = asyncHandler(async (req, res) => {
   // req.user is set by the `protect` middleware
-  const user = await User.findById(req.user._id);
+  const user = await User.findById(req.user._id)
+    .select('-password -passwordResetToken -passwordResetExpires');
   const payload = user ? {
     ...user.toObject(),
     currency: resolveCurrencyFromPhone(user.countryCode, user.mobile, user.currency),

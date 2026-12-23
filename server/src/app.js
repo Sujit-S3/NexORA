@@ -28,7 +28,7 @@ const app = express();
 // returns { ip: req.ip, xff: req.headers['x-forwarded-for'], socket:
 // req.socket.remoteAddress }, hit it, and adjust the hop count until req.ip
 // matches your real IP (https://api.ipify.org).
-app.set('trust proxy', 3);
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 3));
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -129,6 +129,30 @@ app.use(
 // parser means a forged form-urlencoded submission never populates
 // req.body, so it can't drive any endpoint that expects real fields.
 app.use(cookieParser());
+
+// ── CSRF defence for cookie-authenticated state-changing requests ───────
+// Production auth cookies are sameSite:'none' (cross-origin frontend), so
+// a cross-site form/fetch could otherwise ride a signed-in browser. CORS
+// only blocks reading responses, not sending simple requests. Browsers
+// always send Origin on cross-site POSTs, so reject state-changing
+// requests whose Origin/Referer is present but not allowlisted.
+// Requests with neither header (curl, server-to-server, Razorpay webhook)
+// are not browser CSRF and pass through to their own auth/signature checks.
+app.use((req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {return next();}
+  if (req.path === '/api/payments/webhook') {return next();}
+  const origin = req.headers.origin;
+  let refererOrigin = null;
+  if (!origin && req.headers.referer) {
+    try { refererOrigin = new URL(req.headers.referer).origin; } catch { refererOrigin = 'invalid'; }
+  }
+  const presented = origin || refererOrigin;
+  if (!presented) {return next();}
+  if (isWellFormedOrigin(presented) && allowedOrigins.includes(presented.replace(/\/+$/, ''))) {
+    return next();
+  }
+  return res.status(403).json({ success: false, message: 'Request origin is not allowed.' });
+});
 
 // ── Data sanitization against NoSQL injection ────────────────────────────
 app.use(mongoSanitize());

@@ -8,29 +8,18 @@ const UserPreference = require('../models/UserPreference');
 exports.getHealth = async (req, res, next) => {
   try {
     const featureFlags = require('../config/featureFlags');
-    const aiCache = require('../services/ai/cache');
-    const kpiTracker = require('../services/ai/utils/kpiTracker');
-    
-    // Check if the underlying Google API can be reached (ping)
-    const aiService = require('../services/aiService');
     const systemHealth = await aiService.checkHealth();
-
-    const healthData = {
-      status: featureFlags.aiCommerce ? 'ONLINE' : 'OFFLINE',
-      // ✅ Explicit availability flag for the Concierge UI
-      available: featureFlags.aiCommerce && systemHealth?.status !== 'ERROR',
-      model: 'gemini-2.5-flash',
-      infrastructure: systemHealth,
-      metrics: kpiTracker.getMetrics(),
-      cache: {
-        status: featureFlags.cachingEnabled ? 'ACTIVE' : 'INACTIVE',
-        catalogVersion: aiCache.CATALOG_VERSION,
-        itemsCached: aiCache.cache ? aiCache.cache.size : 0,
+    const available = Boolean(featureFlags.aiCommerce && systemHealth?.status === 'HEALTHY');
+    // Public endpoint: report availability only, not internal metrics,
+    // cache state, or feature-flag internals.
+    res.json({
+      success: true,
+      data: {
+        status: available ? 'ONLINE' : 'OFFLINE',
+        available,
+        model: 'gemini-2.5-flash',
       },
-      flags: featureFlags,
-    };
-
-    res.json({ success: true, data: healthData });
+    });
   } catch (err) { next(err); }
 };
 
@@ -64,7 +53,9 @@ exports.chat = async (req, res, next) => {
     const userId    = req.user ? req.user._id : null;
     const sessionId = req.headers['x-session-id'] || null;
 
-    if (!message) {return res.status(400).json({ success: false, message: 'Message is required' });}
+    if (!message || typeof message !== 'string') {return res.status(400).json({ success: false, message: 'Message is required' });}
+    if (message.length > 4000) {return res.status(400).json({ success: false, message: 'Message is too long' });}
+    if (history !== undefined && !Array.isArray(history)) {return res.status(400).json({ success: false, message: 'History must be an array' });}
 
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
@@ -90,7 +81,7 @@ exports.chat = async (req, res, next) => {
     }
 
     await pipelineService.processRequest(
-      message, req.user, req.headers, history || [], memory || {}, res,
+      message, req.user, req.headers, (history || []).slice(-20), memory || {}, res,
     );
   } catch (err) {
     console.error('Chat stream outer error:', err);
@@ -106,7 +97,7 @@ exports.chat = async (req, res, next) => {
 exports.compareProducts = async (req, res, next) => {
   try {
     const { productIds } = req.body;
-    if (!productIds || productIds.length < 2) {
+    if (!Array.isArray(productIds) || productIds.length < 2 || productIds.length > 10) {
       return res.status(400).json({ success: false, message: 'Provide at least 2 product IDs' });
     }
     const userId  = req.user ? req.user._id : null;
@@ -121,7 +112,7 @@ exports.getCheckoutSuggestions = async (req, res, next) => {
   try {
     const { cartProductIds } = req.body;
     const userId = req.user ? req.user._id : null;
-    const suggestions = await aiService.getCheckoutSuggestions(cartProductIds || [], userId);
+    const suggestions = await aiService.getCheckoutSuggestions(Array.isArray(cartProductIds) ? cartProductIds.slice(0, 20) : [], userId);
     res.json({ success: true, data: suggestions });
   } catch (err) { next(err); }
 };
@@ -166,9 +157,11 @@ exports.analyzeReviews = async (req, res, next) => {
   try {
     const { productId } = req.body;
     if (!productId) {return res.status(400).json({ success: false, message: 'Product ID required' });}
-    const product  = await Product.findById(productId).populate('reviews.user', 'name');
+    const product  = await Product.findById(productId);
     if (!product)  {return res.status(404).json({ success: false, message: 'Product not found' });}
-    const analysis = await aiService.analyzeReviews(product.reviews, req.user._id);
+    const Review = require('../models/Review');
+    const reviews = await Review.find({ product: productId }).populate('user', 'name').lean();
+    const analysis = await aiService.analyzeReviews(reviews, req.user._id);
     res.json({ success: true, data: analysis });
   } catch (err) { next(err); }
 };
@@ -179,7 +172,7 @@ exports.getCartRecommendations = async (req, res, next) => {
   try {
     const { cartItems } = req.body;
     const userId = req.user ? req.user._id : null;
-    const recs = await aiService.generateCartRecommendations(cartItems, userId);
+    const recs = await aiService.generateCartRecommendations(Array.isArray(cartItems) ? cartItems.slice(0, 20) : [], userId);
     res.json({ success: true, data: recs });
   } catch (err) { next(err); }
 };
@@ -223,6 +216,9 @@ exports.exportMemory = async (req, res, next) => {
     const userId = req.user?._id;
     const sessionId = req.headers['x-session-id'];
     const { format = 'json' } = req.body;
+    if (!userId && !sessionId) {
+      return res.status(400).json({ success: false, message: 'Sign in or provide a session ID to export AI memory.' });
+    }
     const pref = userId
       ? await UserPreference.findOne({ userId }).lean()
       : await UserPreference.findOne({ sessionId }).lean();
@@ -303,6 +299,9 @@ exports.forgetMe = async (req, res, next) => {
   try {
     const userId = req.user?._id;
     const sessionId = req.headers['x-session-id'];
+    if (!userId && !sessionId) {
+      return res.status(400).json({ success: false, message: 'Sign in or provide a session ID to delete AI memory.' });
+    }
     if (userId) {
       await UserPreference.findOneAndDelete({ userId });
     } else if (sessionId) {

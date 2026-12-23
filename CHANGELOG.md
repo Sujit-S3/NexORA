@@ -9,6 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Completed — Full audit fixes (2026-12-22)
+
+- Fixed order placement throwing after commit (wrong event name), guest
+  checkout now captures name/phone/email, tax rate is read from store
+  Settings on server and client, unpaid online orders expire after
+  30 minutes releasing stock/discount, paid orders must be refunded
+  before cancellation, captures after cancellation are flagged
+  `refund_pending`, order confirmation email is sent, dashboard revenue
+  counts paid orders only, and `Product.sold` is maintained.
+- Security: removed a committed database backup and scratch reports from
+  the repo (git history still contains the backup — purge history and
+  rotate affected passwords), seed script requires `ADMIN_EMAIL`/
+  `ADMIN_PASSWORD` with no default credential and never auto-promotes an
+  existing account, CSRF Origin/Referer check for cookie-authenticated
+  writes, AI memory export/forget require an identity, inactive
+  products/categories are admin-only, reset-token fields are stripped
+  from user payloads, email casing is normalized, refresh rotation is
+  atomic, discount/cart/wishlist inputs are validated, pagination is
+  clamped, email HTML is escaped, and multer was upgraded to 2.x.
+- AI: admin sales analysis implemented, review analysis reads the Review
+  model, health endpoint reports truthful availability without internal
+  metrics, Gemini/Cloudinary keys are optional (features disable
+  gracefully), and client AI test page is wired to `POST /api/ai/test`.
+- Completed missing surfaces: size-chart CRUD API + real admin UI,
+  newsletter subscribe/unsubscribe API + footer form, change-password
+  and cancel-order UI, address editing, guest/public pages no longer
+  redirect to login on the session probe, add-to-cart failures are
+  surfaced, discount revalidation on cart changes, and admin sidebar
+  links for Categories/Analytics/Reports/AI Test.
+- Verified: server 110/110 tests, client 44/44 tests, both lints clean,
+  client production build passes.
+
 ### Fixed — Payment Verification Security Hole
 
 The v1.0.0 "Razorpay payment integration scaffold" was actually a client-side

@@ -17,7 +17,7 @@ const { adminOnly } = require('../middleware/admin');
 const { upload } = require('../middleware/upload');
 
 // ── Public routes ────────────────────────────────────────────────────────
-router.get('/', getProducts);
+router.get('/', optionalAuth, getProducts);
 router.get('/featured', getFeaturedProducts);
 // optionalAuth: populates req.user when a valid token is present, without
 // requiring one — needed so getProductBySlug can personalize fit recommendations.

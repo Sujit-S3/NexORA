@@ -4,6 +4,35 @@ const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
 
+
+// Only these fields may be written by admin create/update — never
+// timesUsed/usedByUsers (usage counters are server-owned).
+const DISCOUNT_FIELDS = ['code', 'description', 'discountType', 'discountValue', 'minOrderAmount', 'maxDiscountAmount', 'usageLimit', 'expiryDate', 'isActive'];
+const sanitizeDiscountBody = (input = {}) => {
+  const body = {};
+  for (const field of DISCOUNT_FIELDS) {
+    if (input[field] !== undefined && input[field] !== '') {body[field] = input[field];}
+  }
+  for (const field of ['discountValue', 'minOrderAmount', 'maxDiscountAmount', 'usageLimit']) {
+    if (body[field] !== undefined) {
+      body[field] = Number(body[field]);
+      if (!Number.isFinite(body[field]) || body[field] < 0) {
+        throw ApiError.badRequest(`${field} must be a non-negative number`);
+      }
+    }
+  }
+  if (body.code !== undefined) {
+    if (typeof body.code !== 'string' || !body.code.trim()) {
+      throw ApiError.badRequest('Discount code is required');
+    }
+    body.code = body.code.trim().toUpperCase();
+  }
+  if (body.discountType === 'percentage' && body.discountValue > 100) {
+    throw ApiError.badRequest('Percentage discount cannot exceed 100%');
+  }
+  return body;
+};
+
 // @desc   Get all discounts
 // @route  GET /api/discounts
 // @access Admin
@@ -16,21 +45,7 @@ const getAllDiscounts = asyncHandler(async (req, res) => {
 // @route  POST /api/discounts
 // @access Admin
 const createDiscount = asyncHandler(async (req, res) => {
-  // Sanitize: coerce numeric strings
-  const body = { ...req.body };
-  if (body.discountValue) {body.discountValue = Number(body.discountValue);}
-  if (body.minOrderAmount) {body.minOrderAmount = Number(body.minOrderAmount);}
-  if (body.maxDiscountAmount) {body.maxDiscountAmount = Number(body.maxDiscountAmount);}
-  if (body.usageLimit) {body.usageLimit = Number(body.usageLimit);}
-  else {delete body.usageLimit;}
-  if (!body.expiryDate) {delete body.expiryDate;}
-  if (!body.maxDiscountAmount) {delete body.maxDiscountAmount;}
-
-  // Validate percentage cap
-  if (body.discountType === 'percentage' && body.discountValue > 100) {
-    throw ApiError.badRequest('Percentage discount cannot exceed 100%');
-  }
-
+  const body = sanitizeDiscountBody(req.body);
   const discount = await Discount.create(body);
   sendResponse(res, 201, 'Discount created', discount);
 });
@@ -39,17 +54,20 @@ const createDiscount = asyncHandler(async (req, res) => {
 // @route  PUT /api/discounts/:id
 // @access Admin
 const updateDiscount = asyncHandler(async (req, res) => {
-  const body = { ...req.body };
-  if (body.discountValue !== undefined) {body.discountValue = Number(body.discountValue);}
-  if (body.minOrderAmount !== undefined) {body.minOrderAmount = Number(body.minOrderAmount);}
-  if (body.maxDiscountAmount !== undefined && body.maxDiscountAmount !== '') {body.maxDiscountAmount = Number(body.maxDiscountAmount);}
-  if (body.usageLimit !== undefined && body.usageLimit !== '') {body.usageLimit = Number(body.usageLimit);}
-
+  const body = sanitizeDiscountBody(req.body);
+  // Percentage cap must also hold when only the value (or only the type)
+  // is being changed.
+  const existing = await Discount.findById(req.params.id);
+  if (!existing) {throw ApiError.notFound('Discount not found');}
+  const nextType = body.discountType ?? existing.discountType;
+  const nextValue = body.discountValue ?? existing.discountValue;
+  if (nextType === 'percentage' && nextValue > 100) {
+    throw ApiError.badRequest('Percentage discount cannot exceed 100%');
+  }
   const discount = await Discount.findByIdAndUpdate(req.params.id, body, {
     new: true,
     runValidators: true,
   });
-  if (!discount) {throw ApiError.notFound('Discount not found');}
   sendResponse(res, 200, 'Discount updated', discount);
 });
 
@@ -80,8 +98,8 @@ function computeDiscount(discount, orderAmount) {
 // @access Public
 const validateDiscount = asyncHandler(async (req, res) => {
   const { code, orderAmount } = req.body;
-  if (!code) {throw ApiError.badRequest('Discount code is required');}
-  if (!orderAmount || orderAmount <= 0) {throw ApiError.badRequest('Invalid order amount');}
+  if (!code || typeof code !== 'string') {throw ApiError.badRequest('Discount code is required');}
+  if (!Number.isFinite(Number(orderAmount)) || Number(orderAmount) <= 0) {throw ApiError.badRequest('Invalid order amount');}
 
   const discount = await Discount.findOne({ code: code.trim().toUpperCase() });
   if (!discount) {throw ApiError.notFound('Invalid discount code');}

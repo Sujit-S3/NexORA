@@ -12,7 +12,8 @@ const RolesPermissions = () => {
     setIsLoading(true);
     try {
       const res = await userService.getAllUsers();
-      setUsers(res.data.data || []);
+      const payload = res.data.data;
+      setUsers(Array.isArray(payload) ? payload : payload?.users || []);
     } catch { alert('Failed to load users'); }
     finally { setIsLoading(false); }
   };

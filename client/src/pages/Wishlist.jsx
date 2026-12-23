@@ -119,7 +119,7 @@ const Wishlist = () => {
               <button 
                 aria-label={'Remove ' + product.name + ' from wishlist'}
                 onClick={() => removeFromWishlist(product._id, product.wishlistItemId)}
-                className="absolute top-6 right-6 z-10 w-8 h-8 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-md flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-white transition-all opacity-0 group-hover:opacity-100"
+                className="absolute top-6 right-6 z-10 w-8 h-8 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-md flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-white transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -139,7 +139,7 @@ const Wishlist = () => {
                 <h3 className="font-semibold text-lg text-[#111827] dark:text-[#F5F5F5] truncate mb-1">
                   {product.name} {product.size ? `(Size: ${product.size})` : ''}
                 </h3>
-                <span className="text-[#D4AF37] font-bold text-xl mb-4">{formatPrice(product.price || 0)}</span>
+                <span className="text-[#D4AF37] font-bold text-xl mb-4">{formatPrice(product.discountPrice ?? product.price ?? 0)}</span>
                 {!!product.variants?.length && <label className="mb-3">Size and color
                   <select className="block w-full" value={choices[product.wishlistItemId || product._id] ||
                     product.variants.find(v => v.size === product.size && v.color === product.color)?._id || ''}

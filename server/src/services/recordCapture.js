@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Payment = require('../models/Payment');
 const Order = require('../models/Order');
 const ApiError = require('../utils/ApiError');
+const Product = require('../models/Product');
 
 // Called only with an authenticated gateway response or signed webhook.
 async function recordCapture(paymentId, entity) {
@@ -22,11 +23,24 @@ async function recordCapture(paymentId, entity) {
     payment.status = 'success';
     payment.razorpayPaymentId = entity.id;
     payment.failureReason = null;
-    payment.gatewayResponse = { verifiedAt: new Date(), method: entity.method, status: entity.status };
-    order.paymentInfo.status = 'paid';
+    const capturedAfterCancel = order.status === 'cancelled';
+    payment.gatewayResponse = {
+      verifiedAt: new Date(),
+      method: entity.method,
+      status: entity.status,
+      ...(capturedAfterCancel ? { requiresRefund: true, reason: 'captured_after_cancellation' } : {}),
+    };
+    // A capture landing after cancellation must not resurrect the order as
+    // fulfilment-ready paid: flag it refund_pending for admin refund.
+    order.paymentInfo.status = capturedAfterCancel ? 'refund_pending' : 'paid';
     order.paymentInfo.paidAt = new Date();
     order.paymentInfo.transactionId = payment.transactionId;
     if (order.status === 'pending') {order.status = 'processing';}
+    if (!capturedAfterCancel) {
+      for (const item of order.items || []) {
+        await Product.findByIdAndUpdate(item.product, { $inc: { sold: item.quantity } }, { session });
+      }
+    }
     await payment.save({ session });
     await order.save({ session });
     return { payment, order };

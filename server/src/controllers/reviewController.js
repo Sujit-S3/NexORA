@@ -5,15 +5,13 @@ const Product = require('../models/Product');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
+const { parsePagination } = require('../utils/pagination');
 
 // @desc    Get ALL reviews (admin)
 // @route   GET /api/reviews
 // @access  Admin
 const getAllReviews = asyncHandler(async (req, res) => {
-  const { page = 1, limit = 50 } = req.query;
-  const pageNum = Number(page);
-  const limitNum = Number(limit);
-  const skip = (pageNum - 1) * limitNum;
+  const { pageNum, limitNum, skip } = parsePagination(req.query);
 
   const total = await Review.countDocuments();
   const reviews = await Review.find()

@@ -65,6 +65,7 @@ describe('POST /api/orders (guest checkout)', () => {
 
     const res = await postOrder({
       shippingAddress,
+      guestContact: { name: 'Guest Tester', phone: '+919999999999', email: 'guest@example.com' },
       paymentMethod: 'cod',
       deliveryMethod: 'standard',
       orderItems: [
@@ -103,6 +104,7 @@ describe('POST /api/orders (guest checkout)', () => {
 
     const res = await postOrder({
       shippingAddress,
+      guestContact: { name: 'Guest Tester', phone: '+919999999999', email: 'guest@example.com' },
       paymentMethod: 'cod',
       deliveryMethod: 'standard',
       orderItems: [{ product: product._id.toString(), name: product.name, quantity: 5 }],
@@ -125,6 +127,7 @@ describe('POST /api/orders (guest checkout)', () => {
 
     const res = await postOrder({
       shippingAddress,
+      guestContact: { name: 'Guest Tester', phone: '+919999999999', email: 'guest@example.com' },
       paymentMethod: 'cod',
       deliveryMethod: 'standard',
       orderItems: [{ product: product._id.toString(), name: product.name, quantity: 1 }],

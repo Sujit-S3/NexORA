@@ -18,7 +18,10 @@ const getDashboardStats = asyncHandler(async (req, res) => {
   const [revenueAndStatus] = await Order.aggregate([
     {
       $facet: {
-        revenue: [{ $group: { _id: null, total: { $sum: '$totalPrice' } } }],
+        revenue: [
+          { $match: { 'paymentInfo.status': 'paid', status: { $ne: 'cancelled' } } },
+          { $group: { _id: null, total: { $sum: '$totalPrice' } } },
+        ],
         byStatus: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
       },
     },
@@ -45,7 +48,7 @@ const getDashboardStats = asyncHandler(async (req, res) => {
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
   const monthlyRevenueData = await Order.aggregate([
-    { $match: { createdAt: { $gte: sixMonthsAgo } } },
+    { $match: { createdAt: { $gte: sixMonthsAgo }, 'paymentInfo.status': 'paid', status: { $ne: 'cancelled' } } },
     {
       $group: {
         _id: { month: { $month: '$createdAt' }, year: { $year: '$createdAt' } },
@@ -110,6 +113,13 @@ const getDashboardStats = asyncHandler(async (req, res) => {
 // @route   POST /api/admin/seed
 // @access  Admin
 const seedDatabase = asyncHandler(async (req, res) => {
+  // Seeding deletes and recreates the catalog. In production it requires
+  // an explicit operator opt-in so a stray/compromised admin session
+  // cannot wipe the live store.
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_CATALOG_SEED !== 'true') {
+    const ApiError = require('../utils/ApiError');
+    throw ApiError.forbidden('Catalog seeding is disabled in production. Set ALLOW_CATALOG_SEED=true on the server to enable it temporarily.');
+  }
   const { seedLuxuryProducts } = require('../data/luxurySeed');
   const result = await seedLuxuryProducts();
   sendResponse(res, 201, 'Luxury catalog seeded successfully', result);

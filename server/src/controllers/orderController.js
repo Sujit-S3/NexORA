@@ -9,13 +9,71 @@ const { computeDiscount } = require('./discountController');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendResponse } = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
+const { parsePagination } = require('../utils/pagination');
 const { eventBus, EVENTS } = require('../services/ai/utils/eventBus');
+const Setting = require('../models/Setting');
+
+const DELIVERY_PRICES = { standard: 0, express: 25, priority: 50 };
+const UNPAID_ONLINE_ORDER_TTL_MS = 30 * 60 * 1000;
+
+// Restore stock (variant-aware) for an order being cancelled/expired.
+// Caller owns the transaction/session.
+const restoreOrderStock = async (order, session) => {
+  for (const item of order.items) {
+    if (item.size) {
+      await Product.findOneAndUpdate(
+        { _id: item.product, variants: { $elemMatch: item.variantId ? { _id: item.variantId } : { size: item.size } } },
+        { $inc: { stock: item.quantity, 'variants.$.stock': item.quantity } },
+        { session },
+      );
+    } else {
+      await Product.findByIdAndUpdate(item.product, { $inc: { stock: item.quantity } }, { session });
+    }
+  }
+};
+
+// Release stock/discount held by abandoned unpaid online orders. Runs
+// opportunistically (best-effort) so no cron infrastructure is required.
+const releaseExpiredUnpaidOrders = async () => {
+  const cutoff = new Date(Date.now() - UNPAID_ONLINE_ORDER_TTL_MS);
+  const expired = await Order.find({
+    status: 'pending',
+    'paymentInfo.method': { $ne: 'cod' },
+    'paymentInfo.status': 'pending',
+    createdAt: { $lt: cutoff },
+  }).limit(20);
+  for (const stale of expired) {
+    try {
+      await mongoose.connection.transaction(async (session) => {
+        const order = await Order.findById(stale._id).session(session);
+        if (!order || order.status !== 'pending' || order.paymentInfo.status !== 'pending') {return;}
+        await restoreOrderStock(order, session);
+        if (order.discountCode) {
+          await Discount.updateOne(
+            { code: order.discountCode, timesUsed: { $gt: 0 } },
+            { $inc: { timesUsed: -1 } },
+            { session },
+          );
+        }
+        order.status = 'cancelled';
+        order.cancelledAt = new Date();
+        order.cancellationReason = 'Payment not completed within 30 minutes';
+        await order.save({ session });
+      });
+    } catch {
+      // Best-effort sweep; a later call retries.
+    }
+  }
+};
 
 // @desc    Place a new order
 // @route   POST /api/orders
 // @access  Auth
 const placeOrder = asyncHandler(async (req, res) => {
-  const { shippingAddress, paymentMethod, deliveryMethod, discountCode, orderItems: clientItems } = req.body;
+  const { shippingAddress, paymentMethod, deliveryMethod = 'standard', discountCode, orderItems: clientItems, guestContact } = req.body;
+
+  // Opportunistic expiry sweep (never blocks checkout on failure).
+  releaseExpiredUnpaidOrders().catch(() => {});
 
   if (!shippingAddress || !paymentMethod) {
     throw ApiError.badRequest('Shipping address and payment method are required');
@@ -26,6 +84,26 @@ const placeOrder = asyncHandler(async (req, res) => {
   }
   if (paymentMethod !== 'cod' && (!req.user || !isRazorpayConfigured())) {
     throw ApiError.badRequest('Online payments require sign-in and an available gateway.');
+  }
+  if (!Object.prototype.hasOwnProperty.call(DELIVERY_PRICES, deliveryMethod)) {
+    throw ApiError.badRequest('Unsupported delivery method');
+  }
+  if (discountCode !== undefined && typeof discountCode !== 'string') {
+    throw ApiError.badRequest('Invalid discount code');
+  }
+  // Guest orders need a contact identity for delivery/support.
+  let normalizedGuestContact;
+  if (!req.user) {
+    const name = typeof guestContact?.name === 'string' ? guestContact.name.trim() : '';
+    const phone = typeof guestContact?.phone === 'string' ? guestContact.phone.trim() : '';
+    const email = typeof guestContact?.email === 'string' ? guestContact.email.trim().toLowerCase() : '';
+    if (name.length < 2 || phone.replace(/\D/g, '').length < 7) {
+      throw ApiError.badRequest('Guest checkout requires your name and a valid phone number');
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw ApiError.badRequest('Guest contact email is invalid');
+    }
+    normalizedGuestContact = { name, phone, email };
   }
 
   const placedOrder = await mongoose.connection.transaction(async (session) => {
@@ -100,12 +178,13 @@ const placeOrder = asyncHandler(async (req, res) => {
       itemsPrice += price * item.quantity;
     }
 
-    // Calculate pricing
-    const taxPrice = Number((0.15 * itemsPrice).toFixed(2)); // 15% tax
-    
-    let shippingPrice = 0;
-    if (deliveryMethod === 'express') {shippingPrice = 25;}
-    if (deliveryMethod === 'priority') {shippingPrice = 50;}
+    // Calculate pricing — tax rate is admin-configurable via Settings
+    // (default 15%); shipping is the server-side delivery price table.
+    // Client-sent totals are never trusted.
+    const setting = await Setting.findOne().session(session);
+    const taxRate = Number.isFinite(setting?.taxRate) ? setting.taxRate : 15;
+    const taxPrice = Number(((taxRate / 100) * itemsPrice).toFixed(2));
+    const shippingPrice = DELIVERY_PRICES[deliveryMethod];
     
     // Discount logic
     let discountPrice = 0;
@@ -125,6 +204,19 @@ const placeOrder = asyncHandler(async (req, res) => {
       // Per-user one-time check
       if (req.user && discount.usedByUsers?.some(id => id.toString() === req.user._id.toString())) {
         throw ApiError.badRequest('You have already used this discount code');
+      }
+      if (!req.user && normalizedGuestContact) {
+        const priorGuestUse = await Order.exists({
+          discountCode: discount.code,
+          status: { $ne: 'cancelled' },
+          $or: [
+            ...(normalizedGuestContact.email ? [{ 'guestContact.email': normalizedGuestContact.email }] : []),
+            { 'guestContact.phone': normalizedGuestContact.phone },
+          ],
+        }).session(session);
+        if (priorGuestUse) {
+          throw ApiError.badRequest('You have already used this discount code');
+        }
       }
 
       discountPrice = computeDiscount(discount, itemsPrice);
@@ -155,6 +247,7 @@ const placeOrder = asyncHandler(async (req, res) => {
       user: req.user ? req.user._id : null,
       items: finalOrderItems,
       shippingAddress,
+      ...(normalizedGuestContact ? { guestContact: normalizedGuestContact } : {}),
       paymentInfo: { method: paymentMethod },
       itemsPrice,
       taxPrice,
@@ -216,7 +309,20 @@ const placeOrder = asyncHandler(async (req, res) => {
     return order[0];
   });
   const sessionId = req.headers['x-session-id'];
-  eventBus.emit(EVENTS.PURCHASE_COMPLETED, { userId: req.user ? req.user._id : null, sessionId, order: placedOrder });
+  try {
+    eventBus.emit(EVENTS.ORDER_COMPLETED, { userId: req.user ? req.user._id : null, sessionId, order: placedOrder });
+  } catch {
+    // Analytics must never fail a committed checkout.
+  }
+  const confirmationEmail = req.user?.email || normalizedGuestContact?.email;
+  if (confirmationEmail) {
+    const emailService = require('../services/emailService');
+    emailService.sendOrderConfirmation(
+      confirmationEmail,
+      placedOrder,
+      req.user?.name || normalizedGuestContact?.name,
+    ).catch((err) => console.error('[Orders] Confirmation email failed:', err.message));
+  }
   sendResponse(res, 201, 'Order placed successfully', placedOrder);
 });
 
@@ -270,31 +376,15 @@ const cancelOrder = asyncHandler(async (req, res) => {
     if (order.status !== 'pending' && order.status !== 'processing') {
       throw ApiError.badRequest('Order cannot be cancelled at this stage');
     }
+    if (order.paymentInfo.status === 'paid') {
+      throw ApiError.badRequest('This order is already paid. It must be refunded before it can be cancelled.');
+    }
 
     order.status = 'cancelled';
     order.cancelledAt = Date.now();
     order.cancellationReason = req.body.reason || 'User requested cancellation';
     
-    // Return stock — variant-aware to match placeOrder logic
-    for (const item of order.items) {
-      if (item.size) {
-        // Restore both total stock and the specific variant's stock
-        await Product.findOneAndUpdate(
-          { _id: item.product, variants: { $elemMatch: item.variantId ? { _id: item.variantId } : { size: item.size } } },
-          {
-            $inc: {
-              stock: item.quantity,
-              'variants.$.stock': item.quantity,
-            },
-          },
-          { session },
-        );
-      } else {
-        await Product.findByIdAndUpdate(item.product, {
-          $inc: { stock: item.quantity },
-        }, { session });
-      }
-    }
+    await restoreOrderStock(order, session);
 
     await order.save({ session });
     await session.commitTransaction();
@@ -312,10 +402,7 @@ const cancelOrder = asyncHandler(async (req, res) => {
 // @route   GET /api/orders
 // @access  Admin
 const getAllOrders = asyncHandler(async (req, res) => {
-  const { page = 1, limit = 50 } = req.query;
-  const pageNum = Number(page);
-  const limitNum = Number(limit);
-  const skip = (pageNum - 1) * limitNum;
+  const { pageNum, limitNum, skip } = parsePagination(req.query);
 
   const total = await Order.countDocuments();
   const orders = await Order.find()
@@ -354,11 +441,33 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
     throw ApiError.badRequest(`Cannot transition order from '${order.status}' to '${status}'`);
   }
 
+  if (status === 'cancelled' && order.status !== 'cancelled') {
+    if (order.paymentInfo.status === 'paid') {
+      throw ApiError.badRequest('This order is already paid. Refund it before cancelling.');
+    }
+    await mongoose.connection.transaction(async (session) => {
+      const fresh = await Order.findById(order._id).session(session);
+      if (!fresh || fresh.status === 'cancelled') {return;}
+      await restoreOrderStock(fresh, session);
+      fresh.status = 'cancelled';
+      fresh.cancelledAt = new Date();
+      fresh.cancellationReason = req.body.reason || 'Cancelled by admin';
+      await fresh.save({ session });
+      order.status = 'cancelled';
+      order.cancelledAt = fresh.cancelledAt;
+      order.cancellationReason = fresh.cancellationReason;
+    });
+    return sendResponse(res, 200, 'Order status updated', order);
+  }
+
   if (status === 'delivered') {
     // COD is genuinely paid on delivery. Any other method must already have
     // been verified paid (via Razorpay) — delivery never manufactures that.
-    if (order.paymentInfo.method === 'cod') {
+    if (order.paymentInfo.method === 'cod' && order.paymentInfo.status !== 'paid') {
       order.paymentInfo.status = 'paid';
+      for (const item of order.items) {
+        await Product.findByIdAndUpdate(item.product, { $inc: { sold: item.quantity } });
+      }
     } else if (order.paymentInfo.status !== 'paid') {
       throw ApiError.badRequest('Cannot mark an unpaid online-payment order as delivered');
     }
@@ -370,4 +479,4 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   sendResponse(res, 200, 'Order status updated', order);
 });
 
-module.exports = { placeOrder, getMyOrders, getOrderById, cancelOrder, getAllOrders, updateOrderStatus };
+module.exports = { placeOrder, getMyOrders, getOrderById, cancelOrder, getAllOrders, updateOrderStatus, releaseExpiredUnpaidOrders };

@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { userService } from '@services/userService';
 import FloatingInput from '@components/common/FloatingInput';
-import { MapPin, Star, Trash2, Plus, X } from 'lucide-react';
+import { MapPin, Star, Trash2, Plus, X, Pencil } from 'lucide-react';
 
 const EMPTY_FORM = { label: 'Home', street: '', city: '', state: '', zip: '', country: 'India' };
 
@@ -14,6 +14,7 @@ const ManageAddresses = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [editingId, setEditingId] = useState(null);
 
   const loadAddresses = async () => {
     try {
@@ -35,15 +36,31 @@ const ManageAddresses = () => {
     setError('');
     setSaving(true);
     try {
-      const { data } = await userService.addAddress(form);
+      const { data } = editingId
+        ? await userService.updateAddress(editingId, form)
+        : await userService.addAddress(form);
       setAddresses(data.data);
       setForm(EMPTY_FORM);
+      setEditingId(null);
       setShowForm(false);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to add address.');
+      setError(err.response?.data?.message || 'Failed to save address.');
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleEdit = (addr) => {
+    setForm({
+      label: addr.label || 'Home',
+      street: addr.street || '',
+      city: addr.city || '',
+      state: addr.state || '',
+      zip: addr.zip || '',
+      country: addr.country || 'India',
+    });
+    setEditingId(addr._id);
+    setShowForm(true);
   };
 
   const handleSetDefault = async (id) => {
@@ -90,26 +107,26 @@ const ManageAddresses = () => {
 
         {showForm && (
           <div className="glass-panel p-8 mb-6 relative">
-            <button onClick={() => { setShowForm(false); setForm(EMPTY_FORM); }} aria-label="Cancel" className="absolute top-6 right-6 text-gray-400 hover:text-red-500 transition-colors">
+            <button onClick={() => { setShowForm(false); setForm(EMPTY_FORM); setEditingId(null); }} aria-label="Cancel" className="absolute top-6 right-6 text-gray-400 hover:text-red-500 transition-colors">
               <X className="w-5 h-5" />
             </button>
             <form onSubmit={handleAdd}>
               <FloatingInput id="addr-label" label="Label (e.g. Home, Office)" value={form.label} onChange={handleChange('label')} />
-              <FloatingInput id="addr-street" label="Street Address" value={form.street} onChange={handleChange('street')} required />
+              <FloatingInput id="addr-street" autoComplete="street-address" label="Street Address" value={form.street} onChange={handleChange('street')} required />
               <div className="grid grid-cols-2 gap-4">
-                <FloatingInput id="addr-city" label="City" value={form.city} onChange={handleChange('city')} required />
-                <FloatingInput id="addr-state" label="State" value={form.state} onChange={handleChange('state')} required />
+                <FloatingInput id="addr-city" autoComplete="address-level2" label="City" value={form.city} onChange={handleChange('city')} required />
+                <FloatingInput id="addr-state" autoComplete="address-level1" label="State" value={form.state} onChange={handleChange('state')} required />
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <FloatingInput id="addr-zip" label="Zip Code" value={form.zip} onChange={handleChange('zip')} required />
-                <FloatingInput id="addr-country" label="Country" value={form.country} onChange={handleChange('country')} required />
+                <FloatingInput id="addr-zip" autoComplete="postal-code" label="Zip Code" value={form.zip} onChange={handleChange('zip')} required />
+                <FloatingInput id="addr-country" autoComplete="country-name" label="Country" value={form.country} onChange={handleChange('country')} required />
               </div>
               <button
                 type="submit"
                 disabled={saving}
                 className="w-full py-4 text-[12px] font-bold tracking-widest uppercase bg-[#D4AF37] text-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {saving ? 'Saving…' : 'Save Address'}
+                {saving ? 'Saving…' : editingId ? 'Update Address' : 'Save Address'}
               </button>
             </form>
           </div>
@@ -149,6 +166,14 @@ const ManageAddresses = () => {
                       Set Default
                     </button>
                   )}
+                  <button
+                    onClick={() => handleEdit(addr)}
+                    disabled={busyId === addr._id}
+                    aria-label={`Edit ${addr.label || 'address'}`}
+                    className="text-gray-400 hover:text-[#D4AF37] transition-colors disabled:opacity-50"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
                   <button
                     onClick={() => handleDelete(addr._id)}
                     disabled={busyId === addr._id}

@@ -39,8 +39,27 @@ const errorHandler = (err, req, res, next) => {
     error = ApiError.unauthorized('Token expired');
   }
 
+  // ── Upload / body-parser / CORS / AI errors ──────────────────────────
+  if (err.name === 'MulterError') {
+    error = err.code === 'LIMIT_FILE_SIZE'
+      ? new ApiError(413, 'Uploaded file is too large')
+      : ApiError.badRequest(err.message || 'File upload failed');
+  }
+  if (err.type === 'entity.too.large') {
+    error = new ApiError(413, 'Request body is too large');
+  }
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    error = ApiError.badRequest('Request body is not valid JSON');
+  }
+  if (/CORS policy/.test(err.message || '')) {
+    error = ApiError.forbidden('Origin is not allowed');
+  }
+  if (err.name === 'AIError' && err.httpStatus) {
+    error = new ApiError(err.httpStatus, err.message);
+  }
+
   // ── Final response ───────────────────────────────────────────────────
-  const statusCode = error.statusCode || 500;
+  const statusCode = error.statusCode || error.status || error.httpStatus || 500;
   const message = error.message || 'Internal Server Error';
 
   // Only unexpected (5xx) failures are worth an alert — a validation 400 or

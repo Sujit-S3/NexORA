@@ -9,7 +9,10 @@ const pipeline = util.promisify(require('stream').pipeline);
 
 dotenv.config();
 
-const BACKUP_DIR = path.join(__dirname, 'backups');
+// Backups contain password hashes and PII — never write them inside the
+// git working tree. Default to a sibling folder outside the repo;
+// override with BACKUP_DIR.
+const BACKUP_DIR = process.env.BACKUP_DIR || path.join(__dirname, '..', '..', 'nexora-backups');
 
 async function createBackup() {
   if (!fs.existsSync(BACKUP_DIR)) {

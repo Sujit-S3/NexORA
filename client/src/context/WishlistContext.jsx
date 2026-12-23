@@ -80,8 +80,9 @@ export const WishlistProvider = ({ children }) => {
       return { success: false, message: 'A valid product is required' };
     }
 
-    const existing = wishlistItems.find(item => sameId(item._id, product._id));
-    if (existing && (existing.size || '') === size && (existing.color || '') === color) {
+    const existing = wishlistItems.find((item) => sameId(item._id, product._id)
+      && (item.size || '') === size && (item.color || '') === color);
+    if (existing) {
       return { success: true, alreadyPresent: true };
     }
 
@@ -143,16 +144,18 @@ export const WishlistProvider = ({ children }) => {
   };
 
   const toggleWishlist = async (product, size = '', color = '') => {
-    if (isInWishlist(product._id)) {
-      return removeFromWishlist(product._id);
-    } else {
-      return addToWishlist(product, size, color);
+    const existing = wishlistItems.find((item) => sameId(item._id, product._id)
+      && (item.size || '') === size && (item.color || '') === color);
+    if (existing) {
+      return removeFromWishlist(product._id, existing.wishlistItemId);
     }
+    return addToWishlist(product, size, color);
   };
 
-  const isInWishlist = (productId) => {
-    return wishlistItems.some((item) => sameId(item._id, productId));
-  };
+  // With size/color, checks that exact variant; without, any variant.
+  const isInWishlist = (productId, size, color) => wishlistItems.some((item) => sameId(item._id, productId)
+    && (size === undefined || (item.size || '') === size)
+    && (color === undefined || (item.color || '') === color));
 
   const clearWishlist = async () => {
     if (isAuthenticated) {

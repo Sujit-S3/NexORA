@@ -3,11 +3,8 @@
 // Rule 7: Flash for conversation, Pro for deep compare/admin/luxury guides.
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const crypto = require('crypto');
-const Product = require('../models/Product');
 const Order   = require('../models/Order');
-const Category = require('../models/Category');
 const AIRequest = require('../models/AIRequest');
-const UserPreference = require('../models/UserPreference');
 const RecommendationService = require('./recommendationService');
 const AnalyticsService = require('./analyticsService');
 const InventoryService = require('./inventoryService');
@@ -16,17 +13,6 @@ const ConciergeContext = require('./conciergeContextService');
 // ── Environment ────────────────────────────────────────────────────────────
 const GOOGLE_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_KEY;
 const genAI          = new GoogleGenerativeAI(GOOGLE_API_KEY);
-
-// Track rate-limit state without burning quota on health checks
-let rateLimitUntil = 0; // epoch ms when quota resets
-
-function setRateLimit(retryAfterSeconds = 60) {
-  rateLimitUntil = Date.now() + retryAfterSeconds * 1000;
-}
-
-function isRateLimited() {
-  return Date.now() < rateLimitUntil;
-}
 
 if (!GOOGLE_API_KEY) {
   console.error('[AI SERVICE] CRITICAL: GEMINI_API_KEY is missing.');
@@ -41,15 +27,9 @@ const FLASH_MODEL = 'gemini-2.5-flash';
 const PRO_MODEL   = 'gemini-2.5-pro';
 const FLASH_FALLBACK = 'gemini-1.5-flash';
 
-const PRO_SKILLS = new Set(['compare-products', 'luxury-guide', 'forecast', 'trends', 'revenue', 'marketing']);
-
 const SUPPORTED_MODELS = [FLASH_MODEL, FLASH_FALLBACK, PRO_MODEL];
 let currentActiveModel = FLASH_MODEL;
 console.log(`[AI SERVICE V10] Default Model: ${currentActiveModel}`);
-
-function selectModel(skill = '') {
-  return PRO_SKILLS.has(skill) ? PRO_MODEL : FLASH_MODEL;
-}
 
 
 // ── Error Classification ───────────────────────────────────────────────────
@@ -488,7 +468,7 @@ Rules:
 // ══════════════════════════════════════════════════════════════════════════════
 // PHASE 9 — Checkout Suggestions (deterministic — no Gemini for selection)
 // ══════════════════════════════════════════════════════════════════════════════
-exports.getCheckoutSuggestions = async (cartProductIds, userId) => RecommendationService.getCheckoutSuggestions(cartProductIds);
+exports.getCheckoutSuggestions = async (cartProductIds, _userId) => RecommendationService.getCheckoutSuggestions(cartProductIds);
 
 // ══════════════════════════════════════════════════════════════════════════════
 // PHASE 10 — Post-Purchase
@@ -669,10 +649,6 @@ exports.checkHealth = () => {
   if (!hasKey) {
     return { status: 'UNHEALTHY', provider: 'Google Gemini', model: currentActiveModel, latency: 0, available: false, error: 'API key not configured', timestamp: new Date() };
   }
-  if (isRateLimited()) {
-    const retryIn = Math.ceil((rateLimitUntil - Date.now()) / 1000);
-    return { status: 'RATE_LIMITED', provider: 'Google Gemini', model: currentActiveModel, latency: Date.now() - t0, available: true, retryIn, timestamp: new Date() };
-  }
   // Key is present and no known rate limit — report healthy without burning a quota token
   return { status: 'HEALTHY', provider: 'Google Gemini', model: currentActiveModel, latency: Date.now() - t0, available: true, timestamp: new Date() };
 };
@@ -682,6 +658,27 @@ exports.testConnection = async (prompt) => {
   const res = await executeWithFailover(async (modelName) => genAI.getGenerativeModel({ model: modelName }).generateContent(prompt));
   const response = await res.response;
   return { text: response.text(), usage: response.usageMetadata, latency: Date.now() - t0 };
+};
+
+exports.analyzeSales = async (salesData, query, userId) => {
+  const rows = Array.isArray(salesData) ? salesData.slice(0, 100) : [];
+  const totalRevenue = rows.reduce((sum, row) => sum + (Number(row?.revenue ?? row?.totalPrice ?? row?.amount) || 0), 0);
+  const fallback = {
+    summary: rows.length
+      ? `Analyzed ${rows.length} sales records totalling ${totalRevenue}. AI narration is unavailable, so this is a deterministic summary.`
+      : 'No sales data was provided to analyze.',
+    totalRevenue,
+    recordCount: rows.length,
+    recommendations: [],
+  };
+  if (!GOOGLE_API_KEY || rows.length === 0) {return fallback;}
+  try {
+    const prompt = `Sales data (JSON): ${JSON.stringify(rows).slice(0, 8000)}\nQuestion: ${String(query).slice(0, 500)}\nReturn JSON: { summary, totalRevenue, recordCount, recommendations (array) }`;
+    const res = await generateText(prompt, 'You are a luxury commerce sales analyst. Return strictly valid JSON.', userId, '/sales-analysis');
+    return JSON.parse(res.replace(/```json|```/g, '').trim());
+  } catch {
+    return fallback;
+  }
 };
 
 exports.getAIAnalytics = async () => {

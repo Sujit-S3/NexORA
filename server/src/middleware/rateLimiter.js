@@ -7,6 +7,11 @@ const isDev  = process.env.NODE_ENV !== 'production';
 // so that health-check polling, hot-reload, and browser dev-tools don't push
 // legitimate local traffic into 429 territory.
 const skipInTest = () => process.env.NODE_ENV === 'test';
+// Health probes and the signed Razorpay webhook must never be throttled
+// by the general limiter (webhook retries would otherwise be dropped).
+const skipApiLimiter = (req) => skipInTest()
+  || req.path === '/health'
+  || req.path === '/payments/webhook';
 
 /**
  * General API rate limiter:
@@ -18,7 +23,7 @@ const apiLimiter = rateLimit({
   max: isDev ? 1000 : 100,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: skipInTest,
+  skip: skipApiLimiter,
   message: {
     success: false,
     message: 'Too many requests — please try again in 15 minutes',
