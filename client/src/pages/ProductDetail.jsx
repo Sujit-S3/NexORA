@@ -43,6 +43,7 @@ export default function ProductDetail() {
     luxuryAlternatives: []
   });
   const [loading, setLoading] = useState(true);
+  const [missingProduct, setMissingProduct] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [qty, setQty] = useState(1);
   const [activeSpec, setActiveSpec] = useState('materials');
@@ -122,12 +123,20 @@ export default function ProductDetail() {
 
   useEffect(() => {
     const fetchProduct = async () => {
+      let fetchedProduct = false;
       try {
         setLoading(true);
+        setProduct(null);
+        setMissingProduct(false);
         window.scrollTo(0, 0);
         const { data } = await productService.getBySlug(slug);
         const p = data.data;
+        fetchedProduct = true;
         setProduct(p);
+        if (!p) {
+          setMissingProduct(true);
+          return;
+        }
         
         // Fetch Smart Recommendations
         if (p._id) {
@@ -152,6 +161,7 @@ export default function ProductDetail() {
         }
 
       } catch (err) {
+        if (!fetchedProduct && err.response?.status === 404) setMissingProduct(true);
         console.error(err);
       } finally {
         setLoading(false);
@@ -168,16 +178,18 @@ export default function ProductDetail() {
 
   if (!product) return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: BG, color: TEXT }}>
-      <h2 className="font-playfair text-3xl">Product Not Found</h2>
+      <SEO title={missingProduct ? "Product Not Found | NexORA" : "Product Temporarily Unavailable | NexORA"} noIndex={missingProduct} />
+      <h2 className="font-playfair text-3xl">{missingProduct ? "Product Not Found" : "Product temporarily unavailable"}</h2>
     </div>
   );
 
   return (
     <div className="min-h-screen font-jakarta pb-20" style={{ background: BG, color: TEXT }}>
       <SEO 
-        title={product.name} 
-        description={product.description?.substring(0, 160)} 
+        title={`${product.name} | NexORA`}
+        description={product.description?.substring(0, 160) || 'Explore this product from the NexORA collection.'}
         image={product.images?.[0]?.url}
+        path={`/product/${encodeURIComponent(slug)}`}
       />
       {/* ══════════════════════════════
           1 · PRODUCT HERO

@@ -2,7 +2,7 @@
 
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
+import RouteSEO from './components/common/RouteSEO';
 import GuestReceipt from './pages/GuestReceipt';
 
 // Context providers
@@ -117,8 +117,8 @@ const GlobalShortcuts = () => {
 
 const App = () => {
   return (
-    <HelmetProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+        <RouteSEO />
         <ThemeProvider>
         <AuthProvider>
           <WishlistProvider>
@@ -536,7 +536,6 @@ const App = () => {
         </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>
-  </HelmetProvider>
   );
 };
 
