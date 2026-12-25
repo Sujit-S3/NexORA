@@ -12,7 +12,6 @@ import { useCurrency } from '@hooks/useCurrency';
 import { getSessionId } from '../hooks/usePreferenceTracking';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
 import { productPhotos } from '../utils/productImages';
-import SEO from '../components/common/SEO';
 
 /* ─── STATIC DATA ─────────────────────────────────────────── */
 const CATEGORIES = [
@@ -244,10 +243,6 @@ export default function Home() {
 
   return (
     <div ref={containerRef} className="overflow-x-hidden font-jakarta" style={{ background: BG, color: TEXT }}>
-      <SEO 
-        title="Luxury Shopping | Personalized AI Concierge" 
-        description="Experience personalized luxury shopping at NexORA. Discover curated watches, designer bags, and premium gifts." 
-      />
 
       {/* Global keyframes */}
       <style>{`

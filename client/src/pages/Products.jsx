@@ -12,7 +12,6 @@ import { getLuxuryFallback } from '../utils/getLuxuryFallback';
 import { productPhotos } from '../utils/productImages';
 import { formatPrice } from '../utils/formatPrice';
 import { getOptimizedImageUrl } from '../utils/cloudinary';
-import SEO from '../components/common/SEO';
 import useModalA11y from '@hooks/useModalA11y';
 import { useCurrency } from '@hooks/useCurrency';
 
@@ -118,10 +117,6 @@ export default function Products() {
 
   return (
     <div className="min-h-screen font-jakarta pb-20" style={{ background: BG, color: TEXT }}>
-      <SEO 
-        title="Luxury Collections | NexORA" 
-        description="Explore premium fashion, watches, electronics, accessories, lifestyle products and luxury gifts." 
-      />
       
       <style>{`
         @keyframes orbSpin   { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

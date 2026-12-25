@@ -2,10 +2,24 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "trailingSlash": false,
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/products", "destination": "/seo/products.html" },
+    { "source": "/concierge", "destination": "/seo/concierge.html" },
+    { "source": "/contact", "destination": "/seo/contact.html" },
+    { "source": "/privacy-policy", "destination": "/seo/privacy-policy.html" },
+    { "source": "/terms-of-service", "destination": "/seo/terms-of-service.html" },
+    { "source": "/product/:slug", "destination": "/seo/product-entry.html" },
+    { "source": "/(.*)", "destination": "/seo/private-entry.html" }
+  ],
+  "headers": [
+    { "source": "/admin/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/checkout/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/cart/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/profile/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/account-settings/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/addresses/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/orders/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
   ]
 }

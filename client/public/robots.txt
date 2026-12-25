@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /admin/
-Disallow: /checkout/
-
-Sitemap: https://staging.nexora.app/sitemap.xml
+Sitemap: https://nex-ora-jade.vercel.app/sitemap.xml
