@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { loadEnv } from 'vite';
-import { PUBLIC_ROUTES, siteOrigin } from '../src/utils/seoMetadata.js';
+import { DEFAULT_SITE_URL, PUBLIC_ROUTES, siteOrigin } from '../src/utils/seoMetadata.js';
 
 const origin = siteOrigin(process.env.VITE_SITE_URL || loadEnv('production', process.cwd(), 'VITE_').VITE_SITE_URL);
 const routes = JSON.parse(await readFile('vercel.json', 'utf8')).rewrites;
@@ -20,6 +20,12 @@ async function verifyShell(target, canonical, indexable) {
   assert.equal((html.match(/rel="canonical"/g) || []).length, canonical ? 1 : 0, `${target}: canonical count`);
   if (canonical) assert(html.includes(`href="${canonical}"`));
   assert(html.includes(`content="${indexable ? 'index, follow' : 'noindex, nofollow'}"`));
+  const verificationTags = [...html.matchAll(/<meta name="google-site-verification"[^>]*>/g)].map((match) => match[0]);
+  if (target === '/index.html' && origin === DEFAULT_SITE_URL) {
+    assert.deepEqual(verificationTags, ['<meta name="google-site-verification" content="f0gH3EdxER4HdYvo-iZnZ-ftDA34wgXZ9e3e6dsen4g" />']);
+  } else {
+    assert.deepEqual(verificationTags, [], `${target}: homepage-only Google verification tag`);
+  }
   assert(html.includes('id="root"'));
   assert(html.includes('type="module"'));
   for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^" ]+)"/g)) await access(`dist${match[1]}`);
