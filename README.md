@@ -102,9 +102,11 @@ RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
 ```
 
 **Frontend (`client/.env`)**
-```env
-VITE_API_URL=http://localhost:5000/api
-```
+
+Leave `VITE_API_URL` unset for local development — the Vite proxy forwards
+`/api` to the local backend (see the launcher above). In production, set it
+to the deployed backend URL including `/api`, for example
+`VITE_API_URL=https://your-api.example.com/api`, before building.
 
 ## 11. Testing
 ```bash
