@@ -137,3 +137,12 @@ Every push and pull request runs lint + test for both client and server via GitH
 
 - add product screenshots here
 - check checkout flow once more on mobile
+
+
+## Actual local application screenshots
+
+These are actual screenshots of the locally running application, using two fictional product records stored in an isolated MongoDB database and labeled training illustrations. The screenshots verify the authenticated customer catalog and product detail screens; they are not real commercial inventory or production transactions. Gemini, external image uploads and online payment providers were disabled in this local demonstration.
+
+![NexORA catalog actual local screenshot](docs/media/catalog.jpg)
+
+![NexORA product actual local screenshot](docs/media/product.jpg)
