@@ -1,3 +1,15 @@
+<div align="center">
+
+# 🛍️ NexORA
+
+**AI shopping concierge e-commerce platform**
+
+![React 19](https://img.shields.io/badge/React%2019-111827?style=for-the-badge) ![Node.js](https://img.shields.io/badge/Node.js-111827?style=for-the-badge) ![MongoDB](https://img.shields.io/badge/MongoDB-111827?style=for-the-badge) ![Gemini AI](https://img.shields.io/badge/Gemini%20AI-111827?style=for-the-badge) ![Razorpay](https://img.shields.io/badge/Razorpay-111827?style=for-the-badge)
+
+</div>
+
+---
+
 # NexORA
 
 **Computer Science & Systems Engineering Student | Full-Stack & AI Developer**
@@ -117,3 +129,20 @@ Every push and pull request runs lint + test for both client and server via GitH
 3. **Release checks**
    - Run `node server/scripts/commerce-preflight.js` to verify database topology and gateway authentication, and check `/api/health` (`db: connected`).
    - Configure Razorpay automatic capture and subscribe `/api/payments/webhook` to `payment.captured`, `payment.failed`, `refund.processed`, and `refund.failed`.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Add screenshots / short demo GIF to this README
+- [ ] Publish a tagged release with changelog
+- [ ] Expand automated tests around edge cases
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Please open an issue first for larger changes, keep claims in docs matched to what the code actually does, and run the test suite before submitting.
+
+## 👤 Author
+
+**Surya Sujit Sanapala** — AI/ML + Full-Stack Developer, B.Tech CSE (Andhra University, 2028)
+[GitHub](https://github.com/Sujit-S3) · [LinkedIn](https://linkedin.com/in/surya-sujit-s-400361381)
