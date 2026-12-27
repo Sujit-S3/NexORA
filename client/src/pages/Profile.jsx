@@ -8,25 +8,25 @@ const Profile = () => {
   const { user, logout } = useAuth();
 
   return (
-    <div className="bg-transparent min-h-screen pt-32 pb-20">
+    <div className="min-h-screen bg-[#FCF3E6] pb-28 pt-28 dark:bg-[#17100D] md:pt-32 lg:pb-20">
       <div className="container-app max-w-6xl">
         
         {/* User Header */}
-        <div className="glass-panel p-10 mb-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-64 h-64 bg-[#D4AF37]/10 blur-[80px] rounded-full pointer-events-none"></div>
+        <div className="tile-sand relative mb-6 flex flex-col items-center justify-between gap-6 overflow-hidden rounded-[28px] border border-[#AC8870]/25 p-6 dark:bg-[#211713] sm:p-10 md:flex-row">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#500908]/10 blur-[70px]"></div>
           
-          <div className="flex items-center gap-6 relative z-10">
-            <div className="w-24 h-24 rounded-full bg-white/10 dark:bg-[#0B1220]/60 backdrop-blur-md border border-gray-200/50 dark:border-[rgba(212,175,55,0.2)] flex items-center justify-center overflow-hidden shadow-lg">
+          <div className="relative z-10 flex min-w-0 flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#AC8870]/30 bg-[#FCF3E6] shadow-[0_16px_36px_rgba(80,9,8,0.14)] dark:bg-white/5">
               {user?.avatar?.url ? (
-                <img src={user.avatar.url} alt="" className="w-full h-full object-cover" />
+                <img src={user.avatar.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : (
                 <MainLogo className="w-16 h-16" />
               )}
             </div>
             <div>
-              <h1 className="text-3xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] tracking-tight">{user?.name}</h1>
-              <p className="text-[#6B7280] dark:text-[#9CA3AF] mb-2">{user?.email}</p>
-              <div className="inline-flex items-center px-3 py-1 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white text-xs font-semibold tracking-wider uppercase">
+              <h1 className="font-playfair text-4xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">{user?.name}</h1>
+              <p className="mb-3 break-all text-[#5C5B5A] dark:text-[#D8C7B4]">{user?.email}</p>
+              <div className="inline-flex items-center rounded-full bg-[#0E0605] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#FCF3E6]">
                 {user?.role === 'admin' ? 'Admin Executive' : 'VIP Member'}
               </div>
             </div>
@@ -34,54 +34,54 @@ const Profile = () => {
 
           <button 
             onClick={logout}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white/5 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-full hover:shadow-[0_4px_20px_rgba(212,175,55,0.2)] hover:text-red-500 transition-all font-medium text-sm relative z-10 group"
+            className="group relative z-10 inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#0E0605]/20 bg-[#FCF3E6] px-6 py-3 text-sm font-semibold text-[#0E0605] transition-colors hover:bg-[#0E0605] hover:text-[#FCF3E6] dark:border-[#DDBFA5]/30 dark:bg-white/5 dark:text-[#FCF3E6] dark:hover:bg-[#FCF3E6] dark:hover:text-[#0E0605]"
           >
             <LogOut className="w-4 h-4 group-hover:scale-110 transition-transform" /> Sign Out
           </button>
         </div>
 
         {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <Link to="/orders" className="glass-panel p-8 group hover:border-[#D4AF37]/50 transition-all duration-500 hover:shadow-[0_10px_30px_rgba(212,175,55,0.1)] block">
-            <div className="w-12 h-12 rounded-xl bg-[#D4AF37]/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
-              <ShoppingBag className="w-6 h-6 text-[#D4AF37]" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          <Link to="/orders" className="tile-cream group block min-h-[44px] rounded-[28px] border border-[#AC8870]/20 p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(80,9,8,0.12)] dark:bg-[#211713] sm:p-8">
+            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-[#FCF3E6] transition-transform duration-500 group-hover:scale-110 dark:bg-white/10">
+              <ShoppingBag className="h-6 w-6 text-[#500908] dark:text-[#DDBFA5]" />
             </div>
-            <h3 className="text-xl font-semibold text-[#111827] dark:text-[#F5F5F5] mb-2">My Orders</h3>
-            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">Track, return, or buy things again.</p>
+            <h3 className="font-playfair mb-2 text-2xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">My Orders</h3>
+            <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Track, return, or buy things again.</p>
           </Link>
 
-          <Link to="/wishlist" className="glass-panel p-8 group hover:border-[#D4AF37]/50 transition-all duration-500 hover:shadow-[0_10px_30px_rgba(212,175,55,0.1)] block">
-            <div className="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
-              <Heart className="w-6 h-6 text-pink-500" />
+          <Link to="/wishlist" className="tile-rose group block min-h-[44px] rounded-[28px] border border-[#AC8870]/20 p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(80,9,8,0.12)] dark:bg-[#211713] sm:p-8">
+            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-[#FCF3E6] transition-transform duration-500 group-hover:scale-110 dark:bg-white/10">
+              <Heart className="h-6 w-6 text-[#500908] dark:text-[#DDBFA5]" />
             </div>
-            <h3 className="text-xl font-semibold text-[#111827] dark:text-[#F5F5F5] mb-2">Wishlist</h3>
-            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">Curate your personal luxury collection.</p>
+            <h3 className="font-playfair mb-2 text-2xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">Wishlist</h3>
+            <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Curate your personal luxury collection.</p>
           </Link>
 
-          <Link to="/addresses" className="glass-panel p-8 group hover:border-[#D4AF37]/50 transition-all duration-500 hover:shadow-[0_10px_30px_rgba(212,175,55,0.1)] block">
-            <div className="w-12 h-12 rounded-xl bg-[#D4AF37]/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
-              <MapPin className="w-6 h-6 text-[#D4AF37]" />
+          <Link to="/addresses" className="tile-clay group block min-h-[44px] rounded-[28px] border border-[#AC8870]/20 p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(80,9,8,0.12)] dark:bg-[#211713] sm:p-8">
+            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-[#FCF3E6] transition-transform duration-500 group-hover:scale-110 dark:bg-white/10">
+              <MapPin className="h-6 w-6 text-[#500908] dark:text-[#DDBFA5]" />
             </div>
-            <h3 className="text-xl font-semibold text-[#111827] dark:text-[#F5F5F5] mb-2">Addresses</h3>
-            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">Manage delivery locations.</p>
+            <h3 className="font-playfair mb-2 text-2xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">Addresses</h3>
+            <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Manage delivery locations.</p>
           </Link>
 
-          <div className="glass-panel p-8 opacity-70 border-dashed border-gray-300 dark:border-white/10 cursor-not-allowed">
-            <div className="w-12 h-12 rounded-xl bg-gray-100 dark:bg-white/5 flex items-center justify-center mb-6">
-              <CreditCard className="w-6 h-6 text-gray-500" />
+          <div className="tile-blue cursor-not-allowed rounded-[28px] border border-dashed border-[#AC8870]/40 p-7 opacity-80 dark:bg-[#211713] sm:p-8">
+            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-[#FCF3E6] dark:bg-white/10">
+              <CreditCard className="h-6 w-6 text-[#5C5B5A] dark:text-[#D8C7B4]" />
             </div>
-            <h3 className="text-xl font-semibold text-[#111827] dark:text-[#F5F5F5] mb-2 flex items-center justify-between">
-              Payment <span className="text-xs font-medium px-2 py-0.5 bg-gray-200 dark:bg-white/10 text-gray-600 dark:text-gray-400 rounded-full">Soon</span>
+            <h3 className="font-playfair mb-2 flex items-center justify-between gap-3 text-2xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">
+              Payment <span className="rounded-full bg-[#FCF3E6] px-2.5 py-1 text-xs font-semibold text-[#500908] dark:bg-white/10 dark:text-[#DDBFA5]">Soon</span>
             </h3>
-            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">Manage saved cards and methods.</p>
+            <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Manage saved cards and methods.</p>
           </div>
 
-          <Link to="/account-settings" className="glass-panel p-8 group hover:border-[#D4AF37]/50 transition-all duration-500 hover:shadow-[0_10px_30px_rgba(212,175,55,0.1)] block">
-            <div className="w-12 h-12 rounded-xl bg-[#D4AF37]/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
-              <Settings className="w-6 h-6 text-[#D4AF37]" />
+          <Link to="/account-settings" className="tile-tan group block min-h-[44px] rounded-[28px] border border-[#AC8870]/20 p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(80,9,8,0.12)] dark:bg-[#211713] sm:p-8">
+            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-[#FCF3E6] transition-transform duration-500 group-hover:scale-110 dark:bg-white/10">
+              <Settings className="h-6 w-6 text-[#500908] dark:text-[#DDBFA5]" />
             </div>
-            <h3 className="text-xl font-semibold text-[#111827] dark:text-[#F5F5F5] mb-2">Settings</h3>
-            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">Update your name, avatar, and preferences.</p>
+            <h3 className="font-playfair mb-2 text-2xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">Settings</h3>
+            <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Update your name, avatar, and preferences.</p>
           </Link>
         </div>
       </div>

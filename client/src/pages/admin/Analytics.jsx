@@ -51,25 +51,25 @@ const Analytics = () => {
   return (
     <div className="bg-transparent min-h-screen pt-32 pb-20">
       <div className="container-app">
-        <div className="flex justify-between items-center mb-10">
-          <h1 className="text-3xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] mb-0 tracking-tight">System Initialization & Analytics</h1>
+        <div className="flex flex-wrap gap-4 justify-between items-center mb-10">
+          <h1 className="text-3xl font-display font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-0 tracking-tight font-playfair">System Initialization & Analytics</h1>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Initialization Card */}
           <div className="lg:col-span-1">
-            <div className="glass-panel p-8 relative overflow-hidden group border border-[#D4AF37]/30 shadow-[0_8px_32px_rgba(212,175,55,0.1)]">
-              <div className="absolute top-0 right-0 p-4 opacity-10 text-[#D4AF37] transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform duration-700">
+            <div className="glass-panel rounded-[24px] p-8 relative overflow-hidden group border border-[#AC8870]/30 shadow-[0_8px_32px_rgba(172,136,112,0.1)]">
+              <div className="absolute top-0 right-0 p-4 opacity-10 text-[#500908] transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform duration-700 motion-reduce:transition-none">
                 <svg className="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
               </div>
-              <h2 className="text-xl font-bold text-[#111827] dark:text-[#F5F5F5] mb-4 relative z-10">Database Seeder</h2>
-              <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] mb-8 relative z-10">
+              <h2 className="text-xl font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-4 relative z-10">Database Seeder</h2>
+              <p className="text-sm text-[#5C5B5A] dark:text-[#DDBFA5] mb-8 relative z-10">
                 Initialize the database with the premium luxury catalog (Rolex, Tesla, Apple, Dior). This will clear existing products and categories.
               </p>
               <button
                 onClick={handleInitialize}
                 disabled={isInitializing}
-                className="w-full flex justify-center items-center py-3 px-6 border border-transparent rounded-full shadow-lg text-sm font-medium text-white bg-gradient-to-r from-[#D4AF37] to-[#B38945] hover:shadow-[0_4px_20px_rgba(212,175,55,0.4)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#D4AF37] transition-all relative z-10 disabled:opacity-50"
+                className="w-full flex justify-center items-center py-3 px-6 border border-transparent rounded-full shadow-lg text-sm font-medium text-white bg-gradient-to-r from-[#500908] to-[#AC8870] hover:shadow-[0_4px_20px_rgba(172,136,112,0.4)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#AC8870] transition-all relative z-10 disabled:opacity-50 min-h-[44px] motion-reduce:transition-none"
               >
                 {isInitializing ? <Spinner size="sm" className="mr-2" /> : null}
                 {isInitializing ? 'Initializing...' : 'Initialize Demo Data'}
@@ -79,31 +79,31 @@ const Analytics = () => {
 
           {/* Analytics Overview */}
           <div className="lg:col-span-2 space-y-8">
-            <div className="glass-panel p-8">
-              <h2 className="text-xl font-bold text-[#111827] dark:text-[#F5F5F5] mb-6">Top Selling Products</h2>
+            <div className="glass-panel rounded-[24px] p-8">
+              <h2 className="text-xl font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-6">Top Selling Products</h2>
               {stats?.topProducts && stats.topProducts.length > 0 ? (
                 <div className="space-y-4">
                   {stats.topProducts.map((product, index) => (
-                    <div key={product._id} className="flex items-center justify-between p-4 rounded-xl bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)]">
+                    <div key={product._id} className="flex items-center justify-between p-4 rounded-[20px] bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)]">
                       <div className="flex items-center gap-4">
-                        <div className="w-8 h-8 rounded-full bg-[#D4AF37]/10 text-[#D4AF37] flex items-center justify-center font-bold text-sm">
+                        <div className="w-11 h-11 rounded-full bg-[#DDBFA5]/10 text-[#500908] flex items-center justify-center font-bold text-sm">
                           #{index + 1}
                         </div>
-                        <img src={product.images?.[0]?.url || '/logo-nexora-dark.jpg'} className="w-12 h-12 rounded-lg object-cover" alt={product.name} />
+                        <img loading="lazy" decoding="async" src={product.images?.[0]?.url || '/logo-nexora-dark.jpg'} className="w-12 h-12 rounded-2xl object-cover" alt={product.name} />
                         <div>
-                          <h3 className="text-[#111827] dark:text-[#F5F5F5] font-semibold">{product.name}</h3>
-                          <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">₹{product.price?.toLocaleString()}</p>
+                          <h3 className="text-[#0E0605] dark:text-[#FCF3E6] font-semibold">{product.name}</h3>
+                          <p className="text-sm text-[#5C5B5A] dark:text-[#DDBFA5]">₹{product.price?.toLocaleString()}</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-[#D4AF37]">{product.sold}</p>
-                        <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] uppercase tracking-wider">Sold</p>
+                        <p className="text-lg font-bold text-[#500908]">{product.sold}</p>
+                        <p className="text-xs text-[#5C5B5A] dark:text-[#DDBFA5] uppercase tracking-wider">Sold</p>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-[#6B7280] dark:text-[#9CA3AF]">
+                <div className="text-center py-8 text-[#5C5B5A] dark:text-[#DDBFA5]">
                   No sales data available yet.
                 </div>
               )}
@@ -111,49 +111,49 @@ const Analytics = () => {
             
             {/* New Intelligence Metrics Block */}
             {prefStats && (
-              <div className="glass-panel p-8 mt-8">
-                <h2 className="text-xl font-bold text-[#111827] dark:text-[#F5F5F5] mb-6 flex items-center gap-2">
-                  <span className="text-[#D4AF37]">✦</span> NexORA Intelligence Metrics
+              <div className="glass-panel rounded-[24px] p-8 mt-8">
+                <h2 className="text-xl font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-6 flex items-center gap-2">
+                  <span className="text-[#500908]">✦</span> NexORA Intelligence Metrics
                 </h2>
                 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-                   <div className="p-4 bg-white/50 dark:bg-[#0B1220]/60 rounded-xl border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-center">
-                      <div className="text-2xl font-bold text-[#D4AF37]">{prefStats.totalProfiles || 0}</div>
-                      <div className="text-[10px] uppercase tracking-widest text-[#6B7280]">Total Profiles</div>
+                   <div className="p-4 bg-white/50 dark:bg-[#17100D]/60 rounded-[20px] border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-center">
+                      <div className="text-2xl font-bold text-[#500908]">{prefStats.totalProfiles || 0}</div>
+                      <div className="text-[10px] uppercase tracking-widest text-[#5C5B5A]">Total Profiles</div>
                    </div>
-                   <div className="p-4 bg-white/50 dark:bg-[#0B1220]/60 rounded-xl border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-center">
-                      <div className="text-2xl font-bold text-[#D4AF37]">₹{prefStats.averageBudget?.toLocaleString() || 0}</div>
-                      <div className="text-[10px] uppercase tracking-widest text-[#6B7280]">Avg Budget Intent</div>
+                   <div className="p-4 bg-white/50 dark:bg-[#17100D]/60 rounded-[20px] border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-center">
+                      <div className="text-2xl font-bold text-[#500908]">₹{prefStats.averageBudget?.toLocaleString() || 0}</div>
+                      <div className="text-[10px] uppercase tracking-widest text-[#5C5B5A]">Avg Budget Intent</div>
                    </div>
-                   <div className="p-4 bg-white/50 dark:bg-[#0B1220]/60 rounded-xl border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-center">
-                      <div className="text-2xl font-bold text-[#D4AF37]">{Object.keys(prefStats.popularConciergeIntents || {}).length}</div>
-                      <div className="text-[10px] uppercase tracking-widest text-[#6B7280]">Unique AI Intents</div>
+                   <div className="p-4 bg-white/50 dark:bg-[#17100D]/60 rounded-[20px] border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-center">
+                      <div className="text-2xl font-bold text-[#500908]">{Object.keys(prefStats.popularConciergeIntents || {}).length}</div>
+                      <div className="text-[10px] uppercase tracking-widest text-[#5C5B5A]">Unique AI Intents</div>
                    </div>
-                   <div className="p-4 bg-white/50 dark:bg-[#0B1220]/60 rounded-xl border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-center">
-                      <div className="text-2xl font-bold text-[#D4AF37]">{Object.keys(prefStats.popularRecipients || {}).length}</div>
-                      <div className="text-[10px] uppercase tracking-widest text-[#6B7280]">Gift Target Types</div>
+                   <div className="p-4 bg-white/50 dark:bg-[#17100D]/60 rounded-[20px] border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-center">
+                      <div className="text-2xl font-bold text-[#500908]">{Object.keys(prefStats.popularRecipients || {}).length}</div>
+                      <div className="text-[10px] uppercase tracking-widest text-[#5C5B5A]">Gift Target Types</div>
                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                    <div>
-                      <h3 className="text-sm font-bold text-[#111827] dark:text-[#F5F5F5] mb-4 uppercase tracking-widest">Popular Concierge Intents</h3>
+                      <h3 className="text-sm font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-4 uppercase tracking-widest">Popular Concierge Intents</h3>
                       <div className="flex flex-col gap-2">
                         {Object.entries(prefStats.popularConciergeIntents || {}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([intent, count]) => (
-                           <div key={intent} className="flex justify-between items-center bg-white/50 dark:bg-[#0B1220]/60 p-3 rounded-lg">
+                           <div key={intent} className="flex justify-between items-center bg-white/50 dark:bg-[#17100D]/60 p-3 rounded-2xl">
                               <span className="text-sm capitalize">{intent}</span>
-                              <span className="text-[#D4AF37] font-bold text-xs">{count}</span>
+                              <span className="text-[#500908] font-bold text-xs">{count}</span>
                            </div>
                         ))}
                       </div>
                    </div>
                    <div>
-                      <h3 className="text-sm font-bold text-[#111827] dark:text-[#F5F5F5] mb-4 uppercase tracking-widest">Gift Recipients</h3>
+                      <h3 className="text-sm font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-4 uppercase tracking-widest">Gift Recipients</h3>
                       <div className="flex flex-col gap-2">
                         {Object.entries(prefStats.popularRecipients || {}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([recipient, count]) => (
-                           <div key={recipient} className="flex justify-between items-center bg-white/50 dark:bg-[#0B1220]/60 p-3 rounded-lg">
+                           <div key={recipient} className="flex justify-between items-center bg-white/50 dark:bg-[#17100D]/60 p-3 rounded-2xl">
                               <span className="text-sm capitalize">{recipient}</span>
-                              <span className="text-[#D4AF37] font-bold text-xs">{count}</span>
+                              <span className="text-[#500908] font-bold text-xs">{count}</span>
                            </div>
                         ))}
                       </div>

@@ -58,10 +58,10 @@ function ActionCenter({
   ];
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white/75 backdrop-blur-xl dark:border-[#1A1A1A] dark:bg-[#080808]/80">
-      <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-[#1A1A1A]">
-        <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#D4AF37]">Action Center</p>
-        <RotateCcw size={12} className="text-gray-500" />
+    <section className="overflow-hidden rounded-[24px] border border-[#DDBFA5]/60 bg-white/75 backdrop-blur-xl dark:border-[#DDBFA5]/20 dark:bg-[#17100D]/80">
+      <div className="flex items-center justify-between border-b border-[#DDBFA5]/60 px-4 py-3 dark:border-[#DDBFA5]/20">
+        <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#500908]">Action Center</p>
+        <RotateCcw size={12} className="text-[#5C5B5A]" />
       </div>
       <div className="grid grid-cols-2 gap-2 p-3">
         {actions.map(action => {
@@ -72,13 +72,13 @@ function ActionCenter({
               type="button"
               onClick={action.onClick}
               disabled={action.disabled}
-              className="flex min-h-[64px] flex-col justify-between rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-[#D4AF37]/50 hover:text-[#D4AF37] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#1A1A1A] dark:bg-[#111]"
+              className="flex min-h-[64px] flex-col justify-between rounded-[20px] border border-[#DDBFA5]/60 bg-white px-3 py-2.5 text-left transition-colors hover:border-[#AC8870]/50 hover:text-[#500908] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#DDBFA5]/20 dark:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
             >
               <div className="flex items-center justify-between">
-                <Icon size={14} className="text-[#D4AF37]" />
-                {action.meta && <span className="text-[9px] text-gray-500">{action.meta}</span>}
+                <Icon size={14} className="text-[#500908]" />
+                {action.meta && <span className="text-[9px] text-[#5C5B5A]">{action.meta}</span>}
               </div>
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-gray-700 dark:text-gray-300">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#0E0605] dark:text-[#DDBFA5]">
                 {action.label}
               </span>
             </button>

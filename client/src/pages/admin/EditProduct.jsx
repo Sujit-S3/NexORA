@@ -11,11 +11,11 @@ import { createEmptyVariant, normalizeProductStockAndVariants } from '../../util
 
 const Toggle = ({ value, onChange, label }) => (
   <div className="flex items-center justify-between">
-    <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
+    <span className="text-sm text-[#0E0605] dark:text-[#DDBFA5]">{label}</span>
     <button
       type="button"
       onClick={() => onChange(!value)}
-      className={`w-11 h-6 rounded-full relative transition-colors ${value ? 'bg-[#D4AF37]' : 'bg-gray-300 dark:bg-gray-600'}`}
+      className={`w-11 h-6 rounded-full relative transition-colors ${value ? 'bg-[#0E0605]' : 'bg-[#DDBFA5] dark:bg-[#5C5B5A]'}`}
     >
       <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-transform ${value ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
@@ -174,20 +174,20 @@ const EditProduct = () => {
     }
   };
 
-  const inputCls = "w-full px-4 py-2.5 bg-white/60 dark:bg-[#0B1220]/60 border border-gray-200/70 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/40 transition-all text-sm placeholder-gray-400";
+  const inputCls = "w-full px-4 py-2.5 bg-white/60 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[#AC8870]/40 transition-all text-sm placeholder-[#5C5B5A]/70 min-h-[44px]";
 
   if (isLoading) return <div className="min-h-screen flex justify-center items-center bg-transparent"><Spinner size="lg" /></div>;
 
   return (
     <div className="min-h-full flex flex-col font-sans">
-      <header className="flex items-center gap-4 px-8 py-5 border-b border-gray-200 dark:border-[rgba(255,255,255,0.05)] bg-white/80 dark:bg-[#0B1220]/80 sticky top-0 z-10 backdrop-blur-md">
+      <header className="flex items-center gap-4 px-8 py-5 border-b border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] bg-white/80 dark:bg-[#17100D]/80 sticky top-0 z-10 backdrop-blur-md">
         <button type="button" onClick={() => navigate('/admin/products')}
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:bg-white/10 transition-colors text-gray-500">
+          className="w-11 h-11 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-[#DDBFA5]/60 dark:border-white/10 hover:bg-white/10 transition-colors text-[#5C5B5A] min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
           <ChevronLeft className="w-4 h-4" />
         </button>
         <div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-wide">Edit Product</h1>
-          <p className="text-xs text-gray-500 mt-0.5 truncate max-w-[400px]">{form.name}</p>
+          <h1 className="text-xl font-bold text-[#0E0605] dark:text-white tracking-wide font-playfair">Edit Product</h1>
+          <p className="text-xs text-[#5C5B5A] mt-0.5 truncate max-w-[400px]">{form.name}</p>
         </div>
       </header>
 
@@ -197,28 +197,28 @@ const EditProduct = () => {
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-6">
             {/* Identity */}
-            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
+            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">1</div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Product Identity</h2>
+                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">1</div>
+                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Product Identity</h2>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1.5">Name <span className="text-red-500">*</span></label>
+                  <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1.5">Name <span className="text-red-500">*</span></label>
                   <input type="text" value={form.name} onChange={e => set('name', e.target.value)} className={inputCls} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1.5">Brand</label>
+                  <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1.5">Brand</label>
                   <input type="text" value={form.brand} onChange={e => set('brand', e.target.value)} className={inputCls} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1.5">Category <span className="text-red-500">*</span></label>
+                  <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1.5">Category <span className="text-red-500">*</span></label>
                   <select value={form.category} onChange={e => set('category', e.target.value)} className={inputCls}>
                     {categories.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1.5">Gender / Audience <span className="text-red-500">*</span></label>
+                  <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1.5">Gender / Audience <span className="text-red-500">*</span></label>
                   <select value={form.gender} onChange={e => set('gender', e.target.value)} className={inputCls}>
                     <option value="Unisex">Unisex</option>
                     <option value="Men">Men</option>
@@ -230,28 +230,28 @@ const EditProduct = () => {
             </section>
 
             {/* Description */}
-            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
+            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">2</div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Description</h2>
+                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">2</div>
+                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Description</h2>
               </div>
               <textarea value={form.description} onChange={e => set('description', e.target.value)} rows={5} className={inputCls + ' resize-none'} />
             </section>
 
             {/* Pricing */}
-            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
+            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">3</div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Pricing & Inventory</h2>
+                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">3</div>
+                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Pricing & Inventory</h2>
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
                   { key: 'price', label: 'Price (₹) *' },
                   { key: 'discountPrice', label: 'Discount / Sale Price (₹)' },
                   { key: 'stock', label: 'Stock *' },
                 ].map(f => (
                   <div key={f.key}>
-                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1.5">{f.label}</label>
+                    <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1.5">{f.label}</label>
                     <input type="number" min="0" value={form[f.key]} onChange={e => set(f.key, e.target.value)} className={inputCls} />
                   </div>
                 ))}
@@ -259,25 +259,25 @@ const EditProduct = () => {
             </section>
 
             {/* Tags */}
-            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
+            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">4</div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Tags</h2>
+                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">4</div>
+                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Tags</h2>
               </div>
               <div className="flex gap-2 mb-3">
                 <input type="text" value={tagInput} onChange={e => setTagInput(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); }}}
                   className={inputCls + ' flex-1'} placeholder="Press Enter to add tag" />
-                <button type="button" onClick={addTag} className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-colors">
+                <button type="button" onClick={addTag} className="w-11 h-11 flex items-center justify-center rounded-[20px] bg-[#DDBFA5]/10 text-[#500908] hover:bg-[#DDBFA5]/20 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
               {form.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {form.tags.map(t => (
-                    <span key={t} className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/10 text-[#D4AF37] text-xs font-medium">
+                    <span key={t} className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDBFA5]/10 text-[#500908] text-xs font-medium">
                       <Tag className="w-3 h-3" />{t}
-                      <button type="button" onClick={() => removeTag(t)} className="hover:text-red-400 transition-colors"><X className="w-3 h-3" /></button>
+                      <button type="button" onClick={() => removeTag(t)} className="hover:text-red-400 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"><X className="w-3 h-3" /></button>
                     </span>
                   ))}
                 </div>
@@ -285,22 +285,22 @@ const EditProduct = () => {
             </section>
 
             {/* Sizes & Variations */}
-            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
+            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">5</div>
-                  <h2 className="text-base font-semibold text-gray-900 dark:text-white">Sizes & Variations</h2>
+                  <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">5</div>
+                  <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Sizes & Variations</h2>
                 </div>
-                <button type="button" onClick={() => setForm(f => ({ ...f, variants: [...f.variants, createEmptyVariant(f.stock, f.variants)] }))} className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#B38945]">
+                <button type="button" onClick={() => setForm(f => ({ ...f, variants: [...f.variants, createEmptyVariant(f.stock, f.variants)] }))} className="text-xs font-bold uppercase tracking-widest text-[#500908] hover:text-[#500908] min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
                   + Add Variant
                 </button>
               </div>
               
               {form.variants.length === 0 ? (
-                <p className="text-sm text-gray-500">No variations added. Using global stock.</p>
+                <p className="text-sm text-[#5C5B5A]">No variations added. Using global stock.</p>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-500 px-1">
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#5C5B5A] px-1">
                     <span className="flex-1">Size *</span>
                     <span className="flex-1">Color</span>
                     <span className="flex-1">SKU</span>
@@ -333,7 +333,7 @@ const EditProduct = () => {
                         const newVars = [...form.variants];
                         newVars.splice(i, 1);
                         set('variants', newVars);
-                      }} className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500/20">
+                      }} className="w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-[20px] bg-red-500/10 text-red-500 hover:bg-red-500/20 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -343,13 +343,13 @@ const EditProduct = () => {
             </section>
 
             {/* Size Chart */}
-            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
+            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">6</div>
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Size Chart (HTML/Table)</h2>
+                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">6</div>
+                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Size Chart (HTML/Table)</h2>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1.5">Size Guide Rich Text / HTML</label>
+                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1.5">Size Guide Rich Text / HTML</label>
                 <textarea
                   value={form.sizeChartHtml}
                   onChange={e => set('sizeChartHtml', e.target.value)}
@@ -363,11 +363,11 @@ const EditProduct = () => {
             {/* Footer */}
             <div className="flex items-center justify-between pt-2">
               <button type="button" onClick={() => navigate('/admin/products')}
-                className="px-6 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 text-gray-500 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                className="px-6 py-2.5 rounded-[20px] border border-[#DDBFA5]/60 dark:border-white/10 text-[#5C5B5A] text-sm font-medium hover:bg-[#500908]/5 dark:hover:bg-white/5 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
                 Cancel
               </button>
               <button type="submit" disabled={saving}
-                className="flex items-center gap-2 px-8 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-[#0B1220] text-sm font-bold shadow-[0_4px_15px_rgba(212,175,55,0.3)] hover:shadow-[0_4px_20px_rgba(212,175,55,0.5)] transition-all disabled:opacity-50">
+                className="flex items-center gap-2 px-8 py-2.5 rounded-[20px] bg-gradient-to-r from-[#500908] to-[#AC8870] text-[#17100D] text-sm font-bold shadow-[0_4px_15px_rgba(172,136,112,0.3)] hover:shadow-[0_4px_20px_rgba(172,136,112,0.5)] transition-all disabled:opacity-50 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
                 {saving ? <Spinner size="sm" /> : <Check className="w-4 h-4" />}
                 {saving ? 'Saving...' : 'Save Changes'}
               </button>
@@ -378,17 +378,17 @@ const EditProduct = () => {
           <div className="space-y-6">
             {/* Existing Images */}
             {existingImages.length > 0 && (
-              <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">Current Images</h2>
+              <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+                <h2 className="text-sm font-semibold text-[#0E0605] dark:text-white mb-4">Current Images</h2>
                 <div className="grid grid-cols-4 gap-2">
                   {existingImages.map((img, i) => (
-                    <div key={img.publicId} className={`relative aspect-square rounded-lg border-2 overflow-hidden ${i === 0 ? 'border-[#D4AF37]' : 'border-gray-200 dark:border-white/10'}`}>
-                      <img src={img.url} alt="" className="w-full h-full object-cover" />
+                    <div key={img.publicId} className={`relative aspect-square rounded-2xl border-2 overflow-hidden ${i === 0 ? 'border-[#AC8870]' : 'border-[#DDBFA5]/60 dark:border-white/10'}`}>
+                      <img loading="lazy" decoding="async" src={img.url} alt="" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => deleteExistingImage(img.publicId)}
                         disabled={deletingImg === img.publicId}
-                        className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
+                        className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
                       >
                         {deletingImg === img.publicId ? <Spinner size="sm" /> : <Trash2 className="w-4 h-4 text-white" />}
                       </button>
@@ -399,8 +399,8 @@ const EditProduct = () => {
             )}
 
             {/* Upload New Images */}
-            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">Add More Images</h2>
+            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+              <h2 className="text-sm font-semibold text-[#0E0605] dark:text-white mb-4">Add More Images</h2>
               <div
                 role="button"
                 tabIndex={0}
@@ -409,19 +409,19 @@ const EditProduct = () => {
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click(); } }}
                 onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
                 onDragOver={e => e.preventDefault()}
-                className="border-2 border-dashed border-[rgba(212,175,55,0.3)] rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-[#D4AF37]/5 transition-colors mb-3">
-                <UploadCloud className="w-6 h-6 text-[#D4AF37]/60 mb-2" />
-                <p className="text-xs text-gray-500">Click or drag images here</p>
-                <input ref={fileRef} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => handleFiles(e.target.files)} aria-hidden="true" tabIndex={-1} />
+                className="border-2 border-dashed border-[rgba(172,136,112,0.3)] rounded-[20px] p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-[#DDBFA5]/5 transition-colors mb-3 motion-reduce:transition-none">
+                <UploadCloud className="w-6 h-6 text-[#500908]/60 mb-2" />
+                <p className="text-xs text-[#5C5B5A]">Click or drag images here</p>
+                <input ref={fileRef} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]" onChange={e => handleFiles(e.target.files)} aria-hidden="true" tabIndex={-1} />
               </div>
               {imageError && <p role="alert" className="mb-3 text-xs text-red-500">{imageError}</p>}
               {newPreviews.length > 0 && (
                 <div className="grid grid-cols-4 gap-2">
                   {newPreviews.map((url, i) => (
-                    <div key={i} className="relative aspect-square rounded-lg border border-[#D4AF37]/40 overflow-hidden">
-                      <img src={url} alt={`Selected product preview ${i + 1}`} className="w-full h-full object-cover" />
+                    <div key={i} className="relative aspect-square rounded-2xl border border-[#AC8870]/40 overflow-hidden">
+                      <img loading="lazy" decoding="async" src={url} alt={`Selected product preview ${i + 1}`} className="w-full h-full object-cover" />
                       <button type="button" onClick={() => removeNewImage(i)}
-                        className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/60 rounded-sm flex items-center justify-center text-white">
+                        className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/60 rounded-sm flex items-center justify-center text-white min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
                         <X className="w-3 h-3" />
                       </button>
                     </div>
@@ -431,8 +431,8 @@ const EditProduct = () => {
             </section>
 
             {/* Flags */}
-            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">Product Flags</h2>
+            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+              <h2 className="text-sm font-semibold text-[#0E0605] dark:text-white mb-4">Product Flags</h2>
               <div className="space-y-4">
                 <Toggle value={form.isActive} onChange={v => set('isActive', v)} label="Active" />
                 <Toggle value={form.isFeatured} onChange={v => set('isFeatured', v)} label="Featured" />

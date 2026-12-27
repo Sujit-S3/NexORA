@@ -126,12 +126,12 @@ export default function Checkout() {
     return () => ob.disconnect();
   }, []);
 
-  const BG   = isDark ? '#050505' : 'transparent';
-  const SURF = isDark ? '#0B0B0B' : '#FFFFFF';
-  const BORD = isDark ? '#1A1A1A' : '#E8E2D9';
-  const TEXT = isDark ? '#FFFFFF' : '#111111';
-  const SUB  = isDark ? '#9CA3AF' : '#6B7280';
-  const ACC  = isDark ? '#D4AF37' : '#C9A96E';
+  const BG   = isDark ? '#17100D' : '#FCF3E6';
+  const SURF = isDark ? '#211713' : '#FFF9EF';
+  const BORD = isDark ? 'rgba(221,191,165,0.18)' : 'rgba(172,136,112,0.28)';
+  const TEXT = isDark ? '#FCF3E6' : '#0E0605';
+  const SUB  = isDark ? '#D8C7B4' : '#5C5B5A';
+  const ACC  = isDark ? '#DDBFA5' : '#500908';
 
   // Guards the empty-cart redirect below from firing during the moment
   // between clearCart() resolving (which empties cartItems) and the
@@ -162,7 +162,7 @@ export default function Checkout() {
   }, [aiSuggestions.length, cartItems, step]);
 
   if (!cartItems || cartItems.length === 0) {
-    return <p className="section container-app" role="status">{cartError || (orderCompletedRef.current ? 'Finishing checkout…' : 'Loading your cart…')}</p>;
+    return <p className="container-app pb-28 pt-36 text-[#5C5B5A] dark:text-[#D8C7B4]" role="status">{cartError || (orderCompletedRef.current ? 'Finishing checkout…' : 'Loading your cart…')}</p>;
   }
 
   // Delivery Options
@@ -304,18 +304,18 @@ export default function Checkout() {
   const steps = ['Shipping', 'Delivery', 'Payment', 'Review'];
 
   return (
-    <div className="min-h-screen font-jakarta pb-32 pt-32" style={{ background: BG, color: TEXT }}>
+    <div className="min-h-screen overflow-x-clip pb-[190px] pt-28 font-jakarta lg:pb-32 lg:pt-32" style={{ background: BG, color: TEXT }}>
       <div className="container-app max-w-6xl">
         
         {/* ── HEADER ── */}
-        <div className="mb-12 text-center">
-          <h1 className="font-playfair text-3xl lg:text-4xl tracking-tight mb-4 flex items-center justify-center gap-3">
+        <div className="mb-10 text-center lg:mb-12 lg:text-left">
+          <h1 className="font-playfair mb-4 flex items-center justify-center gap-3 text-4xl font-medium lg:justify-start lg:text-6xl">
             <ShieldCheck size={32} style={{ color: ACC }} /> Secure Checkout
           </h1>
         </div>
 
         {/* ── PROGRESS BAR ── */}
-        <div className="max-w-3xl mx-auto mb-16 relative">
+        <div className="relative mx-auto mb-12 max-w-3xl lg:mx-0 lg:mb-16">
           <div className="absolute top-1/2 left-0 right-0 h-[1px] -translate-y-1/2" style={{ background: BORD }} />
           <div className="absolute top-1/2 left-0 h-[2px] -translate-y-1/2 transition-all duration-500" style={{ background: ACC, width: `${((step - 1) / (steps.length - 1)) * 100}%` }} />
           
@@ -323,12 +323,12 @@ export default function Checkout() {
             {steps.map((s, i) => (
               <div key={i} className="flex flex-col items-center gap-3">
                 <div 
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-[14px] font-medium transition-all duration-500"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-[14px] font-semibold transition-all duration-500"
                   style={{ 
                     background: step > i ? ACC : SURF,
-                    color: step > i ? '#000' : SUB,
+                    color: step > i ? (isDark ? '#0E0605' : '#FCF3E6') : SUB,
                     border: `1px solid ${step > i ? ACC : BORD}`,
-                    boxShadow: step === i + 1 ? `0 0 20px rgba(212,175,55,0.4)` : 'none'
+                    boxShadow: step === i + 1 ? '0 10px 26px rgba(80,9,8,0.25)' : 'none'
                   }}
                 >
                   {step > i + 1 ? <CheckCircle2 size={16} /> : i + 1}
@@ -339,13 +339,13 @@ export default function Checkout() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
           
           {/* ── MAIN CONTENT ── */}
           <div className="lg:col-span-7">
-            <div className="p-8 md:p-10 rounded-[24px]" style={{ background: SURF, border: `1px solid ${BORD}` }}>
+            <div className="rounded-[28px] p-5 sm:p-8 md:p-10" style={{ background: SURF, border: `1px solid ${BORD}`, boxShadow: isDark ? '0 18px 44px rgba(0,0,0,0.28)' : '0 18px 44px rgba(80,9,8,0.07)' }}>
               
-              {error && <div className="p-4 rounded bg-red-500/10 border border-red-500/20 text-red-500 mb-6 text-sm">{error}</div>}
+              {error && <div className="mb-6 rounded-[20px] border border-red-500/25 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300">{error}</div>}
 
               <form id="checkout-form" onSubmit={handleCheckout}>
                 <AnimatePresence mode="wait">
@@ -353,7 +353,7 @@ export default function Checkout() {
                   {/* STEP 1: SHIPPING */}
                   {step === 1 && (
                     <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                      <h2 className="font-playfair text-2xl mb-8">Shipping Information</h2>
+                      <h2 className="font-playfair mb-8 text-3xl font-medium">Shipping Information</h2>
 
                       {savedAddresses.length > 0 && (
                         <div className="mb-8">
@@ -364,10 +364,10 @@ export default function Checkout() {
                                 key={addr._id}
                                 type="button"
                                 onClick={() => handleSelectSavedAddress(addr)}
-                                className="text-left px-4 py-3 rounded-lg text-[12px] transition-all"
+                                className="min-h-[44px] rounded-[20px] px-4 py-3 text-left text-[12px] transition-all"
                                 style={{
                                   border: `1px solid ${selectedAddressId === addr._id ? ACC : BORD}`,
-                                  background: selectedAddressId === addr._id ? 'rgba(212,175,55,0.05)' : 'transparent',
+                                  background: selectedAddressId === addr._id ? (isDark ? 'rgba(221,191,165,0.14)' : '#EAD9C2') : 'transparent',
                                   color: TEXT,
                                 }}
                               >
@@ -383,44 +383,44 @@ export default function Checkout() {
                       <div className="grid gap-6">
                         {!user && (
                           <>
-                            <div className="grid grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
                               <div>
                                 <label htmlFor="checkout-guest-name" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Full Name</label>
-                                <input id="checkout-guest-name" required minLength={2} type="text" autoComplete="name" value={guestContact.name} onChange={(e) => setGuestContact({ ...guestContact, name: e.target.value })} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} placeholder="Your name" />
+                                <input id="checkout-guest-name" required minLength={2} type="text" autoComplete="name" value={guestContact.name} onChange={(e) => setGuestContact({ ...guestContact, name: e.target.value })} className="min-h-[52px] w-full rounded-[16px] px-4 py-3.5 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20" style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }} placeholder="Your name" />
                               </div>
                               <div>
                                 <label htmlFor="checkout-guest-phone" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Phone</label>
-                                <input id="checkout-guest-phone" required type="tel" autoComplete="tel" pattern="[+0-9][0-9 \-]{6,}" value={guestContact.phone} onChange={(e) => setGuestContact({ ...guestContact, phone: e.target.value })} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} placeholder="+91 98765 43210" />
+                                <input id="checkout-guest-phone" required type="tel" autoComplete="tel" pattern="[+0-9][0-9 \-]{6,}" value={guestContact.phone} onChange={(e) => setGuestContact({ ...guestContact, phone: e.target.value })} className="min-h-[52px] w-full rounded-[16px] px-4 py-3.5 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20" style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }} placeholder="+91 98765 43210" />
                               </div>
                             </div>
                             <div>
                               <label htmlFor="checkout-guest-email" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Email (for order confirmation)</label>
-                              <input id="checkout-guest-email" type="email" autoComplete="email" value={guestContact.email} onChange={(e) => setGuestContact({ ...guestContact, email: e.target.value })} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} placeholder="you@example.com" />
+                              <input id="checkout-guest-email" type="email" autoComplete="email" value={guestContact.email} onChange={(e) => setGuestContact({ ...guestContact, email: e.target.value })} className="min-h-[52px] w-full rounded-[16px] px-4 py-3.5 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20" style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }} placeholder="you@example.com" />
                             </div>
                           </>
                         )}
                         <div>
                           <label htmlFor="checkout-street" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Street Address</label>
-                          <input id="checkout-street" required type="text" name="street" value={address.street} onChange={(e) => setAddress({...address, street: e.target.value})} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} placeholder="123 Luxury Ave" />
+                          <input id="checkout-street" required type="text" name="street" value={address.street} onChange={(e) => setAddress({...address, street: e.target.value})} className="min-h-[52px] w-full rounded-[16px] px-4 py-3.5 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20" style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }} placeholder="123 Luxury Ave" />
                         </div>
-                        <div className="grid grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
                           <div>
                             <label htmlFor="checkout-city" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>City</label>
-                            <input id="checkout-city" required type="text" name="city" value={address.city} onChange={(e) => setAddress({...address, city: e.target.value})} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} />
+                            <input id="checkout-city" required type="text" name="city" value={address.city} onChange={(e) => setAddress({...address, city: e.target.value})} className="min-h-[52px] w-full rounded-[16px] px-4 py-3.5 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20" style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }} />
                           </div>
                           <div>
                             <label htmlFor="checkout-state" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>State / Province</label>
-                            <input id="checkout-state" required type="text" name="state" value={address.state} onChange={(e) => setAddress({...address, state: e.target.value})} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} />
+                            <input id="checkout-state" required type="text" name="state" value={address.state} onChange={(e) => setAddress({...address, state: e.target.value})} className="min-h-[52px] w-full rounded-[16px] px-4 py-3.5 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20" style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }} />
                           </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
                           <div>
                             <label htmlFor="checkout-zip" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Zip Code</label>
-                            <input id="checkout-zip" required type="text" name="zip" value={address.zip} onChange={(e) => setAddress({...address, zip: e.target.value})} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} />
+                            <input id="checkout-zip" required type="text" name="zip" value={address.zip} onChange={(e) => setAddress({...address, zip: e.target.value})} className="min-h-[52px] w-full rounded-[16px] px-4 py-3.5 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20" style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }} />
                           </div>
                           <div>
                             <label htmlFor="checkout-country" className="block text-[11px] font-bold tracking-widest uppercase mb-2" style={{ color: SUB }}>Country</label>
-                            <input id="checkout-country" required type="text" name="country" value={address.country} onChange={(e) => setAddress({...address, country: e.target.value})} className="w-full text-[13px] px-4 py-3.5 outline-none rounded focus:ring-2" style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }} />
+                            <input id="checkout-country" required type="text" name="country" value={address.country} onChange={(e) => setAddress({...address, country: e.target.value})} className="min-h-[52px] w-full rounded-[16px] px-4 py-3.5 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20" style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }} />
                           </div>
                         </div>
                       </div>
@@ -430,7 +430,7 @@ export default function Checkout() {
                   {/* STEP 2: DELIVERY */}
                   {step === 2 && (
                     <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                      <h2 className="font-playfair text-2xl mb-8">Delivery Method</h2>
+                      <h2 className="font-playfair mb-8 text-3xl font-medium">Delivery Method</h2>
                       <div className="flex flex-col gap-4" role="radiogroup" aria-label="Delivery method">
                         {deliveryOptions.map(opt => (
                           <div
@@ -440,14 +440,14 @@ export default function Checkout() {
                             tabIndex={0}
                             onClick={() => setDelivery(opt.id)}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDelivery(opt.id); } }}
-                            className="p-6 rounded-xl flex items-center cursor-pointer transition-all"
+                            className="flex min-h-[44px] cursor-pointer flex-wrap items-center gap-2 rounded-[24px] p-5 transition-all sm:flex-nowrap sm:p-6"
                             style={{
                               border: `1px solid ${delivery === opt.id ? ACC : BORD}`,
-                              background: delivery === opt.id ? 'rgba(212,175,55,0.05)' : 'transparent'
+                              background: delivery === opt.id ? (isDark ? 'rgba(221,191,165,0.12)' : '#F7EAD8') : 'transparent'
                             }}
                           >
                             <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 mr-4" style={{ background: delivery === opt.id ? ACC : BORD }}>
-                              <opt.icon size={20} style={{ color: delivery === opt.id ? '#000' : SUB }} />
+                              <opt.icon size={20} style={{ color: delivery === opt.id ? (isDark ? '#0E0605' : '#FCF3E6') : SUB }} />
                             </div>
                             <div className="flex-1">
                               <h4 className="font-medium text-[15px] mb-1">{opt.name}</h4>
@@ -459,7 +459,7 @@ export default function Checkout() {
                       </div>
                       
                       {/* Luxury Packaging Toggle */}
-                      <div className="mt-8 p-6 rounded-xl flex items-center justify-between" style={{ background: 'rgba(212,175,55,0.05)', border: `1px solid ${ACC}` }}>
+                      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[24px] p-5 sm:p-6" style={{ background: isDark ? 'rgba(221,191,165,0.10)' : '#EAD9C2', border: `1px solid ${BORD}` }}>
                         <div className="flex items-center gap-4">
                           <Sparkles size={24} style={{ color: ACC }} />
                           <div>
@@ -471,10 +471,10 @@ export default function Checkout() {
                       </div>
                       {/* AI: Complete the Collection panel */}
                       {(aiSuggestions.length > 0 || aiSuggestLoading) && (
-                        <div className="mt-8 rounded-xl overflow-hidden" style={{ border: `1px solid ${BORD}`, background: isDark ? '#08080a' : '#fafafa' }}>
+                        <div className="mt-8 overflow-hidden rounded-[24px]" style={{ border: `1px solid ${BORD}`, background: isDark ? '#2A1D17' : '#F7EAD8' }}>
                           <button
                             onClick={() => setSuggestPanelOpen(o => !o)}
-                            className="w-full flex items-center justify-between px-5 py-4"
+                            className="flex min-h-[52px] w-full items-center justify-between px-5 py-4"
                           >
                             <div className="flex items-center gap-2.5">
                               <Sparkles size={14} style={{ color: ACC }} />
@@ -489,14 +489,14 @@ export default function Checkout() {
                             <div className="px-5 pb-5">
                               {aiSuggestLoading ? (
                                 <div className="flex gap-3">
-                                  {[0,1,2].map(i => <div key={i} className="flex-1 h-24 rounded-lg animate-pulse" style={{ background: isDark ? '#111' : '#eee' }} />)}
+                                  {[0,1,2].map(i => <div key={i} className="h-24 flex-1 rounded-[20px] animate-pulse" style={{ background: isDark ? 'rgba(252,243,230,0.08)' : '#EAD9C2' }} />)}
                                 </div>
                               ) : (
                                 <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
                                   {aiSuggestions.map(p => (
-                                    <div key={p._id} className="shrink-0 w-[180px] rounded-lg overflow-hidden" style={{ border: `1px solid ${BORD}`, background: isDark ? '#111' : '#fff' }}>
-                                      <div className="h-28 flex items-center justify-center p-3" style={{ background: isDark ? '#0d0d0d' : '#f5f0e8' }}>
-                                        <img src={productPhotos(p)[0]?.url || getLuxuryFallback(p.category?.name || p.category || 'default')} alt={p.name} className="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getLuxuryFallback(p.category?.name || p.category || 'default'); }} />
+                                    <div key={p._id} className="w-[180px] shrink-0 overflow-hidden rounded-[20px]" style={{ border: `1px solid ${BORD}`, background: SURF }}>
+                                      <div className="flex h-28 items-center justify-center p-3" style={{ background: isDark ? '#2A1D17' : '#EAD9C2' }}>
+                                        <img loading="lazy" decoding="async" src={productPhotos(p)[0]?.url || getLuxuryFallback(p.category?.name || p.category || 'default')} alt={p.name} className="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = getLuxuryFallback(p.category?.name || p.category || 'default'); }} />
                                       </div>
                                       <div className="p-3">
                                         <p className="text-[8px] uppercase tracking-widest mb-0.5" style={{ color: SUB }}>{p.brand}</p>
@@ -510,8 +510,8 @@ export default function Checkout() {
                                               if (result?.success === false) setError(result.message || 'Could not add the suggested item.');
                                             }}
                                             disabled={!p.stock}
-                                            className="text-[8px] px-2 py-1 rounded font-bold uppercase tracking-wider transition-colors disabled:opacity-30"
-                                            style={{ background: ACC, color: '#000' }}
+                                            className="min-h-[44px] rounded-full px-4 text-[9px] font-bold uppercase tracking-wider transition-colors disabled:opacity-30"
+                                            style={{ background: '#0E0605', color: '#FCF3E6' }}
                                           >
                                             Add
                                           </button>
@@ -534,7 +534,7 @@ export default function Checkout() {
                   {/* STEP 3: PAYMENT */}
                   {step === 3 && (
                     <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                      <h2 className="font-playfair text-2xl mb-8">Payment Method</h2>
+                      <h2 className="font-playfair mb-8 text-3xl font-medium">Payment Method</h2>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8" role="radiogroup" aria-label="Payment method">
                         {paymentOptions.map(opt => {
                           const disabled = opt.id === 'card' && !canUseOnlinePayment;
@@ -547,10 +547,10 @@ export default function Checkout() {
                             tabIndex={disabled ? -1 : 0}
                             onClick={() => { if (!disabled) setPayment(opt.id); }}
                             onKeyDown={(e) => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setPayment(opt.id); } }}
-                            className={`p-6 rounded-xl flex flex-col items-center justify-center text-center transition-all gap-4 ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                            className={`flex min-h-[44px] flex-col items-center justify-center gap-4 rounded-[24px] p-6 text-center transition-all ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
                             style={{
                               border: `1px solid ${payment === opt.id ? ACC : BORD}`,
-                              background: payment === opt.id ? 'rgba(212,175,55,0.05)' : 'transparent'
+                              background: payment === opt.id ? (isDark ? 'rgba(221,191,165,0.12)' : '#F7EAD8') : 'transparent'
                             }}
                           >
                             <opt.icon size={24} style={{ color: payment === opt.id ? ACC : SUB }} />
@@ -564,7 +564,7 @@ export default function Checkout() {
                           );
                         })}
                       </div>
-                      <div className="p-6 rounded-xl" style={{ border: `1px solid ${BORD}` }}>
+                      <div className="rounded-[24px] p-6" style={{ border: `1px solid ${BORD}`, background: isDark ? 'rgba(252,243,230,0.04)' : '#F7EAD8' }}>
                         <p className="text-center text-[12px] leading-relaxed" style={{ color: SUB }}>
                           {payment === 'cod'
                             ? 'Pay securely when your order is delivered. No online payment is required now.'
@@ -577,7 +577,7 @@ export default function Checkout() {
                   {/* STEP 4: REVIEW */}
                   {step === 4 && (
                     <motion.div key="step4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                      <h2 className="font-playfair text-2xl mb-8">Review Order</h2>
+                      <h2 className="font-playfair mb-8 text-3xl font-medium">Review Order</h2>
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
                         <div>
@@ -587,7 +587,7 @@ export default function Checkout() {
                             {address.city}, {address.state} {address.zip}<br/>
                             {address.country}
                           </p>
-                          <button type="button" onClick={() => setStep(1)} className="text-[11px] font-bold uppercase mt-4 hover:underline" style={{ color: ACC }}>Edit</button>
+                          <button type="button" onClick={() => setStep(1)} className="mt-2 inline-flex min-h-[44px] items-center text-[11px] font-bold uppercase underline-offset-4 hover:underline" style={{ color: ACC }}>Edit</button>
                         </div>
                         <div>
                           <h4 className="text-[10px] font-bold tracking-widest uppercase mb-4" style={{ color: SUB }}>Delivery & Payment</h4>
@@ -595,7 +595,7 @@ export default function Checkout() {
                             {deliveryOptions.find(d=>d.id===delivery)?.name}<br/>
                             {paymentOptions.find(p=>p.id===payment)?.name}
                           </p>
-                          <button type="button" onClick={() => setStep(2)} className="text-[11px] font-bold uppercase mt-4 hover:underline" style={{ color: ACC }}>Edit</button>
+                          <button type="button" onClick={() => setStep(2)} className="mt-2 inline-flex min-h-[44px] items-center text-[11px] font-bold uppercase underline-offset-4 hover:underline" style={{ color: ACC }}>Edit</button>
                         </div>
                       </div>
 
@@ -604,12 +604,12 @@ export default function Checkout() {
                         <div className="flex flex-col gap-4">
                           {cartItems.map(item => (
                             <div key={item._id} className="flex items-center gap-4">
-                              <img loading="lazy" src={productPhotos(item, [item.image])[0]?.url || getLuxuryFallback()} alt={item.name} className="w-16 h-16 object-contain rounded" style={{ background: isDark ? '#111' : '#F2EDE4' }} onError={(e) => {
+                              <img loading="lazy" src={productPhotos(item, [item.image])[0]?.url || getLuxuryFallback()} alt={item.name} className="h-16 w-16 shrink-0 rounded-[20px] object-contain p-1.5" style={{ background: isDark ? '#2A1D17' : '#EAD9C2' }} onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = getLuxuryFallback(item.category?.name || item.category || 'default');
                               }} />
-                              <div className="flex-1">
-                                <p className="text-[13px] font-medium truncate">{item.name}</p>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-[13px] font-medium">{item.name}</p>
                                 <p className="text-[11px]" style={{ color: SUB }}>
                                   Qty: {item.quantity} 
                                   {item.size && ` • Size: ${item.size}`}
@@ -620,17 +620,17 @@ export default function Checkout() {
                                 {(item.fitType || item.fitWarning) && (
                                   <div className="flex flex-wrap gap-2 mt-1">
                                     {item.fitType && (
-                                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[8px] font-bold tracking-widest uppercase border border-[#D4AF37]/30 text-[#D4AF37] bg-black/20">
+                                      <span className="inline-flex items-center rounded-full border border-[#AC8870]/40 bg-[#F7EAD8] px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-[#500908] dark:bg-white/10 dark:text-[#DDBFA5]">
                                         Fit: {item.fitType}
                                       </span>
                                     )}
                                     {item.confidence && (
-                                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[8px] font-bold tracking-widest uppercase border border-gray-500/30 text-gray-400 bg-black/20">
+                                      <span className="inline-flex items-center rounded-full border border-[#AC8870]/30 bg-[#F7EAD8] px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-[#5C5B5A] dark:bg-white/10 dark:text-[#D8C7B4]">
                                         {item.confidence}%
                                       </span>
                                     )}
                                     {item.fitWarning && (
-                                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[8px] font-bold tracking-widest uppercase border border-red-500/30 text-red-400 bg-red-500/10">
+                                      <span className="inline-flex items-center rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[8px] font-bold uppercase tracking-widest text-red-600 dark:text-red-300">
                                         {item.fitWarning}
                                       </span>
                                     )}
@@ -651,8 +651,8 @@ export default function Checkout() {
 
           {/* ── ORDER SUMMARY ── */}
           <div className="lg:col-span-5">
-            <div className="p-8 rounded-[24px] sticky top-32" style={{ background: SURF, border: `1px solid ${BORD}` }}>
-              <h2 className="font-playfair text-2xl mb-8">Summary</h2>
+            <div className="rounded-[28px] p-6 sm:p-8 lg:sticky lg:top-32" style={{ background: SURF, border: `1px solid ${BORD}`, boxShadow: isDark ? '0 18px 44px rgba(0,0,0,0.28)' : '0 18px 44px rgba(80,9,8,0.07)' }}>
+              <h2 className="font-playfair mb-8 text-3xl font-medium">Summary</h2>
               
               <div className="flex flex-col gap-4 text-[13px] mb-8 pb-8" style={{ color: SUB, borderBottom: `1px solid ${BORD}` }}>
                 <div className="flex justify-between">
@@ -680,16 +680,16 @@ export default function Checkout() {
               {/* Discount Input */}
               <div className="mb-8">
                 {appliedDiscountCode ? (
-                  <div className="flex items-center justify-between px-4 py-3 rounded" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)' }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] px-4 py-3" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)' }}>
                     <div className="flex items-center gap-2">
                       <Sparkles size={14} className="text-green-500" />
                       <span className="text-[12px] font-bold tracking-widest text-green-500 uppercase">{appliedDiscountCode}</span>
                       <span className="text-[11px] text-green-400">applied — saving {formatPrice(discountAmount)}</span>
                     </div>
-                    <button type="button" onClick={handleRemoveDiscount} className="text-[11px] text-gray-400 hover:text-red-400 transition-colors font-medium">Remove</button>
+                    <button type="button" onClick={handleRemoveDiscount} className="inline-flex min-h-[44px] items-center px-2 text-[11px] font-semibold text-[#5C5B5A] transition-colors hover:text-red-600 dark:text-[#D8C7B4]">Remove</button>
                   </div>
                 ) : (
-                  <div className="flex gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row">
                     <input
                       type="text"
                       aria-label="Gift card or discount code"
@@ -697,15 +697,15 @@ export default function Checkout() {
                       onChange={(e) => setDiscountCodeInput(e.target.value.toUpperCase())}
                       onKeyDown={(e) => e.key === 'Enter' && handleApplyDiscount()}
                       placeholder="Gift card or discount code"
-                      className="flex-1 text-[13px] px-4 py-3 outline-none rounded focus:ring-2"
-                      style={{ background: 'transparent', border: `1px solid ${BORD}`, color: TEXT }}
+                      className="min-h-[52px] min-w-0 flex-1 rounded-full px-5 py-3 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20"
+                      style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, color: TEXT }}
                     />
                     <button 
                       type="button" 
                       onClick={handleApplyDiscount} 
                       disabled={discountLoading || !discountCodeInput.trim()}
-                      className="px-6 py-3 text-[12px] font-bold uppercase rounded disabled:opacity-50 transition-colors"
-                      style={{ background: BORD, color: TEXT }}
+                      className="min-h-[52px] rounded-full px-6 py-3 text-[12px] font-bold uppercase transition-colors disabled:opacity-50"
+                      style={{ background: isDark ? '#FCF3E6' : '#0E0605', color: isDark ? '#0E0605' : '#FCF3E6' }}
                     >
                       {discountLoading ? '...' : 'Apply'}
                     </button>
@@ -727,21 +727,37 @@ export default function Checkout() {
 
               <button 
                 type="submit" form="checkout-form" disabled={loading}
-                className="w-full py-4 text-[12px] font-bold tracking-widest uppercase transition-opacity hover:opacity-90 flex items-center justify-center gap-3 disabled:opacity-50" 
-                style={{ background: ACC, color: '#000', borderRadius: 4 }}
+                className="hidden min-h-[56px] w-full items-center justify-center gap-3 rounded-full bg-[#0E0605] py-4 text-[12px] font-bold uppercase tracking-widest text-[#FCF3E6] shadow-[0_18px_38px_rgba(80,9,8,0.20)] transition-colors hover:bg-[#500908] disabled:opacity-50 lg:flex" 
               >
                 {loading ? 'Processing...' : step === 4 ? 'Confirm Payment' : 'Continue'} 
                 {!loading && <ArrowRight size={16} />}
               </button>
 
               {step > 1 && (
-                <button onClick={() => setStep(step - 1)} className="w-full mt-4 py-4 text-[11px] font-bold tracking-widest uppercase hover:underline" style={{ color: SUB }}>
+                <button type="button" onClick={() => setStep(step - 1)} className="mt-2 min-h-[48px] w-full py-3 text-[11px] font-bold uppercase tracking-widest underline-offset-4 hover:underline" style={{ color: SUB }}>
                   Back
                 </button>
               )}
             </div>
           </div>
 
+        </div>
+      </div>
+
+      {/* Mobile sticky checkout CTA — sits above the bottom nav */}
+      <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 px-5 lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-4 rounded-[24px] border p-3 pl-5 shadow-[0_24px_50px_rgba(80,9,8,0.22)]" style={{ background: SURF, borderColor: BORD }}>
+          <div className="min-w-0 shrink-0">
+            <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: SUB }}>Total</p>
+            <p className="truncate text-lg font-semibold leading-tight" style={{ color: TEXT }}>{formatPrice(finalTotal)}</p>
+          </div>
+          <button
+            type="submit" form="checkout-form" disabled={loading}
+            className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full bg-[#0E0605] px-4 text-[11px] font-bold uppercase tracking-widest text-[#FCF3E6] transition-colors hover:bg-[#500908] disabled:opacity-50"
+          >
+            {loading ? 'Processing...' : step === 4 ? 'Confirm Payment' : 'Continue'}
+            {!loading && <ArrowRight size={16} />}
+          </button>
         </div>
       </div>
     </div>
