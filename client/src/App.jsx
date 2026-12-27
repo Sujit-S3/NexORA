@@ -17,6 +17,7 @@ import Navbar from '@components/layout/Navbar';
 import Footer from '@components/layout/Footer';
 import AdminLayout from '@components/layout/AdminLayout';
 import ApiStatusBanner from '@components/common/ApiStatusBanner';
+import MobileBottomNav from '@components/layout/MobileBottomNav';
 
 // Public Pages
 import GetStarted from '@pages/GetStarted';
@@ -90,10 +91,11 @@ const AppLayout = ({ children }) => (
   <div className="min-h-screen flex flex-col">
     <Navbar />
     <ApiStatusBanner />
-    <main className="flex-1">
+    <main className="flex-1 pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0">
       {children}
     </main>
     <Footer />
+    <MobileBottomNav />
   </div>
 );
 

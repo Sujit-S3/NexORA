@@ -148,33 +148,33 @@ export default function Cart() {
     }
   }, [cartItems]);
 
-  const BG   = isDark ? '#050505' : 'transparent';
-  const SURF = isDark ? '#0B0B0B' : '#FFFFFF';
-  const BORD = isDark ? '#1A1A1A' : '#E8E2D9';
-  const TEXT = isDark ? '#FFFFFF' : '#111111';
-  const SUB  = isDark ? '#9CA3AF' : '#6B7280';
-  const ACC  = isDark ? '#D4AF37' : '#C9A96E';
+  const BG   = isDark ? '#17100D' : '#FCF3E6';
+  const SURF = isDark ? '#211713' : '#FFF9EF';
+  const BORD = isDark ? 'rgba(221,191,165,0.18)' : 'rgba(172,136,112,0.28)';
+  const TEXT = isDark ? '#FCF3E6' : '#0E0605';
+  const SUB  = isDark ? '#D8C7B4' : '#5C5B5A';
+  const ACC  = isDark ? '#DDBFA5' : '#500908';
 
   // ── EMPTY STATE ──
-  if (hydrating) return <p role="status" className="section container-app">Loading your cart…</p>;
-  if (cartError && !cartItems.length) return <div className="section container-app"><p role="alert">{cartError}</p><button onClick={fetchCart}>Retry</button></div>;
+  if (hydrating) return <p role="status" className="container-app pb-28 pt-36 text-[#5C5B5A] dark:text-[#D8C7B4]">Loading your cart…</p>;
+  if (cartError && !cartItems.length) return <div className="container-app pb-28 pt-36"><p role="alert" className="mb-5 rounded-[20px] border border-red-500/25 bg-red-500/10 p-5 text-red-700 dark:text-red-300">{cartError}</p><button onClick={fetchCart} className="btn-primary">Retry</button></div>;
   if (cartItems.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center pt-20" style={{ background: BG }}>
-        <div className="absolute inset-0 z-0 pointer-events-none" style={{ background: `radial-gradient(circle at 50% 40%, ${isDark ? 'rgba(212,175,55,0.08)' : 'rgba(201,169,110,0.1)'} 0%, transparent 60%)` }} />
+      <div className="relative flex min-h-dvh items-center justify-center overflow-x-clip px-5 pb-28 pt-28 lg:pb-20" style={{ background: BG }}>
+        <div className="absolute inset-0 z-0 pointer-events-none" style={{ background: `radial-gradient(circle at 50% 40%, ${isDark ? 'rgba(221,191,165,0.10)' : 'rgba(221,191,165,0.55)'} 0%, transparent 60%)` }} />
         
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 text-center flex flex-col items-center">
           <div className="w-32 h-32 rounded-full mb-8 flex items-center justify-center relative">
-            <div className="absolute inset-0 rounded-full border border-[#D4AF37]/30" style={{ animation: 'orbSpin 8s linear infinite' }} />
+            <div className="absolute inset-0 rounded-full border border-[#AC8870]/40" style={{ animation: 'orbSpin 8s linear infinite' }} />
             <div className="w-24 h-24 rounded-full flex items-center justify-center overflow-hidden" style={{ background: SURF, border: `1px solid ${BORD}` }}>
-              <ShoppingCart size={48} className="text-[#D4AF37]" strokeWidth={1.5} />
+              <ShoppingCart size={48} className="text-[#500908] dark:text-[#DDBFA5]" strokeWidth={1.5} />
             </div>
           </div>
           <h2 className="font-playfair text-4xl lg:text-5xl mb-4" style={{ color: TEXT }}>Your Collection Awaits</h2>
           <p className="text-[14px] max-w-sm mb-10 leading-relaxed" style={{ color: SUB }}>
             Your shopping bag is currently empty. Discover our curated selection of extraordinary items to begin your collection.
           </p>
-          <button onClick={() => navigate('/products')} className="px-10 py-4 text-[12px] font-bold tracking-widest uppercase transition-all hover:scale-105" style={{ background: ACC, color: '#000', borderRadius: 4 }}>
+          <button onClick={() => navigate('/products')} className="min-h-[56px] rounded-full bg-[#0E0605] px-10 py-4 text-[12px] font-bold uppercase tracking-widest text-[#FCF3E6] shadow-[0_18px_38px_rgba(80,9,8,0.20)] transition-colors hover:bg-[#500908]">
             Explore Luxury Collection
           </button>
         </motion.div>
@@ -189,36 +189,36 @@ export default function Cart() {
   const finalTotal = cartTotal + shipping + tax - discountAmount;
 
   return (
-    <div className="min-h-screen font-jakarta pb-32 pt-32" style={{ background: BG, color: TEXT }}>
+    <div className="min-h-screen overflow-x-clip pb-[190px] pt-28 font-jakarta lg:pb-32 lg:pt-32" style={{ background: BG, color: TEXT }}>
       <div className="container-app">
         
-        <h1 className="font-playfair text-4xl lg:text-5xl mb-12">Shopping Bag</h1>
+        <h1 className="font-playfair mb-8 text-4xl font-medium lg:mb-12 lg:text-6xl">Shopping Bag</h1>
 
         {transferError && (
-          <div role="alert" className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500">
+          <div role="alert" className="mb-6 rounded-[20px] border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
             {transferError}
           </div>
         )}
 
-        <div className="flex flex-col lg:flex-row gap-12">
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
           
           {/* ══════════════════════════════
               LEFT: CART ITEMS (70%)
           ══════════════════════════════ */}
           <div className="flex-1 lg:w-[70%]">
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-4 sm:gap-5">
               <AnimatePresence>
                 {cartItems.map((item) => (
                   <motion.div
                     key={item.cartItemId || `${item._id}-${item.size || ''}-${item.color || ''}`} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}
-                    className="group relative flex flex-col sm:flex-row gap-6 p-6 transition-all hover:-translate-y-1"
-                    style={{ background: SURF, border: `1px solid ${BORD}`, borderRadius: 20, boxShadow: isDark ? '0 10px 40px rgba(0,0,0,0.2)' : '0 10px 40px rgba(0,0,0,0.02)' }}
+                    className="group relative flex flex-col gap-5 p-5 transition-all hover:-translate-y-1 sm:flex-row sm:gap-6 sm:p-6"
+                    style={{ background: SURF, border: `1px solid ${BORD}`, borderRadius: 28, boxShadow: isDark ? '0 18px 44px rgba(0,0,0,0.28)' : '0 18px 44px rgba(80,9,8,0.07)' }}
                   >
                     {/* Hover Glow */}
-                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-500" style={{ boxShadow: 'inset 0 0 30px rgba(212,175,55,0.05)', borderRadius: 20 }} />
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-500" style={{ boxShadow: 'inset 0 0 30px rgba(172,136,112,0.10)', borderRadius: 28 }} />
 
                     {/* Image */}
-                    <Link to={`/product/${item.slug || item._id}`} className="w-full sm:w-40 h-40 rounded-xl flex items-center justify-center shrink-0 overflow-hidden" style={{ background: isDark ? '#111' : '#F2EDE4' }}>
+                    <Link to={`/product/${item.slug || item._id}`} className="flex h-48 w-full shrink-0 items-center justify-center overflow-hidden rounded-[24px] sm:h-44 sm:w-40" style={{ background: isDark ? '#2A1D17' : '#EAD9C2' }}>
                       <img loading="lazy" src={productPhotos(item, [item.image])[0]?.url || getLuxuryFallback()} alt={item.name} className="w-full h-full object-contain p-4 mix-blend-multiply dark:mix-blend-normal group-hover:scale-110 transition-transform duration-700" onError={(e) => {
                         e.currentTarget.onerror = null;
                         e.currentTarget.src = getLuxuryFallback(item.category?.name || item.category || 'default');
@@ -227,30 +227,30 @@ export default function Cart() {
 
                     {/* Details */}
                     <div className="flex-1 flex flex-col relative z-10">
-                      <div className="flex justify-between items-start mb-2">
+                      <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <p className="text-[10px] font-bold tracking-[0.2em] uppercase mb-1.5" style={{ color: SUB }}>
                             {item.brand || 'Luxury'}
                             {item.size && ` • Size: ${item.size}`}
                             {item.color && ` • ${item.color}`}
                           </p>
-                          <Link to={`/product/${item.slug || item._id}`} className="font-playfair text-xl hover:text-[#D4AF37] transition-colors">{item.name}</Link>
+                          <Link to={`/product/${item.slug || item._id}`} className="font-playfair inline-flex min-h-[44px] items-center text-2xl font-medium transition-colors hover:text-[#500908] dark:hover:text-[#DDBFA5]">{item.name}</Link>
                           
                           {/* Fit Intelligence Tags */}
                           {(item.fitType || item.fitWarning) && (
                             <div className="flex flex-wrap gap-2 mt-2 mb-1">
                               {item.fitType && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold tracking-widest uppercase border border-[#D4AF37]/30 text-[#D4AF37] bg-black/20">
+                                <span className="inline-flex items-center rounded-full border border-[#AC8870]/40 bg-[#F7EAD8] px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-[#500908] dark:bg-white/10 dark:text-[#DDBFA5]">
                                   Fit: {item.fitType}
                                 </span>
                               )}
                               {item.confidence && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold tracking-widest uppercase border border-gray-500/30 text-gray-400 bg-black/20">
+                                <span className="inline-flex items-center rounded-full border border-[#AC8870]/30 bg-[#F7EAD8] px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-[#5C5B5A] dark:bg-white/10 dark:text-[#D8C7B4]">
                                   {item.confidence}% Confidence
                                 </span>
                               )}
                               {item.fitWarning && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold tracking-widest uppercase border border-red-500/30 text-red-400 bg-red-500/10">
+                                <span className="inline-flex items-center rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-red-600 dark:text-red-300">
                                   {item.fitWarning}
                                 </span>
                               )}
@@ -261,34 +261,34 @@ export default function Cart() {
                       </div>
 
                       {item.stock === 0 || item.isActive === false ? (
-                        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded text-[9px] font-bold tracking-widest uppercase mb-6 w-fit" style={{ background: 'rgba(255,0,0,0.1)', color: '#EF4444' }}>
+                        <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase" style={{ background: 'rgba(255,0,0,0.1)', color: '#EF4444' }}>
                           {!item.isActive ? 'Currently Unavailable' : 'Out of Stock'}
                         </div>
                       ) : item.stock > 0 && item.stock < 5 ? (
-                        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded text-[9px] font-bold tracking-widest uppercase mb-6 w-fit" style={{ background: 'rgba(212,175,55,0.1)', color: ACC }}>
+                        <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase" style={{ background: isDark ? 'rgba(221,191,165,0.14)' : '#EAD9C2', color: ACC }}>
                           Only {item.stock} Left In Stock
                         </div>
                       ) : (
-                        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded text-[9px] font-bold tracking-widest uppercase mb-6 w-fit" style={{ background: 'rgba(212,175,55,0.1)', color: ACC }}>
+                        <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-[9px] font-bold tracking-widest uppercase" style={{ background: isDark ? 'rgba(221,191,165,0.14)' : '#EAD9C2', color: ACC }}>
                           In Stock
                         </div>
                       )}
 
                       <div className="mt-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         {/* Qty */}
-                        <div className="flex items-center rounded overflow-hidden w-fit" style={{ border: `1px solid ${BORD}`, opacity: item.stock === 0 || item.isActive === false ? 0.5 : 1 }}>
-                          <button aria-label="Decrease quantity" disabled={item.stock === 0 || item.isActive === false || item.quantity <= 1} onClick={() => updateQuantity(item._id, item.quantity - 1, item.size, item.color)} className="w-8 h-8 flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors disabled:cursor-not-allowed"><Minus size={12} /></button>
+                        <div className="flex w-fit items-center overflow-hidden rounded-full" style={{ border: `1px solid ${BORD}`, opacity: item.stock === 0 || item.isActive === false ? 0.5 : 1 }}>
+                          <button aria-label="Decrease quantity" disabled={item.stock === 0 || item.isActive === false || item.quantity <= 1} onClick={() => updateQuantity(item._id, item.quantity - 1, item.size, item.color)} className="flex h-11 w-11 items-center justify-center transition-colors hover:bg-[#F7EAD8] disabled:cursor-not-allowed dark:hover:bg-white/10"><Minus size={12} /></button>
                           <span className="w-10 text-center text-[12px] font-medium">{item.quantity}</span>
-                          <button aria-label="Increase quantity" disabled={item.stock === 0 || item.isActive === false || item.quantity >= item.stock} onClick={() => updateQuantity(item._id, item.quantity + 1, item.size, item.color)} className="w-8 h-8 flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors disabled:cursor-not-allowed"><Plus size={12} /></button>
+                          <button aria-label="Increase quantity" disabled={item.stock === 0 || item.isActive === false || item.quantity >= item.stock} onClick={() => updateQuantity(item._id, item.quantity + 1, item.size, item.color)} className="flex h-11 w-11 items-center justify-center transition-colors hover:bg-[#F7EAD8] disabled:cursor-not-allowed dark:hover:bg-white/10"><Plus size={12} /></button>
                         </div>
 
                         {/* Actions */}
-                        <div className="flex items-center gap-4">
-                          <button onClick={() => handleMoveToWishlist(item)} className="flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase hover:text-[#D4AF37] transition-colors" style={{ color: SUB }}>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button onClick={() => handleMoveToWishlist(item)} className="flex min-h-[44px] items-center gap-1.5 px-2 text-[11px] font-bold uppercase tracking-widest transition-colors hover:text-[#500908] dark:hover:text-[#DDBFA5]" style={{ color: SUB }}>
                             <Heart size={14} /> Wishlist
                           </button>
                           <span style={{ color: BORD }}>|</span>
-                          <button onClick={() => removeFromCart(item._id, item.size || '', item.color || '', item.cartItemId || '')} className="flex items-center gap-1.5 text-[11px] font-bold tracking-widest uppercase text-red-500 hover:text-red-400 transition-colors">
+                          <button onClick={() => removeFromCart(item._id, item.size || '', item.color || '', item.cartItemId || '')} className="flex min-h-[44px] items-center gap-1.5 px-2 text-[11px] font-bold uppercase tracking-widest text-red-600 transition-colors hover:text-red-500 dark:text-red-300">
                             <Trash2 size={14} /> Remove
                           </button>
                         </div>
@@ -304,11 +304,11 @@ export default function Cart() {
               RIGHT: ORDER SUMMARY (30%)
           ══════════════════════════════ */}
           <div className="w-full lg:w-[350px] shrink-0">
-            <div className="sticky top-32 flex flex-col gap-6">
+            <div className="flex flex-col gap-5 lg:sticky lg:top-32">
               
               {/* Summary Card */}
-              <div className="p-8 rounded-[24px]" style={{ background: SURF, border: `1px solid ${BORD}` }}>
-                <h2 className="font-playfair text-2xl mb-8">Order Summary</h2>
+              <div className="rounded-[28px] p-6 sm:p-8" style={{ background: SURF, border: `1px solid ${BORD}`, boxShadow: isDark ? '0 18px 44px rgba(0,0,0,0.28)' : '0 18px 44px rgba(80,9,8,0.07)' }}>
+                <h2 className="font-playfair mb-8 text-3xl font-medium">Order Summary</h2>
                 
                 <div className="flex flex-col gap-4 text-[13px] mb-8" style={{ color: SUB }}>
                   <div className="flex justify-between">
@@ -338,13 +338,13 @@ export default function Cart() {
 
                 {/* Discount */}
                 {appliedDiscountCode ? (
-                  <div className="flex items-center justify-between px-4 py-3 rounded mb-8" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)' }}>
+                  <div className="mb-8 flex flex-wrap items-center justify-between gap-2 rounded-[20px] px-4 py-3" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)' }}>
                     <div className="flex items-center gap-2">
                       <Sparkles size={14} className="text-green-500" />
                       <span className="text-[12px] font-bold tracking-widest text-green-500 uppercase">{appliedDiscountCode}</span>
                       <span className="text-[11px] text-green-400">saving {formatPrice(discountAmount)}</span>
                     </div>
-                    <button type="button" onClick={handleRemoveDiscount} className="text-[11px] text-gray-400 hover:text-red-400 transition-colors font-medium">Remove</button>
+                    <button type="button" onClick={handleRemoveDiscount} className="inline-flex min-h-[44px] items-center px-2 text-[11px] font-semibold text-[#5C5B5A] transition-colors hover:text-red-600 dark:text-[#D8C7B4]">Remove</button>
                   </div>
                 ) : (
                   <div className="mb-2">
@@ -356,15 +356,15 @@ export default function Cart() {
                         value={discountCodeInput}
                         onChange={(e) => setDiscountCodeInput(e.target.value.toUpperCase())}
                         onKeyDown={(e) => e.key === 'Enter' && handleApplyDiscount()}
-                        className="w-full text-[12px] px-4 py-3.5 outline-none focus:ring-2 transition-colors"
-                        style={{ background: 'transparent', border: `1px solid ${BORD}`, borderRadius: 4, color: TEXT }}
+                        className="min-h-[56px] w-full px-5 py-3.5 pr-24 outline-none transition-colors focus:ring-2 focus:ring-[#500908]/20"
+                        style={{ background: isDark ? 'rgba(252,243,230,0.06)' : '#FCF3E6', border: `1px solid ${BORD}`, borderRadius: 999, color: TEXT }}
                       />
                       <button
                         type="button"
                         onClick={handleApplyDiscount}
                         disabled={discountLoading || !discountCodeInput.trim()}
-                        className="absolute right-3 top-2.5 text-[10px] font-bold tracking-widest uppercase px-3 py-1.5 rounded disabled:opacity-50"
-                        style={{ background: isDark ? '#222' : '#EEE', color: TEXT }}
+                        className="absolute right-1.5 top-1/2 min-h-[44px] -translate-y-1/2 rounded-full px-4 text-[10px] font-bold uppercase tracking-widest disabled:opacity-50"
+                        style={{ background: isDark ? '#FCF3E6' : '#0E0605', color: isDark ? '#0E0605' : '#FCF3E6' }}
                       >
                         {discountLoading ? '...' : 'Apply'}
                       </button>
@@ -374,17 +374,17 @@ export default function Cart() {
                 )}
 
                 {/* V13: Ask Concierge CTA */}
-                <div className="mb-6 p-5 rounded-xl relative overflow-hidden" style={{ background: '#050505', border: '1px solid #1A1A1A' }}>
-                  <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle at 100% 50%, rgba(212,175,55,0.08) 0%, transparent 60%)' }} />
-                  <div className="absolute top-0 left-0 right-0 h-px" style={{ background: 'linear-gradient(to right, transparent, rgba(212,175,55,0.35), transparent)' }} />
+                <div className="relative mb-6 overflow-hidden rounded-[24px] p-5" style={{ background: '#500908', border: '1px solid rgba(221,191,165,0.25)' }}>
+                  <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle at 100% 50%, rgba(221,191,165,0.22) 0%, transparent 60%)' }} />
+                  <div className="absolute top-0 left-0 right-0 h-px" style={{ background: 'linear-gradient(to right, transparent, rgba(221,191,165,0.55), transparent)' }} />
                   <div className="relative z-10">
                     <div className="flex items-center gap-2 mb-3">
-                      <div className="w-7 h-7 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/25 flex items-center justify-center">
-                        <Sparkles size={10} className="text-[#D4AF37]" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#DDBFA5]/40 bg-[#FCF3E6]/10">
+                        <Sparkles size={12} className="text-[#DDBFA5]" />
                       </div>
-                      <p className="text-[9px] text-[#D4AF37] uppercase tracking-widest font-bold">Private Concierge</p>
+                      <p className="text-[9px] font-bold uppercase tracking-widest text-[#DDBFA5]">Private Concierge</p>
                     </div>
-                    <p className="text-[12px] text-gray-400 leading-relaxed mb-4">
+                    <p className="mb-4 text-[12px] leading-relaxed text-[#EAD9C2]">
                       Ask our AI advisor to find a discount code, suggest complementary pieces, or help you decide.
                     </p>
                     <div className="flex flex-col gap-2">
@@ -399,18 +399,18 @@ export default function Cart() {
                             sessionStorage.setItem('nexora_concierge_prompt', item.prompt);
                             navigate('/concierge');
                           }}
-                          className="w-full text-left px-3.5 py-2.5 rounded-lg text-[11px] text-gray-400 hover:text-[#D4AF37] transition-colors group flex items-center justify-between"
-                          style={{ background: '#0B0B0B', border: '1px solid #1A1A1A' }}
+                          className="group flex min-h-[44px] w-full items-center justify-between rounded-[16px] px-3.5 py-2.5 text-left text-[11px] text-[#FCF3E6] transition-colors hover:bg-[#FCF3E6]/15"
+                          style={{ background: 'rgba(252,243,230,0.08)', border: '1px solid rgba(221,191,165,0.25)' }}
                         >
                           {item.label}
-                          <ArrowRight size={10} className="opacity-0 group-hover:opacity-100 text-[#D4AF37] transition-all" />
+                          <ArrowRight size={12} className="text-[#DDBFA5] opacity-0 transition-all group-hover:opacity-100" />
                         </button>
                       ))}
                     </div>
                     <button
                       onClick={openConciergeWithCart}
-                      className="mt-3 w-full py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition-all hover:bg-[#D4AF37] hover:text-black"
-                      style={{ border: '1px solid rgba(212,175,55,0.3)', color: '#D4AF37', background: 'transparent' }}
+                      className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full py-3 text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-[#FCF3E6] hover:text-[#500908]"
+                      style={{ border: '1px solid rgba(221,191,165,0.55)', color: '#FCF3E6', background: 'transparent' }}
                     >
                       <MessageSquare size={10} /> Open Full Concierge
                     </button>
@@ -419,8 +419,7 @@ export default function Cart() {
 
                 <button 
                   onClick={() => navigate('/checkout')} 
-                  className={`w-full py-4 text-[12px] font-bold tracking-widest uppercase transition-opacity flex items-center justify-center gap-3 mb-4 ${cartItems.some(i => i.stock === 0 || i.isActive === false || i.quantity > i.stock) ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : 'hover:opacity-90'}`}
-                  style={cartItems.some(i => i.stock === 0 || i.isActive === false || i.quantity > i.stock) ? {} : { background: ACC, color: '#000', borderRadius: 4 }}
+                  className={`mb-4 hidden min-h-[56px] w-full items-center justify-center gap-3 rounded-full py-4 text-[12px] font-bold uppercase tracking-widest transition-colors lg:flex ${cartItems.some(i => i.stock === 0 || i.isActive === false || i.quantity > i.stock) ? 'cursor-not-allowed bg-[#DDBFA5]/50 text-[#5C5B5A]' : 'bg-[#0E0605] text-[#FCF3E6] shadow-[0_18px_38px_rgba(80,9,8,0.20)] hover:bg-[#500908]'}`}
                   disabled={cartItems.some(i => i.stock === 0 || i.isActive === false || i.quantity > i.stock)}
                 >
                   {cartItems.some(i => i.stock === 0 || i.isActive === false || i.quantity > i.stock) ? 'Update Invalid Items to Checkout' : (
@@ -432,33 +431,33 @@ export default function Cart() {
 
               {/* AI Cart Intelligence */}
               {recommendations.length > 0 && (
-                <div className="p-6 rounded-[24px] overflow-hidden relative" style={{ background: '#050505', border: '1px solid #1A1A1A' }}>
-                  <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle at top right, rgba(212,175,55,0.1) 0%, transparent 70%)' }} />
+                <div className="relative overflow-hidden rounded-[28px] p-6" style={{ background: isDark ? '#211713' : '#EAD9C2', border: `1px solid ${BORD}` }}>
+                  <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle at top right, rgba(172,136,112,0.25) 0%, transparent 70%)' }} />
                   
                   <div className="relative z-10">
-                    <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded text-[8px] font-bold tracking-[0.2em] uppercase mb-4" style={{ background: 'rgba(212,175,55,0.1)', color: ACC, border: '1px solid rgba(212,175,55,0.2)' }}>
+                    <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded text-[8px] font-bold tracking-[0.2em] uppercase mb-4" style={{ background: isDark ? 'rgba(221,191,165,0.14)' : '#FCF3E6', color: ACC, border: `1px solid ${BORD}` }}>
                       <Sparkles size={10} /> AI Recommendations
                     </div>
-                    <h3 className="font-playfair text-white text-lg mb-6">Complete Your Collection</h3>
+                    <h3 className="font-playfair mb-6 text-2xl font-medium" style={{ color: TEXT }}>Complete Your Collection</h3>
                     
                     <div className="flex flex-col gap-4">
                       {aiLoading ? (
-                        <div className="flex flex-col items-center justify-center py-6 text-[#6B7280]">
-                          <Activity className="animate-spin text-[#D4AF37] mb-3" size={24} />
+                        <div className="flex flex-col items-center justify-center py-6" style={{ color: SUB }}>
+                          <Activity className="mb-3 animate-spin text-[#500908] dark:text-[#DDBFA5]" size={24} />
                           <span className="text-xs">Curating your collection...</span>
                         </div>
                       ) : (
                         recommendations.map(r => (
-                          <Link key={r._id} to={`/product/${r.slug}`} className="flex items-center gap-4 group">
-                            <div className="w-16 h-16 rounded flex items-center justify-center bg-[#111] shrink-0 border border-white/5 group-hover:border-[#D4AF37]/50 transition-colors">
+                          <Link key={r._id} to={`/product/${r.slug}`} className="group flex min-h-[44px] items-center gap-4">
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] border border-[#AC8870]/25 bg-[#FCF3E6] transition-colors group-hover:border-[#500908]/50 dark:bg-white/5">
                               <img loading="lazy" src={productPhotos(r)[0]?.url || getLuxuryFallback(r.category?.name || r.category || 'default')} alt="" className="w-10 h-10 object-contain" onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = getLuxuryFallback(r.category?.name || r.category || 'default');
                               }} />
                             </div>
                             <div>
-                              <h4 className="text-[12px] font-medium text-white group-hover:text-[#D4AF37] transition-colors leading-snug">{r.name}</h4>
-                              <p className="text-[11px] text-gray-400 mt-1">{formatPrice(r.price || r.discountPrice)}</p>
+                              <h4 className="text-[13px] font-medium leading-snug transition-colors group-hover:text-[#500908] dark:group-hover:text-[#DDBFA5]" style={{ color: TEXT }}>{r.name}</h4>
+                              <p className="mt-1 text-[11px]" style={{ color: SUB }}>{formatPrice(r.price || r.discountPrice)}</p>
                             </div>
                           </Link>
                         ))
@@ -471,6 +470,25 @@ export default function Cart() {
             </div>
           </div>
 
+        </div>
+      </div>
+
+      {/* Mobile sticky checkout CTA — sits above the bottom nav */}
+      <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 px-5 lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-4 rounded-[24px] border p-3 pl-5 shadow-[0_24px_50px_rgba(80,9,8,0.22)]" style={{ background: SURF, borderColor: BORD }}>
+          <div className="min-w-0 shrink-0">
+            <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: SUB }}>Total</p>
+            <p className="truncate text-lg font-semibold leading-tight" style={{ color: TEXT }}>{formatPrice(finalTotal)}</p>
+          </div>
+          <button
+            onClick={() => navigate('/checkout')}
+            disabled={cartItems.some(i => i.stock === 0 || i.isActive === false || i.quantity > i.stock)}
+            className={`flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full px-4 text-[11px] font-bold uppercase tracking-widest transition-colors ${cartItems.some(i => i.stock === 0 || i.isActive === false || i.quantity > i.stock) ? 'cursor-not-allowed bg-[#DDBFA5]/50 text-[#5C5B5A]' : 'bg-[#0E0605] text-[#FCF3E6] hover:bg-[#500908]'}`}
+          >
+            {cartItems.some(i => i.stock === 0 || i.isActive === false || i.quantity > i.stock) ? 'Update Invalid Items to Checkout' : (
+              <>Secure Checkout <ShieldCheck size={16} /></>
+            )}
+          </button>
         </div>
       </div>
     </div>

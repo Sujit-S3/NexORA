@@ -1,28 +1,28 @@
 import React from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import { useTheme } from '@context/ThemeContext';
 import { Sun, Moon } from 'lucide-react';
 
-// Apple VisionOS style Theme Toggle for Auth Pages
+// Theme toggle for auth pages (light is the house theme; dark is opt-in)
 const AuthThemeToggle = () => {
   const { isDark, toggleTheme } = useTheme();
 
   return (
     <button
       onClick={toggleTheme}
-      className="absolute top-6 right-6 z-50 flex items-center justify-center p-1 rounded-full bg-white/20 dark:bg-black/20 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-lg w-16 h-8 group overflow-hidden"
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      className="absolute top-[max(1.25rem,env(safe-area-inset-top))] right-5 z-50 flex h-11 w-16 items-center justify-center overflow-hidden rounded-full border border-[#AC8870]/40 bg-[#FCF3E6]/90 p-1 shadow-[0_10px_28px_rgba(80,9,8,0.16)] backdrop-blur-xl dark:border-[#DDBFA5]/25 dark:bg-[#211713]/90"
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700" />
-      <div className="relative w-full h-full flex items-center justify-between px-1.5">
-        <Sun className={`w-3.5 h-3.5 transition-colors ${isDark ? 'text-gray-500' : 'text-yellow-500'}`} />
-        <Moon className={`w-3.5 h-3.5 transition-colors ${isDark ? 'text-blue-400' : 'text-gray-400'}`} />
-        <motion.div 
+      <div className="relative flex h-full w-full items-center justify-between px-1.5">
+        <Sun className={`h-4 w-4 transition-colors ${isDark ? 'text-[#AC8870]' : 'text-[#500908]'}`} />
+        <Moon className={`h-4 w-4 transition-colors ${isDark ? 'text-[#DDBFA5]' : 'text-[#AC8870]'}`} />
+        <motion.div
           initial={false}
-          animate={{ x: isDark ? 32 : 0 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          className="absolute left-0 w-6 h-6 bg-white dark:bg-[#1A1A1A] rounded-full shadow-sm flex items-center justify-center border border-gray-200 dark:border-white/10"
+          animate={{ x: isDark ? 28 : 0 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+          className="absolute left-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#AC8870]/30 bg-[#0E0605] shadow-sm dark:bg-[#FCF3E6]"
         >
-          {isDark ? <Moon className="w-3 h-3 text-blue-400" /> : <Sun className="w-3 h-3 text-yellow-500" />}
+          {isDark ? <Moon className="h-3.5 w-3.5 text-[#500908]" /> : <Sun className="h-3.5 w-3.5 text-[#FCF3E6]" />}
         </motion.div>
       </div>
     </button>
@@ -30,91 +30,84 @@ const AuthThemeToggle = () => {
 };
 
 const AuthLayout = ({ children }) => {
-  // Parallax tracking
+  const prefersReducedMotion = useReducedMotion();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  
+
   const springConfig = { damping: 50, stiffness: 400 };
   const smoothX = useSpring(mouseX, springConfig);
   const smoothY = useSpring(mouseY, springConfig);
 
   const handleMouseMove = (e) => {
+    if (prefersReducedMotion) return;
     const { clientX, clientY } = e;
     const { innerWidth, innerHeight } = window;
-    const x = (clientX / innerWidth) * 2 - 1;
-    const y = (clientY / innerHeight) * 2 - 1;
-    mouseX.set(x);
-    mouseY.set(y);
+    mouseX.set((clientX / innerWidth) * 2 - 1);
+    mouseY.set((clientY / innerHeight) * 2 - 1);
   };
 
-  // Layer Transforms
-  const l1x = useTransform(smoothX, [-1, 1], [-15, 15]);
-  const l1y = useTransform(smoothY, [-1, 1], [-15, 15]);
-  
-  const l2x = useTransform(smoothX, [-1, 1], [30, -30]);
-  const l2y = useTransform(smoothY, [-1, 1], [30, -30]);
-
-  const l3x = useTransform(smoothX, [-1, 1], [-50, 50]);
-  const l3y = useTransform(smoothY, [-1, 1], [-50, 50]);
+  const imgX = useTransform(smoothX, [-1, 1], [12, -12]);
+  const imgY = useTransform(smoothY, [-1, 1], [12, -12]);
+  const badgeX = useTransform(smoothX, [-1, 1], [-18, 18]);
+  const badgeY = useTransform(smoothY, [-1, 1], [-18, 18]);
 
   return (
-    <div 
-      className="min-h-screen w-full flex flex-col lg:flex-row overflow-hidden transition-colors duration-700"
+    <div
+      className="relative flex min-h-dvh w-full flex-col overflow-x-clip bg-[#FCF3E6] text-[#0E0605] transition-colors duration-500 dark:bg-[#17100D] dark:text-[#FCF3E6] lg:grid lg:grid-cols-2"
       onMouseMove={handleMouseMove}
     >
       <AuthThemeToggle />
 
-      {/* LEFT SIDE: Parallax Showcase */}
-      <div className="relative w-full lg:w-1/2 min-h-[40vh] lg:min-h-screen overflow-hidden flex items-center justify-center order-2 lg:order-1">
-        
-        {/* Layer 1: Ambient Blobs */}
-        <motion.div style={{ x: l1x, y: l1y }} className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] bg-[#D4AF37]/20 dark:bg-[#D4AF37]/15 rounded-full blur-[100px] animate-pulse-slow" />
-          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-indigo-500/5 dark:bg-indigo-900/20 rounded-full blur-[120px]" />
+      {/* Deep clay editorial panel: top half on mobile, left column on desktop */}
+      <section className="relative min-h-[38dvh] overflow-hidden bg-[#500908]" aria-hidden="true">
+        <motion.div style={prefersReducedMotion ? undefined : { x: imgX, y: imgY }} className="absolute -inset-6">
+          <img
+            src="/assets/luxury/watches/omega_speedmaster.png"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover opacity-70"
+          />
         </motion.div>
-
-        {/* Layer 2: Floating Products */}
-        <motion.div style={{ x: l2x, y: l2y }} className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-          <div className="absolute ml-10 mt-10 w-[400px] h-[400px] rounded-full mix-blend-multiply dark:mix-blend-screen opacity-90 transition-opacity duration-1000">
-             <img src="/assets/luxury/watches/omega_speedmaster.png" alt="Luxury Watch" className="w-full h-full object-cover rounded-full blur-[1px] opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#500908] via-[#500908]/45 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-[#500908]/25 lg:to-[#500908]/70" />
+        <img
+          src="/assets/luxury/electronics/sony_xm6.png"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute -left-8 top-10 hidden w-44 rotate-6 rounded-[28px] object-cover opacity-80 shadow-[0_24px_50px_rgba(14,6,5,0.35)] md:block lg:w-56"
+        />
+        <motion.div
+          style={prefersReducedMotion ? undefined : { x: badgeX, y: badgeY }}
+          className="absolute bottom-12 left-5 right-5 flex flex-wrap items-end justify-between gap-4 sm:left-8 sm:right-8 lg:bottom-14 lg:left-12 lg:right-12"
+        >
+          <div>
+            <p className="font-playfair text-4xl font-medium tracking-wide text-[#FCF3E6] lg:text-5xl">NEXORA</p>
+            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.32em] text-[#DDBFA5]">Curated Collection</p>
           </div>
-          <div className="absolute -top-20 -left-10 w-[300px] h-[300px] rounded-[3rem] mix-blend-multiply dark:mix-blend-screen opacity-60 rotate-12 scale-75 transition-opacity duration-1000">
-             <img src="/assets/luxury/electronics/sony_xm6.png" alt="Headphones" className="w-full h-full object-cover rounded-[3rem]" />
-          </div>
-        </motion.div>
-
-        {/* Layer 3: Glass Badges */}
-        <motion.div style={{ x: l3x, y: l3y }} className="absolute inset-0 flex items-center justify-center pointer-events-none z-20 hidden md:flex">
-          <div className="absolute top-1/3 right-1/4 bg-white/40 dark:bg-white/10 backdrop-blur-xl border border-white/50 dark:border-white/20 p-4 rounded-2xl shadow-xl flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#D4AF37] to-[#B38945] flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+          <div className="hidden items-center gap-3 rounded-[20px] border border-[#FCF3E6]/25 bg-[#FCF3E6]/95 p-3.5 pr-5 shadow-[0_18px_40px_rgba(14,6,5,0.28)] md:flex">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0E0605]">
+              <svg className="h-5 w-5 text-[#FCF3E6]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
             </div>
             <div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Authenticity</p>
-              <p className="text-sm text-gray-900 dark:text-white font-bold">100% Guaranteed</p>
+              <p className="text-xs font-medium text-[#5C5B5A]">Authenticity</p>
+              <p className="text-sm font-bold text-[#0E0605]">100% Guaranteed</p>
             </div>
           </div>
-          
-          <div className="absolute bottom-1/4 left-1/4 bg-white/40 dark:bg-white/10 backdrop-blur-xl border border-white/50 dark:border-white/20 p-4 rounded-2xl shadow-xl">
-             <p className="text-2xl font-serif text-[#D4AF37] font-bold">NEXORA</p>
-             <p className="text-[10px] tracking-widest text-gray-600 dark:text-gray-300 uppercase">Curated Collection</p>
-          </div>
         </motion.div>
+      </section>
 
-      </div>
-
-      {/* RIGHT SIDE: Auth Card */}
-      <div className="w-full lg:w-1/2 min-h-screen flex items-center justify-center p-6 md:p-12 z-30 order-1 lg:order-2">
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
+      {/* Cream sheet overlapping the clay panel on mobile */}
+      <main className="relative z-10 -mt-8 flex flex-1 items-start justify-center rounded-t-[28px] bg-[#FCF3E6] px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-8 dark:bg-[#17100D] sm:px-8 lg:mt-0 lg:items-center lg:rounded-none lg:px-12 lg:py-16 xl:px-20">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="w-full max-w-md"
         >
           {children}
         </motion.div>
-      </div>
-
+      </main>
     </div>
   );
 };

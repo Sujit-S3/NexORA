@@ -53,24 +53,24 @@ const ManageUsers = () => {
   return (
     <div className="bg-transparent min-h-screen pt-32 pb-20">
       <div className="container-app">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] mb-0 tracking-tight">Manage Users</h1>
+      <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
+        <h1 className="text-3xl font-display font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-0 tracking-tight font-playfair">Manage Users</h1>
       </div>
 
-      <div className="glass-panel p-6">
+      <div className="glass-panel rounded-[24px] p-6">
         <div className="mb-6">
           <input 
             type="text" 
             placeholder="Search users by name or email..." 
-            className="w-full max-w-md px-4 py-2 bg-white/50 dark:bg-[#0B1220]/60 backdrop-blur-md border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] placeholder-gray-400 dark:placeholder-gray-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 transition-all"
+            className="w-full max-w-md px-4 py-2 bg-white/50 dark:bg-[#17100D]/60 backdrop-blur-md border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] placeholder-[#5C5B5A]/70 dark:placeholder-[#DDBFA5]/60 rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[#AC8870]/50 transition-all motion-reduce:transition-none"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-[#6B7280] dark:text-[#9CA3AF]">
-            <thead className="text-xs uppercase bg-[#D4AF37]/10 dark:bg-white/5 text-[#D4AF37] dark:text-[#F5F5F5]">
+        <div className="overflow-x-auto max-w-full">
+          <table className="w-full text-left text-sm text-[#5C5B5A] dark:text-[#DDBFA5] min-w-[680px]">
+            <thead className="text-xs uppercase bg-[#DDBFA5]/10 dark:bg-white/5 text-[#500908] dark:text-[#FCF3E6]">
               <tr>
                 <th className="px-6 py-3">Name</th>
                 <th className="px-6 py-3">Email</th>
@@ -81,9 +81,9 @@ const ManageUsers = () => {
             </thead>
             <tbody>
               {filteredUsers.map(user => (
-                <tr key={user._id} className="border-b border-gray-200/50 dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
-                  <td className="px-6 py-4 font-medium text-[#111827] dark:text-[#F5F5F5] flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#D4AF37]/10 text-[#D4AF37] flex items-center justify-center font-bold uppercase shrink-0">
+                <tr key={user._id} className="border-b border-[#DDBFA5]/60 dark:border-white/5 hover:bg-[#FCF3E6] dark:hover:bg-white/5 transition-colors motion-reduce:transition-none">
+                  <td className="px-6 py-4 font-medium text-[#0E0605] dark:text-[#FCF3E6] flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-full bg-[#DDBFA5]/10 text-[#500908] flex items-center justify-center font-bold uppercase shrink-0">
                       {user.name.charAt(0)}
                     </div>
                     {user.name}
@@ -92,19 +92,19 @@ const ManageUsers = () => {
                   <td className="px-6 py-4">{new Date(user.createdAt).toLocaleDateString()}</td>
                   <td className="px-6 py-4">
                     <select 
-                      className="text-sm bg-transparent border-gray-200 dark:border-white/10 rounded p-1 focus:ring-[#D4AF37] focus:border-[#D4AF37] text-[#111827] dark:text-[#F5F5F5] outline-none"
+                      className="text-sm bg-transparent border-[#DDBFA5]/60 dark:border-white/10 rounded-full p-1 focus:ring-[#AC8870] focus:border-[#AC8870] text-[#0E0605] dark:text-[#FCF3E6] outline-none"
                       value={user.role}
                       onChange={(e) => handleRoleChange(user._id, e.target.value)}
                     >
-                      <option value="user" className="text-gray-600 dark:text-gray-300 bg-white dark:bg-[#1A1A1A]">User</option>
-                      <option value="admin" className="text-[#D4AF37] font-bold bg-white dark:bg-[#1A1A1A]">Admin</option>
+                      <option value="user" className="text-[#5C5B5A] dark:text-[#DDBFA5] bg-white dark:bg-[#17100D]">User</option>
+                      <option value="admin" className="text-[#500908] font-bold bg-white dark:bg-[#17100D]">Admin</option>
                     </select>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <button 
                       onClick={() => handleDelete(user._id)} 
                       disabled={user.role === 'admin'}
-                      className={`font-medium hover:underline ${user.role === 'admin' ? 'text-gray-400 cursor-not-allowed' : 'text-red-500'}`}
+                      className={`inline-flex min-h-[44px] items-center font-medium hover:underline min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none ${user.role === 'admin' ? 'text-[#5C5B5A] cursor-not-allowed' : 'text-red-500'}`}
                     >
                       Delete
                     </button>

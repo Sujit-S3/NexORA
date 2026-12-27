@@ -70,13 +70,13 @@ const ManageCategories = () => {
   return (
     <div className="bg-transparent min-h-screen pt-32 pb-20">
       <div className="container-app">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] tracking-tight">
+        <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
+          <h1 className="text-3xl font-display font-bold text-[#0E0605] dark:text-[#FCF3E6] tracking-tight font-playfair">
             Categories
           </h1>
           <button
             onClick={openCreate}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white text-sm font-medium shadow-lg hover:shadow-[0_4px_20px_rgba(212,175,55,0.4)] transition-all"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#500908] to-[#AC8870] text-white text-sm font-medium shadow-lg hover:shadow-[0_4px_20px_rgba(172,136,112,0.4)] transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
           >
             <Plus className="w-4 h-4" /> Add Category
           </button>
@@ -84,28 +84,28 @@ const ManageCategories = () => {
 
         {/* Create / Edit Form */}
         {showForm && (
-          <div className="glass-panel p-6 mb-8 border border-[#D4AF37]/30">
-            <h2 className="text-lg font-bold text-[#111827] dark:text-[#F5F5F5] mb-4">
+          <div className="glass-panel rounded-[24px] p-6 mb-8 border border-[#AC8870]/30">
+            <h2 className="text-lg font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-4">
               {editingId ? 'Edit Category' : 'New Category'}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Name *</label>
+                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Name *</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                  className="w-full px-4 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 transition-all"
+                  className="w-full px-4 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[#AC8870]/50 transition-all motion-reduce:transition-none"
                   placeholder="e.g. Watches"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Description</label>
+                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Description</label>
                 <input
                   type="text"
                   value={form.description}
                   onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full px-4 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 transition-all"
+                  className="w-full px-4 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[#AC8870]/50 transition-all motion-reduce:transition-none"
                   placeholder="Short description..."
                 />
               </div>
@@ -114,14 +114,14 @@ const ManageCategories = () => {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white text-sm font-medium disabled:opacity-50 transition-all"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#500908] to-[#AC8870] text-white text-sm font-medium disabled:opacity-50 transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
               >
                 {saving ? <Spinner size="sm" /> : <Check className="w-4 h-4" />}
                 {saving ? 'Saving...' : 'Save'}
               </button>
               <button
                 onClick={() => setShowForm(false)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 dark:border-white/10 text-gray-600 dark:text-gray-400 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#DDBFA5]/60 dark:border-white/10 text-[#5C5B5A] dark:text-[#DDBFA5] text-sm font-medium hover:bg-[#500908]/5 dark:hover:bg-white/5 transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
               >
                 <X className="w-4 h-4" /> Cancel
               </button>
@@ -132,26 +132,26 @@ const ManageCategories = () => {
         {/* Categories Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {categories.map(cat => (
-            <div key={cat._id} className="glass-panel p-5 flex items-center justify-between group hover:border-[#D4AF37]/30 transition-all border border-transparent">
+            <div key={cat._id} className="glass-panel rounded-[24px] p-5 flex items-center justify-between group hover:border-[#AC8870]/30 transition-all border border-transparent motion-reduce:transition-none">
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/10 flex items-center justify-center">
-                  <Folder className="w-5 h-5 text-[#D4AF37]" />
+                <div className="w-11 h-11 rounded-[20px] bg-[#DDBFA5]/10 flex items-center justify-center">
+                  <Folder className="w-5 h-5 text-[#500908]" />
                 </div>
                 <div>
-                  <p className="font-semibold text-[#111827] dark:text-[#F5F5F5]">{cat.name}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{cat.description || 'No description'}</p>
+                  <p className="font-semibold text-[#0E0605] dark:text-[#FCF3E6]">{cat.name}</p>
+                  <p className="text-xs text-[#5C5B5A] dark:text-[#DDBFA5] mt-0.5">{cat.description || 'No description'}</p>
                 </div>
               </div>
-              <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity motion-reduce:transition-none">
                 <button
                   onClick={() => openEdit(cat)}
-                  className="p-2 rounded-lg hover:bg-[#D4AF37]/10 text-[#D4AF37] transition-colors"
+                  className="p-2 rounded-2xl hover:bg-[#DDBFA5]/10 text-[#500908] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
                 >
                   <Pencil className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleDelete(cat._id)}
-                  className="p-2 rounded-lg hover:bg-red-500/10 text-red-400 transition-colors"
+                  className="p-2 rounded-2xl hover:bg-red-500/10 text-red-400 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -159,7 +159,7 @@ const ManageCategories = () => {
             </div>
           ))}
           {categories.length === 0 && (
-            <div className="col-span-3 glass-panel p-12 text-center text-gray-500">
+            <div className="col-span-3 glass-panel rounded-[24px] p-12 text-center text-[#5C5B5A]">
               No categories found. Create your first category.
             </div>
           )}

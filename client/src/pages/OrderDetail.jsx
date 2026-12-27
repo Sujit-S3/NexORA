@@ -105,36 +105,36 @@ const OrderDetail = () => {
   }
 
   if (error || !order) {
-    return <div className="section container-app"><div className="p-4 bg-red-50 text-red-600 rounded-lg">{error || 'Order not found'}</div></div>;
+    return <div className="container-app pb-28 pt-32"><div role="alert" className="rounded-[20px] border border-red-500/25 bg-red-500/10 p-5 text-red-700 dark:text-red-300">{error || 'Order not found'}</div></div>;
   }
 
   return (
-    <div className="section container-app animate-fade-in">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-white">Order Details</h1>
-        <Link to="/orders" className="text-primary-600 hover:text-primary-700 font-medium">← Back to Orders</Link>
+    <div className="container-app animate-fade-in bg-[#FCF3E6] pb-28 pt-28 dark:bg-[#17100D] md:pt-32 lg:pb-20">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-playfair text-4xl font-medium text-[#0E0605] dark:text-[#FCF3E6] lg:text-5xl">Order Details</h1>
+        <Link to="/orders" className="inline-flex min-h-[44px] items-center rounded-full border border-[#0E0605]/20 px-5 font-semibold text-[#500908] transition-colors hover:bg-[#F7EAD8] dark:border-[#DDBFA5]/30 dark:text-[#DDBFA5] dark:hover:bg-white/10">← Back to Orders</Link>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-8">
         {/* Left Side: Items & Details */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="space-y-5 lg:col-span-2">
           
           {/* Status Header */}
-          <div className="card p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="tile-sand flex flex-col items-start justify-between gap-5 rounded-[28px] border border-[#AC8870]/25 p-6 dark:bg-[#211713] sm:p-8 md:flex-row md:items-center">
             <div>
-              <p className="text-sm text-gray-500">Order Number</p>
-              <p className="font-mono font-bold text-lg text-gray-900 dark:text-white">{order.orderNumber}</p>
+              <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Order Number</p>
+              <p className="break-all font-mono text-lg font-bold text-[#0E0605] dark:text-[#FCF3E6]">{order.orderNumber}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Date Placed</p>
-              <p className="font-medium text-gray-900 dark:text-white">{new Date(order.createdAt).toLocaleDateString()}</p>
+              <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Date Placed</p>
+              <p className="font-medium text-[#0E0605] dark:text-[#FCF3E6]">{new Date(order.createdAt).toLocaleDateString()}</p>
             </div>
             <div>
-              <p className="text-sm text-gray-500">Status</p>
+              <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Status</p>
               <span className={`px-3 py-1 mt-1 inline-block text-sm rounded-full font-bold ${
-                order.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                order.status === 'delivered' ? 'bg-[#EAD9C2] text-[#500908] dark:bg-white/10 dark:text-[#DDBFA5]' :
                 order.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-                'bg-blue-100 text-blue-700'
+                'bg-[#D8DEDD] text-[#0E0605] dark:bg-white/10 dark:text-[#FCF3E6]'
               }`}>
                 {order.status.toUpperCase()}
               </span>
@@ -142,23 +142,23 @@ const OrderDetail = () => {
           </div>
 
           {/* Items List */}
-          <div className="card p-6">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Items Ordered</h2>
+          <div className="rounded-[28px] border border-[#AC8870]/25 bg-[#FFF9EF] p-6 dark:border-[#DDBFA5]/20 dark:bg-[#211713] sm:p-8">
+            <h2 className="font-playfair mb-6 text-3xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">Items Ordered</h2>
             <div className="space-y-6">
               {order.items.map((item) => (
-                <div key={item._id} className="flex gap-4 items-center border-b border-gray-100 dark:border-gray-800 pb-6 last:border-0 last:pb-0">
-                  <div className="w-20 h-20 shrink-0 bg-gray-100 dark:bg-gray-800 rounded overflow-hidden">
+                <div key={item._id} className="flex flex-wrap items-center gap-4 border-b border-[#AC8870]/20 pb-6 last:border-0 last:pb-0 dark:border-[#DDBFA5]/15">
+                  <div className="tile-cream h-20 w-20 shrink-0 overflow-hidden rounded-[20px] dark:bg-white/5">
                     {item.image ? (
-                      <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">No Image</div>
+                      <div className="flex h-full w-full items-center justify-center text-xs text-[#5C5B5A] dark:text-[#D8C7B4]">No Image</div>
                     )}
                   </div>
-                  <div className="flex-1">
-                    <Link to={`/product/${item.product}`} className="font-semibold text-gray-900 dark:text-white hover:text-primary-600 transition-colors">
+                  <div className="min-w-[10rem] flex-1">
+                    <Link to={`/product/${item.product}`} className="inline-flex min-h-[44px] items-center font-playfair text-lg font-medium text-[#0E0605] transition-colors hover:text-[#500908] dark:text-[#FCF3E6] dark:hover:text-[#DDBFA5]">
                       {item.name}
                     </Link>
-                    <p className="text-gray-500 text-sm mt-1">
+                    <p className="mt-1 text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">
                       Quantity: {item.quantity}
                       {item.size && ` • Size: ${item.size}`}
                       {item.color && ` • ${item.color}`}
@@ -168,24 +168,24 @@ const OrderDetail = () => {
                     {(item.fitType || item.fitWarning) && (
                       <div className="flex flex-wrap gap-2 mt-2">
                         {item.fitType && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-widest uppercase border border-[#D4AF37]/30 text-[#D4AF37] bg-black/5 dark:bg-black/20">
+                          <span className="inline-flex items-center rounded-full border border-[#AC8870]/40 bg-[#F7EAD8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#500908] dark:bg-white/10 dark:text-[#DDBFA5]">
                             Fit: {item.fitType}
                           </span>
                         )}
                         {item.confidence && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-widest uppercase border border-gray-500/30 text-gray-500 bg-black/5 dark:bg-black/20">
+                          <span className="inline-flex items-center rounded-full border border-[#AC8870]/30 bg-[#F7EAD8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-[#5C5B5A] dark:bg-white/10 dark:text-[#D8C7B4]">
                             {item.confidence}%
                           </span>
                         )}
                         {item.fitWarning && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-widest uppercase border border-red-500/30 text-red-500 bg-red-500/10">
+                          <span className="inline-flex items-center rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-red-600 dark:text-red-300">
                             {item.fitWarning}
                           </span>
                         )}
                       </div>
                     )}
                   </div>
-                  <div className="text-right font-bold text-gray-900 dark:text-white">
+                  <div className="text-right font-bold text-[#0E0605] dark:text-[#FCF3E6]">
                     {formatPrice(item.price * item.quantity, currency)}
                   </div>
                 </div>
@@ -195,40 +195,40 @@ const OrderDetail = () => {
         </div>
 
         {/* Right Side: Summary & Payment */}
-        <div className="space-y-8">
+        <div className="space-y-5">
           
           {/* Order Summary */}
-          <div className="card p-6">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-6 uppercase tracking-wider">Summary</h2>
-            <div className="space-y-3 text-gray-600 dark:text-gray-400 mb-6 border-b border-gray-100 dark:border-gray-800 pb-6">
+          <div className="rounded-[28px] border border-[#AC8870]/25 bg-[#FFF9EF] p-6 dark:border-[#DDBFA5]/20 dark:bg-[#211713] sm:p-8">
+            <h2 className="font-playfair mb-6 text-3xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">Summary</h2>
+            <div className="mb-6 space-y-3 border-b border-[#AC8870]/20 pb-6 text-[#5C5B5A] dark:border-[#DDBFA5]/15 dark:text-[#D8C7B4]">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span className="font-medium text-gray-900 dark:text-white">{formatPrice(order.itemsPrice, currency)}</span>
+                <span className="font-medium text-[#0E0605] dark:text-[#FCF3E6]">{formatPrice(order.itemsPrice, currency)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Shipping</span>
-                <span className="font-medium text-gray-900 dark:text-white">{formatPrice(order.shippingPrice, currency)}</span>
+                <span className="font-medium text-[#0E0605] dark:text-[#FCF3E6]">{formatPrice(order.shippingPrice, currency)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Taxes</span>
-                <span className="font-medium text-gray-900 dark:text-white">{formatPrice(order.taxPrice, currency)}</span>
+                <span className="font-medium text-[#0E0605] dark:text-[#FCF3E6]">{formatPrice(order.taxPrice, currency)}</span>
               </div>
             </div>
             <div className="flex justify-between items-center">
-              <span className="font-bold text-gray-900 dark:text-white text-lg">Total</span>
-              <span className="font-bold text-primary-600 text-2xl">{formatPrice(order.totalPrice, currency)}</span>
+              <span className="font-bold text-[#0E0605] dark:text-[#FCF3E6] text-lg">Total</span>
+              <span className="text-2xl font-bold text-[#500908] dark:text-[#DDBFA5]">{formatPrice(order.totalPrice, currency)}</span>
             </div>
           </div>
 
           {/* Payment & Shipping Info */}
-          <div className="card p-6 space-y-6">
+          <div className="space-y-6 rounded-[28px] border border-[#AC8870]/25 bg-[#FFF9EF] p-6 dark:border-[#DDBFA5]/20 dark:bg-[#211713] sm:p-8">
             <div>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase mb-2">Payment Information</h3>
-              <p className="text-gray-600 dark:text-gray-400 text-sm">Method: <span className="font-medium capitalize">{order.paymentInfo.method}</span></p>
-              <p className="text-gray-600 dark:text-gray-400 text-sm flex items-center gap-2 mt-1">
+              <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-[#0E0605] dark:text-[#FCF3E6]">Payment Information</h3>
+              <p className="text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">Method: <span className="font-medium capitalize">{order.paymentInfo.method}</span></p>
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[#5C5B5A] dark:text-[#D8C7B4]">
                 Status: 
                 <span className={`px-2 py-0.5 rounded text-xs font-bold ${
-                  order.paymentInfo.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                  order.paymentInfo.status === 'paid' ? 'bg-[#EAD9C2] text-[#500908] dark:bg-white/10 dark:text-[#DDBFA5]' : 'bg-[#F7EAD8] text-[#500908] dark:bg-white/10 dark:text-[#DDBFA5]'
                 }`}>
                   {order.paymentInfo.status.toUpperCase()}
                 </span>
@@ -239,7 +239,7 @@ const OrderDetail = () => {
                   <button 
                     onClick={handleRetryPayment}
                     disabled={isProcessingPayment}
-                    className="btn-primary w-full py-2 mt-4 text-sm"
+                    className="btn-primary mt-4 w-full text-sm"
                   >
                     {isProcessingPayment ? 'Processing...' : 'Pay Now'}
                   </button>
@@ -251,11 +251,11 @@ const OrderDetail = () => {
             </div>
             
             {['pending', 'processing'].includes(order.status) && order.paymentInfo.status !== 'paid' && (
-              <div className="border-t border-gray-100 dark:border-gray-800 pt-6">
+              <div className="border-t border-[#AC8870]/20 pt-6 dark:border-[#DDBFA5]/15">
                 <button
                   onClick={handleCancelOrder}
                   disabled={cancelling}
-                  className="w-full py-2 text-sm font-medium text-red-600 border border-red-300 rounded hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                  className="min-h-[48px] w-full rounded-full border border-red-400/60 py-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-500/10 disabled:opacity-50 dark:text-red-300"
                 >
                   {cancelling ? 'Cancelling…' : 'Cancel Order'}
                 </button>
@@ -263,9 +263,9 @@ const OrderDetail = () => {
               </div>
             )}
 
-            <div className="border-t border-gray-100 dark:border-gray-800 pt-6">
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase mb-2">Shipping Address</h3>
-              <address className="not-italic text-sm text-gray-600 dark:text-gray-400 space-y-1">
+            <div className="border-t border-[#AC8870]/20 pt-6 dark:border-[#DDBFA5]/15">
+              <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-[#0E0605] dark:text-[#FCF3E6]">Shipping Address</h3>
+              <address className="space-y-1 break-words text-sm not-italic leading-relaxed text-[#5C5B5A] dark:text-[#D8C7B4]">
                 <p>{order.shippingAddress.street}</p>
                 <p>{order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.zip}</p>
                 <p>{order.shippingAddress.country}</p>
