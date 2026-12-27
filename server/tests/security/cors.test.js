@@ -33,6 +33,12 @@ describe('production CORS allowlist (server/src/app.js corsOrigin)', () => {
     expect(res.headers['access-control-allow-credentials']).toBe('true');
   });
 
+  it('allows the current production storefront origin', async () => {
+    const res = await request(app).get('/api/health').set('Origin', 'https://nex-ora-jade.vercel.app');
+    expect(res.status).toBe(200);
+    expect(res.headers['access-control-allow-origin']).toBe('https://nex-ora-jade.vercel.app');
+  });
+
   it('allows a configured preview origin (trailing slash normalized)', async () => {
     const res = await request(app).get('/api/health').set('Origin', PREVIEW_ORIGIN);
 
@@ -158,13 +164,13 @@ describe('CORS allowlist parsing edge cases', () => {
     jest.resetModules();
   });
 
-  it('fails closed (rejects everything) when CLIENT_ORIGIN is unset in production', async () => {
+  it('still rejects unconfigured origins when CLIENT_ORIGIN is unset in production', async () => {
     jest.resetModules();
     process.env.NODE_ENV = 'production';
     delete process.env.CLIENT_ORIGIN;
 
     const prodApp = require('../../src/app');
-    const res = await request(prodApp).get('/api/health').set('Origin', 'https://nex-ora-g9tg.vercel.app');
+    const res = await request(prodApp).get('/api/health').set('Origin', 'https://attacker-site.vercel.app');
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
 

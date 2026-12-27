@@ -45,7 +45,14 @@ const configuredOrigins = (process.env.CLIENT_ORIGIN || '')
 
 const devOrigins = isProduction ? [] : ['http://localhost:5173', 'http://127.0.0.1:5173'];
 
-const allowedOrigins = [...new Set([...configuredOrigins, ...devOrigins])];
+// NexORA's own production storefronts. These exact origins are always
+// allowed so a frontend domain change cannot silently break the live
+// store when CLIENT_ORIGIN still names an older deployment.
+const productionOrigins = isProduction
+  ? ['https://nex-ora-jade.vercel.app', 'https://nex-ora-g9tg.vercel.app']
+  : [];
+
+const allowedOrigins = [...new Set([...configuredOrigins, ...productionOrigins, ...devOrigins])];
 
 // A real Origin header is always scheme://host[:port] — no path, no
 // query, no trailing content. This also rejects the literal string
