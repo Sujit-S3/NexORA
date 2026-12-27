@@ -130,19 +130,8 @@ Every push and pull request runs lint + test for both client and server via GitH
    - Run `node server/scripts/commerce-preflight.js` to verify database topology and gateway authentication, and check `/api/health` (`db: connected`).
    - Configure Razorpay automatic capture and subscribe `/api/payments/webhook` to `payment.captured`, `payment.failed`, `refund.processed`, and `refund.failed`.
 
----
 
-## 🗺️ Roadmap
+## Pending from my side
 
-- [ ] Add screenshots / short demo GIF to this README
-- [ ] Publish a tagged release with changelog
-- [ ] Expand automated tests around edge cases
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome. Please open an issue first for larger changes, keep claims in docs matched to what the code actually does, and run the test suite before submitting.
-
-## 👤 Author
-
-**Surya Sujit Sanapala** — AI/ML + Full-Stack Developer, B.Tech CSE (Andhra University, 2028)
-[GitHub](https://github.com/Sujit-S3) · [LinkedIn](https://linkedin.com/in/surya-sujit-s-400361381)
+- add product screenshots here
+- check checkout flow once more on mobile
