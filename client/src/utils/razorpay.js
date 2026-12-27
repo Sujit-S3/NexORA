@@ -88,7 +88,7 @@ export const openRazorpayCheckout = async ({ razorpayKeyId, razorpayOrderId, amo
       name: 'NexORA',
       description: 'Luxury Commerce Order',
       prefill: prefill || {},
-      theme: { color: '#500908' },
+      theme: { color: '#D4AF37' },
       handler: succeedOnce,
       retry: { enabled: false }, // A failed attempt exits this widget; retries start on the order page.
       modal: {

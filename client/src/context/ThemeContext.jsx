@@ -13,8 +13,9 @@ export const ThemeProvider = ({ children }) => {
     // 1. Check localStorage preference
     const saved = localStorage.getItem(THEME_KEY);
     if (saved) return saved;
-    // Light is the house theme; dark is only a user-chosen toggle.
-    return 'light';
+    // 2. Respect OS preference
+    if (window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+    return 'dark'; // Luxury default
   });
 
   useEffect(() => {

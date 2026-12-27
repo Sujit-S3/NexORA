@@ -47,18 +47,18 @@ const Login = () => {
 
   return (
     <AuthLayout>
-      <div className="bg-[#FFF9EF] dark:bg-[#211713] border border-[#AC8870]/25 dark:border-[#DDBFA5]/20 rounded-[28px] p-6 sm:p-8 md:p-10 shadow-[0_24px_56px_rgba(80,9,8,0.10)]">
+      <div className="bg-[rgba(255,255,255,0.75)] dark:bg-[rgba(255,255,255,0.08)] backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 md:p-10 shadow-[0_20px_40px_rgba(0,0,0,0.05)] dark:shadow-[0_20px_40px_rgba(0,0,0,0.5)]">
         
         <div className="flex flex-col items-center text-center mb-10">
           <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.2, duration: 0.5 }}>
             <MainLogo className="w-14 h-14" showText={true} textClassName="text-xl font-bold" />
           </motion.div>
-          <h1 className="font-playfair text-4xl font-medium text-[#0E0605] dark:text-[#FCF3E6] mt-6">Welcome back</h1>
-          <p className="text-[#5C5B5A] dark:text-[#D8C7B4] mt-2 text-sm">Sign in to your premium account</p>
+          <h1 className="text-3xl font-display font-bold text-[#1A1A1A] dark:text-[#F5F2E8] mt-6">Welcome back</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">Sign in to your premium account</p>
         </div>
 
         {(error || formError) && (
-          <div className="mb-6 p-4 bg-red-50/50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm rounded-[20px] text-center">
+          <div className="mb-6 p-4 bg-red-50/50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm rounded-xl text-center backdrop-blur-sm">
             {error || formError}
           </div>
         )}
@@ -83,7 +83,7 @@ const Login = () => {
           />
 
           <div className="flex justify-end mb-6 -mt-2">
-            <Link to="/forgot-password" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#500908] dark:text-[#DDBFA5] underline-offset-4 hover:underline transition-colors">
+            <Link to="/forgot-password" className="text-sm font-medium text-[#D4AF37] hover:text-[#B38945] transition-colors">
               Forgot password?
             </Link>
           </div>
@@ -93,16 +93,16 @@ const Login = () => {
             whileTap={{ scale: 0.98 }}
             type="submit" 
             disabled={loading}
-            className="w-full min-h-[56px] py-4 rounded-full bg-[#0E0605] text-[#FCF3E6] hover:bg-[#500908] font-bold tracking-wide shadow-[0_16px_32px_rgba(80,9,8,0.18)] transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white font-bold tracking-wide shadow-[0_10px_20px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_25px_rgba(212,175,55,0.4)] transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {loading ? 'Authenticating...' : 'Sign In To NEXORA'}
           </motion.button>
         </form>
 
         <div className="mt-8 text-center">
-          <p className="text-[#5C5B5A] dark:text-[#D8C7B4] text-sm">
+          <p className="text-gray-500 dark:text-gray-400 text-sm">
             Don&apos;t have an account?{' '}
-            <Link to="/register" className="inline-flex min-h-[44px] items-center font-semibold text-[#500908] dark:text-[#DDBFA5] underline-offset-4 hover:underline transition-colors">
+            <Link to="/register" className="font-semibold text-[#1A1A1A] dark:text-[#F5F2E8] hover:text-[#D4AF37] dark:hover:text-[#D4AF37] transition-colors">
               Join NEXORA
             </Link>
           </p>

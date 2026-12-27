@@ -13,11 +13,11 @@ function StreamingStatus({ message, step = 1 }) {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className="rounded-[24px] border border-[#AC8870]/25 bg-white/75 px-4 py-4 shadow-sm backdrop-blur-xl dark:border-[#DDBFA5]/20 dark:bg-[#17100D]/80"
+      className="rounded-2xl border border-[#D4AF37]/25 bg-white/75 px-4 py-4 shadow-sm backdrop-blur-xl dark:border-[#1A1A1A] dark:bg-[#080808]/80"
     >
       <div className="mb-4 flex items-center gap-2">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#0E0605]" />
-        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#500908]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+        <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#D4AF37]">
           {message || STREAMING_STAGES[activeIndex]}
         </p>
       </div>
@@ -28,15 +28,15 @@ function StreamingStatus({ message, step = 1 }) {
 
           return (
             <div key={stage} className="min-w-0">
-              <div className="h-1 overflow-hidden rounded-full bg-[#DDBFA5]/50 dark:bg-[#17100D]">
+              <div className="h-1 overflow-hidden rounded-full bg-gray-200 dark:bg-[#1A1A1A]">
                 <motion.div
-                  className="h-full rounded-full bg-[#0E0605]"
+                  className="h-full rounded-full bg-[#D4AF37]"
                   initial={false}
                   animate={{ width: isDone ? '100%' : isActive ? '62%' : '0%' }}
                   transition={{ duration: 0.45, ease: 'easeOut' }}
                 />
               </div>
-              <p className={['mt-1 truncate text-[7px] uppercase tracking-widest', isActive || isDone ? 'text-[#500908]' : 'text-[#5C5B5A]'].join(' ')}>
+              <p className={['mt-1 truncate text-[7px] uppercase tracking-widest', isActive || isDone ? 'text-[#D4AF37]' : 'text-gray-500'].join(' ')}>
                 {stage.replace('...', '')}
               </p>
             </div>

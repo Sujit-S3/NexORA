@@ -90,104 +90,104 @@ const ManageDiscounts = () => {
   return (
     <div className="bg-transparent min-h-screen pt-32 pb-20">
       <div className="container-app">
-        <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
+        <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-display font-bold text-[#0E0605] dark:text-[#FCF3E6] tracking-tight font-playfair">Discounts</h1>
-            <p className="text-sm text-[#5C5B5A] mt-1">{discounts.filter(c => c.isActive).length} active codes</p>
+            <h1 className="text-3xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] tracking-tight">Discounts</h1>
+            <p className="text-sm text-gray-500 mt-1">{discounts.filter(c => c.isActive).length} active codes</p>
           </div>
-          <button onClick={openCreate} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#500908] to-[#AC8870] text-white text-sm font-medium shadow-lg hover:shadow-[0_4px_20px_rgba(172,136,112,0.4)] transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+          <button onClick={openCreate} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white text-sm font-medium shadow-lg hover:shadow-[0_4px_20px_rgba(212,175,55,0.4)] transition-all">
             <Plus className="w-4 h-4" /> Create Discount
           </button>
         </div>
 
         {/* Form */}
         {showForm && (
-          <div className="glass-panel rounded-[24px] p-6 mb-8 border border-[#AC8870]/30">
-            <h2 className="text-lg font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-5">{editingId ? 'Edit Discount' : 'New Discount'}</h2>
+          <div className="glass-panel p-6 mb-8 border border-[#D4AF37]/30">
+            <h2 className="text-lg font-bold text-[#111827] dark:text-[#F5F5F5] mb-5">{editingId ? 'Edit Discount' : 'New Discount'}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
               {/* Code */}
               <div>
-                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Code *</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Code *</label>
                 <div className="flex gap-2">
                   <input
                     type="text" value={form.code} maxLength={20}
                     onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase() }))}
-                    className="flex-1 px-3 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[#AC8870]/50 text-sm font-mono uppercase"
+                    className="flex-1 px-3 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 text-sm font-mono uppercase"
                     placeholder="SAVE20"
                   />
-                  <button onClick={generateCode} className="px-3 py-2 rounded-[20px] bg-[#DDBFA5]/10 text-[#500908] text-xs font-medium hover:bg-[#DDBFA5]/20 transition-colors whitespace-nowrap min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+                  <button onClick={generateCode} className="px-3 py-2 rounded-xl bg-[#D4AF37]/10 text-[#D4AF37] text-xs font-medium hover:bg-[#D4AF37]/20 transition-colors whitespace-nowrap">
                     Generate
                   </button>
                 </div>
               </div>
               {/* Type */}
               <div>
-                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Type *</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Type *</label>
                 <select value={form.discountType} onChange={e => setForm(f => ({ ...f, discountType: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none text-sm">
+                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none text-sm">
                   <option value="percentage">Percentage (%)</option>
                   <option value="fixed">Fixed Amount</option>
                 </select>
               </div>
               {/* Value */}
               <div>
-                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">
                   Discount {form.discountType === 'percentage' ? '(%)' : '(Value)'} *
                 </label>
                 <input type="number" min="0" value={form.discountValue}
                   onChange={e => setForm(f => ({ ...f, discountValue: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none text-sm"
+                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none text-sm"
                   placeholder={form.discountType === 'percentage' ? '20' : '500'} />
               </div>
               {/* Min order */}
               <div>
-                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Min Order Value</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Min Order Value</label>
                 <input type="number" min="0" value={form.minOrderAmount}
                   onChange={e => setForm(f => ({ ...f, minOrderAmount: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none text-sm"
+                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none text-sm"
                   placeholder="0 = no minimum" />
               </div>
               {/* Usage limit */}
               <div>
-                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Usage Limit</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Usage Limit</label>
                 <input type="number" min="1" value={form.usageLimit}
                   onChange={e => setForm(f => ({ ...f, usageLimit: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none text-sm"
+                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none text-sm"
                   placeholder="Blank = unlimited" />
               </div>
               {/* Max Discount Cap */}
               {form.discountType === 'percentage' && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Max Discount Cap</label>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Max Discount Cap</label>
                   <input type="number" min="0" value={form.maxDiscountAmount}
                     onChange={e => setForm(f => ({ ...f, maxDiscountAmount: e.target.value }))}
-                    className="w-full px-3 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none text-sm"
+                    className="w-full px-3 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none text-sm"
                     placeholder="e.g. 2000 (blank = no cap)" />
                 </div>
               )}
               {/* Expiry */}
               <div>
-                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Expiry Date</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Expiry Date</label>
                 <input type="date" value={form.expiryDate}
                   onChange={e => setForm(f => ({ ...f, expiryDate: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none text-sm" />
+                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none text-sm" />
               </div>
               {/* Description */}
               <div className="md:col-span-2 lg:col-span-3">
-                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Description (internal note)</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Description (internal note)</label>
                 <input type="text" value={form.description}
                   onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none text-sm"
+                  className="w-full px-3 py-2 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none text-sm"
                   placeholder="e.g. Welcome discount for new users" />
               </div>
             </div>
             <div className="flex gap-3">
               <button onClick={handleSave} disabled={saving}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#500908] to-[#AC8870] text-white text-sm font-medium disabled:opacity-50 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white text-sm font-medium disabled:opacity-50">
                 {saving ? <Spinner size="sm" /> : <Check className="w-4 h-4" />} {saving ? 'Saving...' : 'Save Discount'}
               </button>
               <button onClick={() => setShowForm(false)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#DDBFA5]/60 dark:border-white/10 text-[#5C5B5A] dark:text-[#DDBFA5] text-sm font-medium hover:bg-[#500908]/5 dark:hover:bg-white/5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 dark:border-white/10 text-gray-600 dark:text-gray-400 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5">
                 <X className="w-4 h-4" /> Cancel
               </button>
             </div>
@@ -196,39 +196,39 @@ const ManageDiscounts = () => {
 
         {/* Discounts Grid */}
         {discounts.length === 0 ? (
-          <div className="glass-panel rounded-[24px] p-16 text-center flex flex-col items-center text-[#5C5B5A]">
-            <Ticket className="w-11 h-11 mb-3 text-[#500908]/30" />
+          <div className="glass-panel p-16 text-center flex flex-col items-center text-gray-500">
+            <Ticket className="w-10 h-10 mb-3 text-[#D4AF37]/30" />
             <p>No discounts yet. Create your first discount code.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {discounts.map(c => (
-              <div key={c._id} className={`glass-panel rounded-[24px] p-5 group border transition-all ${c.isActive && !isExpired(c.expiryDate) ? 'border-[#AC8870]/20' : 'border-transparent opacity-60'}`}>
+              <div key={c._id} className={`glass-panel p-5 group border transition-all ${c.isActive && !isExpired(c.expiryDate) ? 'border-[#D4AF37]/20' : 'border-transparent opacity-60'}`}>
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <button onClick={() => copyCode(c.code)}
-                        className="font-mono text-lg font-bold text-[#500908] hover:text-[#DDBFA5] transition-colors tracking-widest min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+                        className="font-mono text-lg font-bold text-[#D4AF37] hover:text-[#EAD29A] transition-colors tracking-widest">
                         {c.code}
                       </button>
-                      <button onClick={() => copyCode(c.code)} className="text-[#5C5B5A] hover:text-[#500908] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+                      <button onClick={() => copyCode(c.code)} className="text-gray-400 hover:text-[#D4AF37] transition-colors">
                         {copied === c.code ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
                     </div>
-                    <p className="text-xs text-[#5C5B5A] mt-0.5">{c.description || 'No description'}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{c.description || 'No description'}</p>
                   </div>
                   <div className="flex gap-1.5">
-                    <button onClick={() => openEdit(c)} className="p-1.5 rounded-2xl hover:bg-[#DDBFA5]/10 text-[#5C5B5A] hover:text-[#500908] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+                    <button onClick={() => openEdit(c)} className="p-1.5 rounded-lg hover:bg-[#D4AF37]/10 text-gray-400 hover:text-[#D4AF37] transition-colors">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
-                    <button onClick={() => handleDelete(c._id)} className="p-1.5 rounded-2xl hover:bg-red-500/10 text-[#5C5B5A] hover:text-red-400 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+                    <button onClick={() => handleDelete(c._id)} className="p-1.5 rounded-lg hover:bg-red-500/10 text-gray-400 hover:text-red-400 transition-colors">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2.5 py-1 rounded-full text-sm font-bold bg-[#DDBFA5]/10 text-[#500908]">
+                  <span className="px-2.5 py-1 rounded-full text-sm font-bold bg-[#D4AF37]/10 text-[#D4AF37]">
                     {c.discountType === 'percentage' ? `${c.discountValue}% OFF` : `${c.discountValue} Value OFF`}
                   </span>
                   {isExpired(c.expiryDate) && (
@@ -236,14 +236,14 @@ const ManageDiscounts = () => {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs text-[#5C5B5A] mb-4">
+                <div className="grid grid-cols-2 gap-2 text-xs text-gray-500 mb-4">
                   <div>Min: {c.minOrderAmount > 0 ? `${c.minOrderAmount} Value` : 'None'}</div>
                   <div>Used: {c.timesUsed}{c.usageLimit ? `/${c.usageLimit}` : ''}</div>
                   <div className="col-span-2">Expires: {c.expiryDate ? new Date(c.expiryDate).toLocaleDateString('en-IN') : 'Never'}</div>
                 </div>
 
                 <button onClick={() => toggleActive(c)}
-                  className={`flex items-center gap-2 text-xs font-medium transition-colors ${c.isActive ? 'text-green-500' : 'text-[#5C5B5A]'}`}>
+                  className={`flex items-center gap-2 text-xs font-medium transition-colors ${c.isActive ? 'text-green-500' : 'text-gray-400'}`}>
                   {c.isActive ? <ToggleRight className="w-5 h-5" /> : <ToggleLeft className="w-5 h-5" />}
                   {c.isActive ? 'Active' : 'Inactive'}
                 </button>

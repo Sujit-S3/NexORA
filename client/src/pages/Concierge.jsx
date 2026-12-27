@@ -387,7 +387,7 @@ export default function Concierge() {
           />
         </Suspense>
       ) : (
-        <div className="min-h-screen pb-8 pt-20 font-jakarta text-[#0E0605] dark:text-white">
+        <div className="min-h-screen pb-8 pt-20 font-jakarta text-black dark:text-white">
           <Header
             aiHealth={aiHealth}
             cartCount={cartItems.length}
@@ -396,7 +396,7 @@ export default function Concierge() {
             onStartOver={handleStartOver}
             sessionGoal={sessionGoal}
           />
-          <div className="mx-auto grid w-full max-w-[1680px] grid-cols-1 gap-5 px-4 py-5 md:px-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="mx-auto grid max-w-[1680px] grid-cols-1 gap-5 px-4 py-5 md:px-6 xl:grid-cols-[minmax(0,1fr)_360px]">
             <Suspense fallback={<LoadingState />}>
               <RecommendationWorkspace
                 aiHealth={aiHealth}

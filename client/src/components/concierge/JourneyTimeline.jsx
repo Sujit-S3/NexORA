@@ -19,10 +19,10 @@ function JourneyTimeline({ currentStage }) {
                 className={[
                   'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[8px] font-bold uppercase tracking-widest transition-colors',
                   isActive
-                    ? 'border-[#AC8870]/40 bg-[#DDBFA5]/10 text-[#500908]'
+                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]'
                     : isPast
-                      ? 'border-[#AC8870]/20 text-[#500908]/60'
-                      : 'border-transparent text-[#5C5B5A] dark:text-[#5C5B5A]',
+                      ? 'border-[#D4AF37]/20 text-[#D4AF37]/60'
+                      : 'border-transparent text-gray-500 dark:text-gray-600',
                 ].join(' ')}
                 title={formatStageLabel(stage.id)}
               >
@@ -33,7 +33,7 @@ function JourneyTimeline({ currentStage }) {
                 <div
                   className={[
                     'h-px w-5 transition-colors',
-                    isPast || isActive ? 'bg-[#DDBFA5]/30' : 'bg-[#DDBFA5]/50 dark:bg-white/10',
+                    isPast || isActive ? 'bg-[#D4AF37]/30' : 'bg-gray-200 dark:bg-[#222]',
                   ].join(' ')}
                 />
               )}

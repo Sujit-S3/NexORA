@@ -14,6 +14,7 @@ import { formatPrice } from '../utils/formatPrice';
 import { getOptimizedImageUrl } from '../utils/cloudinary';
 import useModalA11y from '@hooks/useModalA11y';
 import { useCurrency } from '@hooks/useCurrency';
+import '../styles/shop-pages.css';
 
 const TILES = ['tile-sand', 'tile-clay', 'tile-tan', 'tile-blue', 'tile-rose', 'tile-cream'];
 
@@ -119,7 +120,7 @@ export default function Products() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen font-jakarta pb-24 overflow-x-clip" style={{ background: BG, color: TEXT }}>
+    <div className="nexora-shop min-h-screen font-jakarta pb-24 overflow-x-clip" style={{ background: BG, color: TEXT }}>
       
       <style>{`
         @keyframes orbSpin   { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

@@ -15,6 +15,7 @@ import { productPhotos } from '../utils/productImages';
 import { formatPrice } from '../utils/formatPrice';
 import { useCurrency } from '@hooks/useCurrency';
 import { useTaxRate } from '@hooks/useTaxRate';
+import '../styles/shop-pages.css';
 
 export default function Cart() {
   useCurrency();
@@ -160,7 +161,7 @@ export default function Cart() {
   if (cartError && !cartItems.length) return <div className="container-app pb-28 pt-36"><p role="alert" className="mb-5 rounded-[20px] border border-red-500/25 bg-red-500/10 p-5 text-red-700 dark:text-red-300">{cartError}</p><button onClick={fetchCart} className="btn-primary">Retry</button></div>;
   if (cartItems.length === 0) {
     return (
-      <div className="relative flex min-h-dvh items-center justify-center overflow-x-clip px-5 pb-28 pt-28 lg:pb-20" style={{ background: BG }}>
+      <div className="nexora-shop relative flex min-h-dvh items-center justify-center overflow-x-clip px-5 pb-20 pt-28" style={{ background: BG }}>
         <div className="absolute inset-0 z-0 pointer-events-none" style={{ background: `radial-gradient(circle at 50% 40%, ${isDark ? 'rgba(221,191,165,0.10)' : 'rgba(221,191,165,0.55)'} 0%, transparent 60%)` }} />
         
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 text-center flex flex-col items-center">
@@ -189,7 +190,7 @@ export default function Cart() {
   const finalTotal = cartTotal + shipping + tax - discountAmount;
 
   return (
-    <div className="min-h-screen overflow-x-clip pb-[190px] pt-28 font-jakarta lg:pb-32 lg:pt-32" style={{ background: BG, color: TEXT }}>
+    <div className="nexora-shop min-h-screen overflow-x-clip pb-24 pt-28 font-jakarta lg:pb-32 lg:pt-32" style={{ background: BG, color: TEXT }}>
       <div className="container-app">
         
         <h1 className="font-playfair mb-8 text-4xl font-medium lg:mb-12 lg:text-6xl">Shopping Bag</h1>
@@ -474,7 +475,7 @@ export default function Cart() {
       </div>
 
       {/* Mobile sticky checkout CTA — sits above the bottom nav */}
-      <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 px-5 lg:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 px-5 lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-4 rounded-[24px] border p-3 pl-5 shadow-[0_24px_50px_rgba(80,9,8,0.22)]" style={{ background: SURF, borderColor: BORD }}>
           <div className="min-w-0 shrink-0">
             <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: SUB }}>Total</p>

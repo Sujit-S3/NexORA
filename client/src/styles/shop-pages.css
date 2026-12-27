@@ -1,0 +1,156 @@
+/* Warm-cream boutique styling, scoped to the shop pages only
+   (Products / Cart / Checkout). The rest of the store keeps the
+   previous global styles untouched. */
+
+.nexora-shop {
+  --cream: #FCF3E6;
+  --cream-2: #F7EAD8;
+  --sand: #DDBFA5;
+  --tan: #AC8870;
+  --clay: #500908;
+  --ink: #0E0605;
+  background: var(--cream);
+}
+
+html.dark .nexora-shop {
+  background: #17100D;
+}
+
+.nexora-shop .font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+.nexora-shop .eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--clay);
+}
+
+html.dark .nexora-shop .eyebrow {
+  color: var(--sand);
+}
+
+.nexora-shop .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--cream-2);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.25s ease;
+}
+
+.nexora-shop .chip:hover {
+  background: var(--sand);
+}
+
+html.dark .nexora-shop .chip {
+  background: #2A1D17;
+  color: var(--cream);
+}
+
+.nexora-shop .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 32px;
+  min-height: 52px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.3s ease, transform 0.15s ease;
+}
+
+.nexora-shop .btn-primary:hover {
+  background: var(--clay);
+}
+
+.nexora-shop .btn-primary:active {
+  transform: scale(0.98);
+}
+
+html.dark .nexora-shop .btn-primary {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.nexora-shop .btn-outline-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 32px;
+  min-height: 52px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgba(14, 6, 5, 0.25);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  transition: background 0.3s ease;
+}
+
+.nexora-shop .btn-outline-dark:hover {
+  background: var(--cream-2);
+}
+
+html.dark .nexora-shop .btn-outline-dark {
+  color: var(--cream);
+  border-color: rgba(252, 243, 230, 0.3);
+}
+
+.nexora-shop .input-premium {
+  width: 100%;
+  padding-inline: 20px;
+  min-height: 52px;
+  border-radius: 16px;
+  background: #FFF9EF;
+  border: 1px solid rgba(172, 136, 112, 0.35);
+  color: var(--ink);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nexora-shop .input-premium::placeholder {
+  color: #8A7A6E;
+}
+
+.nexora-shop .input-premium:focus {
+  outline: none;
+  border-color: var(--clay);
+  box-shadow: 0 0 0 3px rgba(80, 9, 8, 0.12);
+}
+
+html.dark .nexora-shop .input-premium {
+  background: rgba(252, 243, 230, 0.06);
+  color: var(--cream);
+  border-color: rgba(221, 191, 165, 0.25);
+}
+
+.nexora-shop .tile-sand { background: #EAD9C2; }
+.nexora-shop .tile-clay { background: #E7CFC4; }
+.nexora-shop .tile-tan { background: #DCC3A8; }
+.nexora-shop .tile-blue { background: #D8DEDD; }
+.nexora-shop .tile-rose { background: #EAD3CE; }
+.nexora-shop .tile-cream { background: #F3E4CC; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nexora-shop *,
+  .nexora-shop *::before,
+  .nexora-shop *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

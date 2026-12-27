@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, MotionConfig, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Trash2, ShoppingBag } from 'lucide-react';
 import { useWishlist } from '@context/WishlistContext';
 import { useCart } from '@context/CartContext';
@@ -10,8 +10,6 @@ import { formatPrice } from '../utils/formatPrice';
 import { useCurrency } from '@hooks/useCurrency';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
 import { productPhotos } from '../utils/productImages';
-
-const TILES = ['tile-sand', 'tile-clay', 'tile-tan', 'tile-blue', 'tile-rose', 'tile-cream'];
 
 const Wishlist = () => {
   useCurrency();
@@ -65,96 +63,85 @@ const Wishlist = () => {
   };
 
   if (wishlistItems.length === 0) {
-    if (loading) return <p role="status" className="container-app pt-32 pb-20 min-h-screen text-[#5C5B5A] dark:text-[#C9B096]">Loading your wishlist…</p>;
-    if (error) return (
-      <div className="container-app pt-32 pb-20 min-h-screen">
-        <div className="max-w-lg mx-auto text-center rounded-[28px] bg-[#FFF9EF] dark:bg-[#211713] p-8 sm:p-12">
-          <p role="alert" className="text-[#500908] dark:text-[#DDBFA5] mb-6">{error}</p>
-          <button onClick={syncWishlist} className="btn-primary">Retry</button>
-        </div>
-      </div>
-    );
+    if (loading) return <p role="status" className="section container-app">Loading your wishlist…</p>;
+    if (error) return <div className="section container-app"><p role="alert">{error}</p><button onClick={syncWishlist}>Retry</button></div>;
     return (
-      <div className="min-h-screen pt-28 md:pt-36 pb-24 container-app flex items-start sm:items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center px-7 py-12 sm:p-14 rounded-[28px] bg-[#FFF9EF] dark:bg-[#211713] max-w-lg w-full mx-auto"
+      <div className="bg-transparent min-h-screen pt-32 pb-20 flex items-center justify-center">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center p-10 glass-panel max-w-lg mx-auto"
         >
-          <div className="w-20 h-20 tile-clay dark:bg-[#2A1D17] rounded-full flex items-center justify-center mx-auto mb-7">
-            <Heart className="w-9 h-9 text-[#500908] dark:text-[#DDBFA5]" />
+          <div className="w-20 h-20 bg-gray-100 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Heart className="w-10 h-10 text-gray-400" />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-playfair font-medium text-[#0E0605] dark:text-[#FCF3E6] mb-4">Your wishlist is empty</h2>
-          <p className="text-[#5C5B5A] dark:text-[#C9B096] leading-relaxed mb-9">Save items you love and buy them when you&apos;re ready.</p>
-          <Link to="/products" className="btn-primary w-full sm:w-auto">Explore Collections</Link>
+          <h2 className="text-3xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] mb-4 tracking-tight">Your wishlist is empty</h2>
+          <p className="text-[#6B7280] dark:text-[#9CA3AF] mb-8">Save items you love and buy them when you&apos;re ready.</p>
+          <Link to="/products" className="btn-premium bg-gradient-to-r from-[#D4AF37] to-[#B38945] border-none text-white">Explore Collections</Link>
         </motion.div>
       </div>
     );
   }
 
   return (
-    <MotionConfig reducedMotion="user">
-    <div className="container-app pt-28 md:pt-36 pb-24 min-h-screen overflow-x-clip">
-      <div className="flex flex-wrap justify-between items-end gap-4 mb-9 md:mb-12">
+    <div className="section container-app pt-32 pb-20 min-h-screen">
+      <div className="flex justify-between items-end mb-12">
         <div>
-          <p className="eyebrow mb-3">Saved for later</p>
-          <h1 className="text-4xl md:text-5xl font-playfair font-medium text-[#0E0605] dark:text-[#FCF3E6] mb-2">My Wishlist</h1>
-          <p className="text-[#5C5B5A] dark:text-[#C9B096]">{wishlistItems.length} curated {wishlistItems.length === 1 ? 'item' : 'items'}</p>
+          <h1 className="text-4xl md:text-5xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] tracking-tight mb-2">My Wishlist</h1>
+          <p className="text-[#6B7280] dark:text-[#9CA3AF]">{wishlistItems.length} curated {wishlistItems.length === 1 ? 'item' : 'items'}</p>
         </div>
-        <button
+        <button 
           onClick={clearWishlist}
-          className="inline-flex items-center min-h-[44px] px-5 rounded-full text-sm font-semibold text-[#500908] dark:text-[#DDBFA5] bg-[#FFF9EF] dark:bg-[#211713] transition-colors hover:bg-[#E7CFC4] dark:hover:bg-[#2A1D17]"
+          className="text-sm font-medium text-red-500 hover:text-red-600 transition-colors"
         >
           Clear All
         </button>
       </div>
 
       {moveError && (
-        <div role="alert" className="mb-7 rounded-[20px] bg-[#E7CFC4]/70 dark:bg-[#2A1D17] px-5 py-4 text-sm text-[#500908] dark:text-[#DDBFA5]">
+        <div role="alert" className="mb-6 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500">
           {moveError}
         </div>
       )}
-
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-10 md:gap-x-6">
+        
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <AnimatePresence>
-          {wishlistItems.map((product, i) => (
+          {wishlistItems.map((product) => (
             <motion.div
               key={product.wishlistItemId || product._id}
               layout
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="group relative flex flex-col min-w-0"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.3 }}
+              className="glass-panel p-4 flex flex-col group relative overflow-hidden rounded-[2rem] hover:border-[#D4AF37]/50 transition-colors duration-300"
             >
-              <div className={`relative aspect-[4/5] rounded-[24px] md:rounded-[28px] overflow-hidden dark:bg-[#2A1D17] ${TILES[i % TILES.length]}`}>
-                <button
-                  aria-label={'Remove ' + product.name + ' from wishlist'}
-                  onClick={() => removeFromWishlist(product._id, product.wishlistItemId)}
-                  className="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-sm text-[#500908] transition-transform hover:scale-105 active:scale-95"
-                >
-                  <Trash2 className="w-[17px] h-[17px]" />
-                </button>
-                <Link to={`/product/${product.slug || product._id}`} className="absolute inset-0 flex items-center justify-center p-5 md:p-7" aria-label={product.name}>
-                  <img loading="lazy" decoding="async"
-                    src={productPhotos(product)[0]?.url || getLuxuryFallback(product.category?.name || product.category)}
-                    alt={product.name}
-                    className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-500 mix-blend-multiply dark:mix-blend-normal"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = getLuxuryFallback(product.category?.name || product.category || 'default');
-                    }} />
-                </Link>
-              </div>
+              <button 
+                aria-label={'Remove ' + product.name + ' from wishlist'}
+                onClick={() => removeFromWishlist(product._id, product.wishlistItemId)}
+                className="absolute top-6 right-6 z-10 w-8 h-8 rounded-full bg-white/80 dark:bg-black/50 backdrop-blur-md flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-white transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
 
-              <div className="flex flex-col flex-1 pt-3.5 px-1 min-w-0">
-                <h3 className="font-playfair font-medium text-[15px] md:text-base text-[#0E0605] dark:text-[#FCF3E6] truncate mb-1">
+              <Link to={`/product/${product.slug || product._id}`} className="relative h-64 mb-4 rounded-[1.5rem] overflow-hidden bg-white dark:bg-[#05070A]">
+                <img loading="lazy"
+                  src={productPhotos(product)[0]?.url || getLuxuryFallback(product.category?.name || product.category)}
+                  alt={product.name}
+                  className="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform duration-700 mix-blend-multiply dark:mix-blend-normal" 
+                 onError={(e) => {
+                   e.currentTarget.onerror = null;
+                   e.currentTarget.src = getLuxuryFallback(product.category?.name || product.category || 'default');
+                 }} />
+              </Link>
+              
+              <div className="flex flex-col flex-1 justify-end">
+                <h3 className="font-semibold text-lg text-[#111827] dark:text-[#F5F5F5] truncate mb-1">
                   {product.name} {product.size ? `(Size: ${product.size})` : ''}
                 </h3>
-                <span className="text-sm font-semibold text-[#500908] dark:text-[#DDBFA5] mb-4">{formatPrice(product.discountPrice ?? product.price ?? 0)}</span>
-                {!!product.variants?.length && <label className="mb-3 text-[13px] font-medium text-[#5C5B5A] dark:text-[#C9B096]">Size and color
-                  <select className="input-premium !min-h-[52px] !px-4 mt-2 text-sm w-full" value={choices[product.wishlistItemId || product._id] ||
+                <span className="text-[#D4AF37] font-bold text-xl mb-4">{formatPrice(product.discountPrice ?? product.price ?? 0)}</span>
+                {!!product.variants?.length && <label className="mb-3">Size and color
+                  <select className="block w-full" value={choices[product.wishlistItemId || product._id] ||
                     product.variants.find(v => v.size === product.size && v.color === product.color)?._id || ''}
                     onChange={e => setChoices({ ...choices, [product.wishlistItemId || product._id]: e.target.value })}>
                     <option value="">Select an option</option>
@@ -163,21 +150,21 @@ const Wishlist = () => {
                     </option>)}
                   </select>
                 </label>}
-
+                
                 {product.stock === 0 || product.isActive === false ? (
-                  <button
+                  <button 
                     disabled
-                    className="mt-auto w-full min-h-[52px] px-5 rounded-full bg-[#DDBFA5]/60 dark:bg-[#2A1D17] text-[#5C5B5A] dark:text-[#A18483] text-sm font-semibold flex items-center justify-center gap-2 cursor-not-allowed"
+                    className="w-full btn-glass py-3 flex items-center justify-center gap-2 group/btn opacity-50 cursor-not-allowed"
                   >
                     <span>Currently Unavailable</span>
                   </button>
                 ) : (
-                  <button
+                  <button 
                     onClick={() => handleAddToCart(product)}
                     disabled={movingProductId === product._id}
-                    className="mt-auto w-full min-h-[52px] px-5 rounded-full bg-[#0E0605] text-[#FCF3E6] text-sm font-semibold flex items-center justify-center gap-2 transition-all hover:bg-[#500908] active:scale-[0.98] disabled:opacity-60 dark:bg-[#FCF3E6] dark:text-[#0E0605] dark:hover:bg-[#DDBFA5]"
+                    className="w-full btn-glass py-3 flex items-center justify-center gap-2 group/btn"
                   >
-                    <ShoppingBag className="w-4 h-4" />
+                    <ShoppingBag className="w-4 h-4" /> 
                     <span>{movingProductId === product._id ? 'Moving...' : 'Add to Cart'}</span>
                   </button>
                 )}
@@ -187,7 +174,6 @@ const Wishlist = () => {
         </AnimatePresence>
       </div>
     </div>
-    </MotionConfig>
   );
 };
 

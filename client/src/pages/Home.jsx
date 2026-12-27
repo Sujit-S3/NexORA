@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion, MotionConfig, useReducedMotion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Star, Heart, Package, ShieldCheck, Headphones, Gift, ArrowRight, Sparkles } from 'lucide-react';
+import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Star, Package, ShieldCheck, Headphones, Gift, ArrowRight, Sparkles } from 'lucide-react';
 import MainLogo from '../components/common/MainLogo';
 import api from '../services/api';
 
@@ -12,9 +12,6 @@ import { useCurrency } from '@hooks/useCurrency';
 import { getSessionId } from '../hooks/usePreferenceTracking';
 import { getLuxuryFallback } from '../utils/getLuxuryFallback';
 import { productPhotos } from '../utils/productImages';
-import { useWishlist } from '@context/WishlistContext';
-
-const TILES = ['tile-sand', 'tile-clay', 'tile-tan', 'tile-blue', 'tile-rose', 'tile-cream'];
 
 /* ─── STATIC DATA ─────────────────────────────────────────── */
 const CATEGORIES = [
@@ -42,19 +39,19 @@ const TESTIMONIALS = [
 /* ─── ORBS ─────────────────────────────────────────────────── */
 const NOrb = ({ size = 100, isDark }) => (
   <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-    <div className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle, rgba(221,191,165,0.45) 0%, transparent 70%)', animation: 'warmPulse 3s ease-in-out infinite' }} />
-    <div className="absolute rounded-full border border-[#DDBFA5]/50" style={{ inset: -8, animation: 'orbSpin 8s linear infinite' }} />
-    <div className="absolute rounded-full border-[0.5px] border-[#DDBFA5]/25" style={{ inset: -18, animation: 'orbSpin 14s linear infinite reverse' }} />
+    <div className="absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle, rgba(212,175,55,0.4) 0%, transparent 70%)', animation: 'goldPulse 3s ease-in-out infinite' }} />
+    <div className="absolute rounded-full border border-[#D4AF37]/45" style={{ inset: -8, animation: 'orbSpin 8s linear infinite' }} />
+    <div className="absolute rounded-full border-[0.5px] border-[#D4AF37]/20" style={{ inset: -18, animation: 'orbSpin 14s linear infinite reverse' }} />
     <div
       className="relative rounded-full flex items-center justify-center"
       style={{
         width: size * 0.72, height: size * 0.72,
         background: isDark 
-          ? 'linear-gradient(145deg, rgba(172,136,112,0.25) 0%, rgba(14,6,5,0.95) 100%)'
-          : 'linear-gradient(145deg, #500908 0%, #0E0605 100%)',
-        border: '1.5px solid rgba(221,191,165,0.65)',
+          ? 'linear-gradient(145deg, rgba(212,175,55,0.15) 0%, rgba(5,5,5,0.92) 100%)'
+          : 'linear-gradient(145deg, rgba(40,25,10,0.85) 0%, rgba(10,5,0,0.95) 100%)',
+        border: isDark ? '1.5px solid rgba(212,175,55,0.6)' : '1.5px solid rgba(139,90,43,0.8)',
         backdropFilter: 'blur(14px)',
-        boxShadow: '0 14px 34px rgba(80,9,8,0.28)',
+        boxShadow: isDark ? '0 0 35px rgba(212,175,55,0.22)' : '0 10px 30px rgba(0,0,0,0.25)',
       }}
     >
       <MainLogo className="w-1/2 h-1/2 relative z-10" showText={false} forceDarkMode={!isDark} />
@@ -63,85 +60,83 @@ const NOrb = ({ size = 100, isDark }) => (
 );
 
 /* ─── DYNAMIC ROW COMPONENTS ───────────────────────────────── */
-const DynamicProductRow = ({ title, products, isDark, TEXT, SUB }) => {
+const DynamicProductRow = ({ title, products, isDark, CARD, BORD, TEXT, SUB }) => {
   useCurrency();
-  const { toggleWishlist, isInWishlist } = useWishlist();
   const [carIdx, setCarIdx] = useState(0);
-
+  
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="py-8 md:py-12">
+    <section className="py-12" style={{ background: isDark ? '#050505' : 'transparent' }}>
       <div className="container-app">
-        <div className="flex items-end justify-between gap-4 mb-6 md:mb-8">
-          <h2 className="font-playfair font-medium leading-tight" style={{ fontSize: 'clamp(24px,3vw,36px)', color: TEXT }}>{title}</h2>
-          <div className="flex items-center gap-2 shrink-0">
-            <Link to="/products" className="inline-flex items-center min-h-[44px] px-2 text-[13px] font-semibold hover:underline" style={{ color: isDark ? '#DDBFA5' : '#500908' }}>
-              View all &gt;
-            </Link>
-            <button
-              onClick={() => setCarIdx(i => Math.max(0, i - 1))}
-              aria-label={`Previous ${title}`}
-              className="hidden sm:flex w-11 h-11 rounded-full items-center justify-center transition-colors hover:bg-[#EAD9C2] dark:hover:bg-[#2A1D17]"
-              style={{ background: isDark ? '#211713' : '#FFF9EF', color: TEXT }}
-            >
-              <ChevronLeft size={17} />
-            </button>
-            <button
-              onClick={() => setCarIdx(i => Math.min(Math.max(0, products.length - 5), i + 1))}
-              aria-label={`Next ${title}`}
-              className="hidden sm:flex w-11 h-11 rounded-full items-center justify-center transition-colors hover:bg-[#EAD9C2] dark:hover:bg-[#2A1D17]"
-              style={{ background: isDark ? '#211713' : '#FFF9EF', color: TEXT }}
-            >
-              <ChevronRight size={17} />
-            </button>
-          </div>
+        {/* Title */}
+        <div className="flex items-center gap-4 justify-center mb-8">
+          <div className="flex-1 h-px" style={{ background: 'linear-gradient(to right, transparent, rgba(212,175,55,0.4))' }} />
+          <span className="text-[10px] font-semibold tracking-[0.3em] uppercase" style={{ color: SUB }}>{title}</span>
+          <div className="flex-1 h-px" style={{ background: 'linear-gradient(to left, transparent, rgba(212,175,55,0.4))' }} />
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-8 md:gap-x-6">
-          {products.slice(carIdx, carIdx + 5).map((p, i) => (
-            <div key={p?._id || i} className="group relative flex flex-col min-w-0">
-              <div className={`relative aspect-[4/5] rounded-[24px] md:rounded-[28px] overflow-hidden ${isDark ? 'bg-[#2A1D17]' : TILES[(carIdx + i) % TILES.length]}`}>
+        <div className="flex items-center gap-4">
+          {/* Prev */}
+          <button
+            onClick={() => setCarIdx(i => Math.max(0, i - 1))}
+            className="shrink-0 w-9 h-9 flex items-center justify-center transition-colors"
+            style={{ border: `1px solid ${BORD}`, background: 'transparent', color: TEXT, borderRadius: 2 }}
+          >
+            <ChevronLeft size={15} />
+          </button>
+
+          {/* Cards */}
+          <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 overflow-hidden">
+            {products.slice(carIdx, carIdx + 5).map((p, i) => (
+              <Link
+                key={p?._id || i}
+                to={p ? `/product/${p.slug}` : '#'}
+                className="group relative flex flex-col overflow-hidden p-4 transition-all"
+                style={{ background: CARD, border: `1px solid ${BORD}`, borderRadius: 4 }}
+              >
+                {/* Confidence Badge */}
                 {p?.matchScore > 50 && (
-                  <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-[#FCF3E6]/90 text-[#500908] text-[9px] uppercase tracking-widest font-bold">
+                  <div className="absolute top-2 left-2 z-10 px-2 py-0.5 bg-black/80 backdrop-blur border border-[#D4AF37]/30 text-[#D4AF37] text-[8px] uppercase tracking-widest font-bold rounded">
                     {p.matchScore}% Match
-                  </span>
+                  </div>
                 )}
-                <button
-                  onClick={() => toggleWishlist(p)}
-                  aria-label={isInWishlist(p._id) ? 'Remove from wishlist' : 'Add to wishlist'}
-                  aria-pressed={isInWishlist(p._id)}
-                  className="absolute top-3 right-3 z-10 w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-sm transition-transform hover:scale-105 active:scale-95"
-                >
-                  <Heart size={17} className="text-[#500908]" fill={isInWishlist(p._id) ? '#500908' : 'none'} />
-                </button>
-                <Link to={p ? `/product/${p.slug}` : '#'} className="absolute inset-0 flex items-center justify-center p-5" aria-label={p.name}>
-                  <img loading="lazy" decoding="async"
+                
+                <div className="h-32 mb-3 relative flex items-center justify-center">
+                  <img loading="lazy"
                     src={productPhotos(p)[0]?.url || getLuxuryFallback()} alt={p.name}
                     className="max-w-full max-h-full object-contain transition-transform duration-700 group-hover:scale-105"
-                    style={{ mixBlendMode: isDark ? 'normal' : 'multiply' }}
-                    onError={(e) => {
-                      const cat = p?.category?.name || p?.category || 'default';
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = getLuxuryFallback(cat);
-                    }} />
-                </Link>
-              </div>
-              <Link to={p ? `/product/${p.slug}` : '#'} className="pt-3 px-1 min-w-0">
-                <h4 className="font-playfair font-medium truncate text-[15px] md:text-base" style={{ color: TEXT }}>{p.name}</h4>
-                <p className="text-[10px] font-bold tracking-widest uppercase mt-0.5" style={{ color: SUB }}>{p.brand}</p>
-                <div className="mt-1.5 flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold" style={{ color: TEXT }}>{formatPrice(p.discountPrice || p.price)}</span>
-                  <span className="flex items-center gap-1 text-[11px]" style={{ color: SUB }}><Star size={11} className="text-[#AC8870] fill-[#AC8870]" /> {p.ratings?.average || 5.0}</span>
+                    style={{ mixBlendMode: isDark ? 'lighten' : 'multiply' }}
+                   onError={(e) => {
+    const cat = p?.category?.name || p?.category || 'default';
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = getLuxuryFallback(cat);
+  }} />
+                </div>
+                
+                <h4 className="font-playfair font-semibold truncate text-[14px] mb-1" style={{ color: TEXT }}>{p.name}</h4>
+                <p className="text-[10px] font-bold tracking-widest uppercase mb-1" style={{ color: SUB }}>{p.brand}</p>
+                <div className="mt-auto flex items-center justify-between">
+                  <span className="text-[12px] font-medium" style={{ color: TEXT }}>{formatPrice(p.discountPrice || p.price)}</span>
+                  <span className="flex items-center gap-1 text-[10px]" style={{ color: SUB }}><Star size={10} className="text-[#D4AF37] fill-[#D4AF37]"/> {p.ratings?.average || 5.0}</span>
                 </div>
               </Link>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          {/* Next */}
+          <button
+            onClick={() => setCarIdx(i => Math.min(Math.max(0, products.length - 5), i + 1))}
+            className="shrink-0 w-9 h-9 flex items-center justify-center transition-colors"
+            style={{ border: `1px solid ${BORD}`, background: 'transparent', color: TEXT, borderRadius: 2 }}
+          >
+            <ChevronRight size={15} />
+          </button>
         </div>
       </div>
     </section>
   );
-};
+}
 
 const HERO_WATCHES = [
   '/assets/luxury/watches/rolex.png',
@@ -159,7 +154,6 @@ const HERO_BAGS_LIGHT = [
 ═══════════════════════════════════════════════════════════════ */
 export default function Home() {
   const navigate = useNavigate();
-  const reduceMotion = useReducedMotion();
   const [isDark, setIsDark]       = useState(false);
   const [tIdx, setTIdx]           = useState(0);
   const [heroIdx, setHeroIdx]     = useState(0);
@@ -240,18 +234,20 @@ export default function Home() {
   const smoothY = useSpring(scrollYProgress, { stiffness: 60, damping: 22 });
   const productY = useTransform(smoothY, [0, 0.25], [0, -70]);
 
-  const BG   = isDark ? '#17100D' : 'transparent';
-  const TEXT = isDark ? '#FCF3E6' : '#0E0605';
-  const SUB  = isDark ? '#C9B096' : '#5C5B5A';
+  const BG   = isDark ? '#050505' : 'transparent';
+  const SURF = isDark ? '#0B0B0B' : 'rgba(255,255,255,0.6)';
+  const CARD = isDark ? '#0B0B0B' : '#F2EDE4';
+  const BORD = isDark ? '#1A1A1A' : '#E8E2D9';
+  const TEXT = isDark ? '#FFFFFF' : '#111111';
+  const SUB  = isDark ? '#9CA3AF' : '#6B7280';
 
   return (
-    <MotionConfig reducedMotion="user">
-    <div ref={containerRef} className="overflow-x-clip font-jakarta" style={{ background: BG, color: TEXT }}>
+    <div ref={containerRef} className="overflow-x-hidden font-jakarta" style={{ background: BG, color: TEXT }}>
 
       {/* Global keyframes */}
       <style>{`
         @keyframes orbSpin   { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        @keyframes warmPulse { 0%,100% { opacity:.3; transform:scale(1); } 50% { opacity:.6; transform:scale(1.06); } }
+        @keyframes goldPulse { 0%,100% { opacity:.3; transform:scale(1); } 50% { opacity:.6; transform:scale(1.06); } }
         @keyframes floatUD   { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-18px); } }
         @keyframes heroGlow  { 0%,100% { opacity:0.35; transform:scale(1) translateX(-50%); } 50% { opacity:0.65; transform:scale(1.08) translateX(-50%); } }
         @keyframes shimmer1  { 0%,100% { opacity:0; transform:translate(-50%,-50%) scale(0); } 40%,60% { opacity:1; transform:translate(-50%,-50%) scale(1); } }
@@ -264,117 +260,182 @@ export default function Home() {
         @keyframes heroImgOut { from { opacity:1; transform:scale(1); }                    to { opacity:0; transform:scale(1.05); } }
         .hero-glow { animation: heroGlow 4s ease-in-out infinite; }
         .hero-shimmer-1 { position:absolute; width:8px; height:8px; border-radius:50%; background:radial-gradient(circle,#fff 10%,transparent 70%); box-shadow:0 0 8px 3px rgba(255,255,255,0.9); animation:shimmer1 6s ease-in-out 0s infinite; }
-        .hero-shimmer-2 { position:absolute; width:5px; height:5px; border-radius:50%; background:radial-gradient(circle,#DDBFA5 10%,transparent 70%); box-shadow:0 0 6px 2px rgba(221,191,165,0.9); animation:shimmer2 8s ease-in-out 2s infinite; }
+        .hero-shimmer-2 { position:absolute; width:5px; height:5px; border-radius:50%; background:radial-gradient(circle,#D4AF37 10%,transparent 70%); box-shadow:0 0 6px 2px rgba(212,175,55,0.9); animation:shimmer2 8s ease-in-out 2s infinite; }
         .hero-shimmer-3 { position:absolute; width:6px; height:6px; border-radius:50%; background:radial-gradient(circle,#fff 10%,transparent 70%); box-shadow:0 0 8px 3px rgba(255,255,255,0.8); animation:shimmer1 7s ease-in-out 4s infinite; }
       `}</style>
 
       {/* ══════════════════════════════
-          1 · HERO — dark ink card, cream pill CTA, product cropped right
+          1 · HERO
       ══════════════════════════════ */}
-      <section className="container-app pt-24 md:pt-32 pb-6 md:pb-10">
-        <div className="relative overflow-hidden rounded-[28px] bg-[#0E0605] text-[#FCF3E6] grid lg:grid-cols-2">
-          {/* warm ambient */}
-          <div className="absolute inset-0 pointer-events-none" style={{
-            background: 'radial-gradient(ellipse 60% 70% at 82% 45%, rgba(172,136,112,0.35) 0%, transparent 70%), radial-gradient(ellipse 45% 55% at 8% 90%, rgba(80,9,8,0.55) 0%, transparent 70%)',
-          }} />
+      <section className="relative h-screen min-h-[680px] flex items-center overflow-hidden">
+        {/* Ambient radial */}
+        <div className="absolute inset-0 pointer-events-none" style={{
+          background: isDark
+            ? 'radial-gradient(ellipse 55% 65% at 62% 50%, rgba(212,175,55,0.09) 0%, transparent 72%)'
+            : 'radial-gradient(ellipse 55% 65% at 62% 50%, rgba(201,169,110,0.13) 0%, transparent 72%)',
+        }} />
+
+        <div className="container-app w-full flex flex-col lg:flex-row items-center justify-between gap-8 pt-20">
 
           {/* LEFT — Copy */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 flex flex-col justify-center gap-5 p-7 sm:p-10 lg:p-14 xl:p-16"
+            className="flex flex-col gap-6 z-20 shrink-0 w-full lg:w-auto text-center lg:text-left items-center lg:items-start"
+            style={{ maxWidth: 560 }}
           >
-            <p className="text-[11px] font-bold tracking-[0.3em] uppercase text-[#DDBFA5]">
+            <p className="text-[10px] font-semibold tracking-[0.3em] uppercase" style={{ color: '#D4AF37' }}>
               Curated Luxury
             </p>
+
             <h1
-              className="font-playfair leading-[1.05] tracking-tight text-[#FCF3E6]"
-              style={{ fontSize: 'clamp(38px,5vw,72px)', fontWeight: 500 }}
+              className="font-playfair leading-[1.05] tracking-tight"
+              style={{ fontSize: 'clamp(40px,5.5vw,84px)', fontWeight: 600, color: TEXT }}
             >
               Curated Luxury.<br />
               Powered by<br />
               Intelligence.
             </h1>
-            <p className="text-[15px] leading-[1.7] max-w-[420px] text-[#FCF3E6]/75">
+
+            <p className="text-[15px] font-light leading-[1.7] max-w-[400px]" style={{ color: SUB }}>
               Discover, compare, and acquire extraordinary luxury — guided by an AI that knows your taste.
             </p>
-            <div className="flex items-center gap-3 mt-2 flex-wrap">
+
+            <div className="flex items-center gap-4 mt-2 flex-wrap">
               <button
                 onClick={() => navigate('/products')}
-                className="inline-flex items-center justify-center min-h-[52px] px-8 rounded-full bg-[#FCF3E6] text-[#0E0605] text-sm font-semibold transition-all duration-300 hover:bg-[#DDBFA5] active:scale-[0.98]"
+                className="px-8 py-3.5 text-[11px] font-semibold tracking-widest uppercase transition-all duration-300 hover:opacity-90"
+                style={{ background: isDark ? '#D4AF37' : '#C9A96E', color: '#000', borderRadius: 2 }}
               >
                 Shop Collection
               </button>
               <button
                 onClick={() => navigate('/concierge')}
-                className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 rounded-full border border-[#DDBFA5]/50 text-[#FCF3E6] text-sm font-semibold transition-colors duration-300 hover:bg-[#FCF3E6]/10 active:scale-[0.98]"
+                className="relative flex items-center gap-2 px-7 py-3.5 text-[11px] font-medium tracking-widest uppercase transition-all duration-300 overflow-hidden group"
+                style={{
+                  border: `1px solid rgba(212,175,55,0.35)`,
+                  background: 'rgba(212,175,55,0.04)',
+                  color: '#D4AF37',
+                  borderRadius: 2,
+                }}
               >
-                <Sparkles size={15} className="text-[#DDBFA5]" />
+                <Sparkles size={11} className="group-hover:rotate-12 transition-transform" />
                 Ask AI Concierge
+                <span className="absolute inset-0 bg-[#D4AF37]/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               </button>
             </div>
-            <div className="flex items-center gap-3 mt-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#DDBFA5] animate-pulse shrink-0" />
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#DDBFA5]/80">
+
+            {/* AI trust bar */}
+            <div className="flex items-center gap-3 mt-4">
+              <div className="w-1.5 h-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
+              <p className="text-[9px] uppercase tracking-[0.2em]" style={{ color: isDark ? 'rgba(212,175,55,0.5)' : 'rgba(180,140,60,0.7)' }}>
                 AI-powered · Verified inventory · Real-time availability
               </p>
             </div>
           </motion.div>
 
-          {/* RIGHT — Product image cropped to the card edge */}
-          <div className="relative min-h-[300px] sm:min-h-[380px] lg:min-h-[580px]">
-            <div className="absolute rounded-full border border-[#DDBFA5]/30 pointer-events-none" style={{
-              width: '78%', aspectRatio: '1', top: '50%', left: '54%', transform: 'translate(-50%,-50%)',
-            }} />
-            <div className="absolute rounded-full pointer-events-none" style={{
-              width: '62%', aspectRatio: '1', top: '50%', left: '54%', transform: 'translate(-50%,-50%)',
-              background: 'radial-gradient(circle, rgba(221,191,165,0.28) 0%, transparent 70%)',
-            }} />
-            <motion.div style={{ y: reduceMotion ? 0 : productY }} className="absolute inset-0">
-              {heroPrev !== null && (
+          {/* CENTER — Floating Hero Product (single image, cross-fade) */}
+          <div className="flex-1 relative hidden lg:flex items-center justify-center pointer-events-none" style={{ height: '72vh', maxHeight: 600 }}>
+            <motion.div style={{ y: productY }} className="relative w-full h-full flex items-center justify-center">
+
+              {/* Atmospheric glow beneath product */}
+              <div style={{
+                position: 'absolute',
+                bottom: '8%', left: '50%',
+                width: '65%', height: '35%',
+                background: isDark
+                  ? 'radial-gradient(ellipse 80% 60% at 50% 80%, rgba(212,175,55,0.28) 0%, rgba(212,175,55,0.08) 45%, transparent 75%)'
+                  : 'radial-gradient(ellipse 80% 60% at 50% 80%, rgba(201,169,110,0.22) 0%, rgba(201,169,110,0.06) 45%, transparent 75%)',
+                filter: 'blur(24px)',
+                pointerEvents: 'none',
+              }} className="hero-glow" />
+
+              {/* Outer gold ring (static) */}
+              <div className="absolute rounded-full" style={{
+                width: '80%', paddingBottom: '80%',
+                top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
+                border: '1.5px solid rgba(212,175,55,0.38)',
+                boxShadow: '0 0 80px rgba(212,175,55,0.10), inset 0 0 40px rgba(212,175,55,0.04)',
+              }} />
+              {/* Inner gold ring */}
+              <div className="absolute rounded-full" style={{
+                width: '60%', paddingBottom: '60%',
+                top: '50%', left: '50%', transform: 'translate(-50%,-50%)',
+                border: '0.5px solid rgba(212,175,55,0.12)',
+              }} />
+
+              {/* Hero image — cross-fade between images one by one */}
+              <div className="relative z-10 float-hero" style={{ width: '82%', height: '82%' }}>
+
+                {/* Previous image fading out */}
+                {heroPrev !== null && (
+                  <img
+                    key={`prev-${heroPrev}`}
+                    src={(isDark ? HERO_WATCHES : HERO_BAGS_LIGHT)[heroPrev]}
+                    alt=""
+                    className="absolute inset-0 w-full h-full object-contain hero-img-exit"
+                    style={{
+                      filter: isDark
+                        ? 'drop-shadow(0 8px 32px rgba(212,175,55,0.40)) brightness(1.05)'
+                        : 'drop-shadow(0 8px 24px rgba(212,175,55,0.30)) brightness(0.97)',
+                    }}
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                  />
+                )}
+
+                {/* Current image entering */}
                 <img
-                  key={`prev-${heroPrev}`}
-                  src={(isDark ? HERO_WATCHES : HERO_BAGS_LIGHT)[heroPrev]}
-                  alt=""
-                  className="absolute inset-0 w-full h-full object-cover object-[70%_center] hero-img-exit"
+                  key={`curr-${heroIdx}-${isDark}`}
+                  loading="eager"
+                  src={(isDark ? HERO_WATCHES : HERO_BAGS_LIGHT)[heroIdx]}
+                  alt={isDark ? 'Luxury Watch Dark' : 'Luxury Handbag Light'}
+                  className="absolute inset-0 w-full h-full object-contain hero-img-enter"
+                  style={{
+                    filter: isDark
+                      ? 'drop-shadow(0 8px 32px rgba(212,175,55,0.40)) brightness(1.05)'
+                      : 'drop-shadow(0 8px 24px rgba(212,175,55,0.30)) brightness(0.97)',
+                  }}
                   onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 />
-              )}
-              <img
-                key={`curr-${heroIdx}-${isDark}`}
-                loading="eager"
-                decoding="async"
-                src={(isDark ? HERO_WATCHES : HERO_BAGS_LIGHT)[heroIdx]}
-                alt={isDark ? 'Luxury Watch Dark' : 'Luxury Handbag Light'}
-                className="absolute inset-0 w-full h-full object-cover object-[70%_center] hero-img-enter"
-                onError={(e) => { e.currentTarget.style.display = 'none'; }}
-              />
+
+                {/* Dot indicator strip */}
+                <div className="absolute flex gap-1.5 items-center" style={{
+                  bottom: '-22px', left: '50%', transform: 'translateX(-50%)',
+                }}>
+                  {(isDark ? HERO_WATCHES : HERO_BAGS_LIGHT).map((_, i) => (
+                    <div key={i} style={{
+                      width: i === heroIdx ? 16 : 4,
+                      height: 3,
+                      borderRadius: 2,
+                      background: i === heroIdx ? '#D4AF37' : 'rgba(212,175,55,0.25)',
+                      transition: 'all 0.5s cubic-bezier(0.16,1,0.3,1)',
+                    }} />
+                  ))}
+                </div>
+              </div>
+
             </motion.div>
-
-            {/* Concierge orb chip */}
-            <button
-              onClick={() => navigate('/concierge')}
-              className="absolute z-10 left-5 bottom-5 lg:left-8 lg:bottom-8 flex items-center gap-3 rounded-full bg-[#FCF3E6]/10 backdrop-blur-md border border-[#DDBFA5]/30 pl-2 pr-5 py-2 text-left transition-colors hover:bg-[#FCF3E6]/20 min-h-[52px]"
-            >
-              <NOrb size={40} isDark />
-              <span>
-                <span className="block text-[10px] font-bold tracking-[0.22em] uppercase text-[#DDBFA5]">AI Concierge</span>
-                <span className="block text-[11px] text-[#FCF3E6]/80">Your personal luxury shopping assistant</span>
-              </span>
-            </button>
-
-            {/* Dot indicators */}
-            <div className="absolute z-10 flex gap-1.5 items-center bottom-6 right-6" aria-hidden="true">
-              {(isDark ? HERO_WATCHES : HERO_BAGS_LIGHT).map((_, i) => (
-                <span key={i} style={{
-                  width: i === heroIdx ? 18 : 5, height: 5, borderRadius: 999,
-                  background: i === heroIdx ? '#FCF3E6' : 'rgba(221,191,165,0.4)',
-                  transition: 'all 0.5s cubic-bezier(0.16,1,0.3,1)',
-                }} />
-              ))}
-            </div>
           </div>
+
+          {/* RIGHT — AI Concierge Orb */}
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.85, delay: 0.15 }}
+            className="hidden lg:flex flex-col items-center gap-4 shrink-0 cursor-pointer"
+            style={{ width: 160 }}
+            onClick={() => navigate('/concierge')}
+          >
+            <NOrb size={108} isDark={isDark} />
+            <p className="text-[9px] font-bold tracking-[0.25em] uppercase text-center" style={{ color: isDark ? '#D4AF37' : '#8C682A' }}>
+              AI Concierge
+            </p>
+            <p className="text-[11px] text-center leading-[1.5]" style={{ color: isDark ? SUB : '#5C4A3D', maxWidth: 130 }}>
+              Your personal luxury shopping assistant
+            </p>
+          </motion.div>
+
         </div>
       </section>
 
@@ -382,31 +443,28 @@ export default function Home() {
           2 · DYNAMIC AI RECOMMENDATIONS
       ══════════════════════════════ */}
       <div className="py-8">
-        <DynamicProductRow title="Recommended For You" products={recs.recommendedForYou} isDark={isDark} TEXT={TEXT} SUB={SUB} />
-        <DynamicProductRow title="Continue Exploring" products={recs.continueExploring} isDark={isDark} TEXT={TEXT} SUB={SUB} />
-        <DynamicProductRow title="Executive Picks" products={recs.executivePicks} isDark={isDark} TEXT={TEXT} SUB={SUB} />
-        <DynamicProductRow title="Trending Luxury" products={recs.trendingLuxury} isDark={isDark} TEXT={TEXT} SUB={SUB} />
-        <DynamicProductRow title="New Arrivals" products={recs.newArrivals} isDark={isDark} TEXT={TEXT} SUB={SUB} />
-        <DynamicProductRow title="Luxury Gifts" products={recs.luxuryGifts} isDark={isDark} TEXT={TEXT} SUB={SUB} />
+        <DynamicProductRow title="Recommended For You" products={recs.recommendedForYou} isDark={isDark} SURF={SURF} CARD={CARD} BORD={BORD} TEXT={TEXT} SUB={SUB} />
+        <DynamicProductRow title="Continue Exploring" products={recs.continueExploring} isDark={isDark} SURF={SURF} CARD={CARD} BORD={BORD} TEXT={TEXT} SUB={SUB} />
+        <DynamicProductRow title="Executive Picks" products={recs.executivePicks} isDark={isDark} SURF={SURF} CARD={CARD} BORD={BORD} TEXT={TEXT} SUB={SUB} />
+        <DynamicProductRow title="Trending Luxury" products={recs.trendingLuxury} isDark={isDark} SURF={SURF} CARD={CARD} BORD={BORD} TEXT={TEXT} SUB={SUB} />
+        <DynamicProductRow title="New Arrivals" products={recs.newArrivals} isDark={isDark} SURF={SURF} CARD={CARD} BORD={BORD} TEXT={TEXT} SUB={SUB} />
+        <DynamicProductRow title="Luxury Gifts" products={recs.luxuryGifts} isDark={isDark} SURF={SURF} CARD={CARD} BORD={BORD} TEXT={TEXT} SUB={SUB} />
       </div>
 
       {/* ══════════════════════════════
           3 · SHOP BY CATEGORY
       ══════════════════════════════ */}
-      <section className="py-12 md:py-20">
+      <section className="py-20" style={{ background: BG }}>
         <div className="container-app">
-          <div className="flex items-end justify-between gap-4 mb-6 md:mb-8">
-            <h2 className="font-playfair font-medium leading-tight" style={{ fontSize: 'clamp(24px,3vw,36px)', color: TEXT }}>Shop by Category</h2>
-            <Link to="/products" className="inline-flex items-center min-h-[44px] px-2 text-[13px] font-semibold hover:underline shrink-0" style={{ color: isDark ? '#DDBFA5' : '#500908' }}>View all &gt;</Link>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {CATEGORIES.map(cat => (
               <Link
                 key={cat.id}
                 to={`/products?category=${cat.id}`}
-                className="group relative overflow-hidden flex flex-col aspect-[4/5] lg:aspect-[3/4] rounded-[24px] tile-sand"
+                className="group relative overflow-hidden flex flex-col"
+                style={{ height: 280, borderRadius: 4 }}
               >
-                <img loading="lazy" decoding="async"
+                <img loading="lazy"
                   src={cat.img} alt={cat.name}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                  onError={(e) => {
@@ -415,12 +473,12 @@ export default function Home() {
                  }} />
                 {/* Gradient overlay */}
                 <div className="absolute inset-0 transition-opacity duration-500"
-                  style={{ background: 'linear-gradient(to top, rgba(14,6,5,0.82) 0%, rgba(14,6,5,0.18) 55%, transparent 100%)' }} />
+                  style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.2) 55%, transparent 100%)' }} />
                 {/* Text */}
                 <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <h3 className="text-[#FCF3E6] font-playfair text-lg font-medium mb-1">{cat.name}</h3>
-                  <span className="text-[12px] font-semibold flex items-center gap-1 text-[#DDBFA5]">
-                    Explore Now <ArrowRight size={12} />
+                  <h3 className="text-white font-jakarta text-[13px] font-semibold tracking-wide mb-1">{cat.name}</h3>
+                  <span className="text-[11px] font-medium flex items-center gap-1" style={{ color: '#D4AF37' }}>
+                    Explore Now <ArrowRight size={9} />
                   </span>
                 </div>
               </Link>
@@ -432,32 +490,43 @@ export default function Home() {
       {/* ══════════════════════════════
           4 · AI CONCIERGE SECTION
       ══════════════════════════════ */}
-      <section className="py-12 md:py-20">
+      <section className="py-20" style={{ background: BG }}>
         <div className="container-app">
-          <div className="relative overflow-hidden flex flex-col md:flex-row items-center rounded-[28px] bg-[#0E0605]">
+          <div
+            className="relative overflow-hidden flex flex-col md:flex-row items-center"
+            style={{
+              minHeight: 420,
+              background: '#0B0B0B',
+              border: '1px solid #1A1A1A',
+              borderRadius: 24,
+              boxShadow: '0 24px 80px rgba(0,0,0,0.4)',
+            }}
+          >
             {/* Ambient */}
             <div className="absolute pointer-events-none" style={{
               top: '-30%', left: '-5%', width: '55%', height: '160%',
-              background: 'radial-gradient(ellipse, rgba(172,136,112,0.28) 0%, transparent 70%)',
+              background: 'radial-gradient(ellipse, rgba(212,175,55,0.06) 0%, transparent 70%)',
             }} />
 
             {/* Left */}
-            <div className="relative z-10 flex-1 p-8 sm:p-12 lg:p-16 w-full">
+            <div className="relative z-10 flex-1 p-10 md:p-16 lg:p-20">
               <div
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full mb-7 text-[10px] font-bold tracking-[0.22em] uppercase bg-[#FCF3E6]/10 text-[#DDBFA5] border border-[#DDBFA5]/30"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm mb-7 text-[9px] font-bold tracking-[0.22em] uppercase"
+                style={{ background: 'rgba(212,175,55,0.1)', color: '#D4AF37', border: '1px solid rgba(212,175,55,0.2)' }}
               >
                 <Sparkles size={10} /> NexORA Intelligence
               </div>
-              <h2 className="font-playfair text-[#FCF3E6] mb-4 leading-[1.15]"
+              <h2 className="font-playfair text-white mb-4 leading-[1.15]"
                 style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 500 }}>
                 AI Concierge
               </h2>
-              <p className="text-[15px] leading-relaxed mb-9 text-[#FCF3E6]/75" style={{ maxWidth: 400 }}>
+              <p className="text-[14px] leading-relaxed mb-9" style={{ color: '#9CA3AF', maxWidth: 400 }}>
                 Discover, compare and find the perfect luxury items with the power of AI.
               </p>
               <button
                 onClick={() => navigate('/concierge')}
-                className="inline-flex items-center justify-center min-h-[52px] px-8 rounded-full bg-[#FCF3E6] text-[#0E0605] text-sm font-semibold transition-all duration-300 hover:bg-[#DDBFA5] active:scale-[0.98]"
+                className="px-7 py-3.5 text-[10px] font-bold tracking-widest uppercase transition-all duration-300 hover:opacity-90"
+                style={{ background: '#D4AF37', color: '#000', borderRadius: 2 }}
               >
                 Chat with AI Concierge
               </button>
@@ -465,7 +534,7 @@ export default function Home() {
 
             {/* Right — Big Orb */}
             <div className="relative z-10 flex items-center justify-center p-10 md:p-16 shrink-0">
-              <NOrb size={200} isDark />
+              <NOrb size={200} />
             </div>
           </div>
         </div>
@@ -474,19 +543,18 @@ export default function Home() {
       {/* ══════════════════════════════
           5 · BENEFITS STRIP
       ══════════════════════════════ */}
-      <section className="py-6 md:py-10">
+      <section style={{ background: SURF, borderTop: `1px solid ${BORD}`, borderBottom: `1px solid ${BORD}` }}>
         <div className="container-app">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-4">
             {BENEFITS.map(({ Icon, title, desc }, i) => (
               <div
                 key={i}
-                className={`flex flex-col items-center text-center rounded-[24px] px-5 py-8 md:py-10 ${isDark ? 'bg-[#211713]' : TILES[i % TILES.length]}`}
+                className="flex flex-col items-center text-center py-10 px-6"
+                style={{ borderRight: i < 3 ? `1px solid ${BORD}` : 'none' }}
               >
-                <span className="w-12 h-12 rounded-full bg-white/80 dark:bg-[#2A1D17] flex items-center justify-center mb-4">
-                  <Icon size={22} strokeWidth={1.6} className="text-[#500908] dark:text-[#DDBFA5]" />
-                </span>
-                <h4 className="text-[11px] font-bold tracking-[0.16em] uppercase mb-1" style={{ color: TEXT }}>{title}</h4>
-                <p className="text-[13px]" style={{ color: SUB }}>{desc}</p>
+                <Icon size={26} strokeWidth={1.2} style={{ color: '#D4AF37', marginBottom: 14 }} />
+                <h4 className="text-[10px] font-bold tracking-[0.18em] uppercase mb-1" style={{ color: TEXT }}>{title}</h4>
+                <p className="text-[12px]" style={{ color: SUB }}>{desc}</p>
               </div>
             ))}
           </div>
@@ -496,11 +564,12 @@ export default function Home() {
       {/* ══════════════════════════════
           6 · TESTIMONIALS
       ══════════════════════════════ */}
-      <section className="py-14 md:py-24">
+      <section className="py-24" style={{ background: BG }}>
         <div className="container-app">
-          <div className="text-center mb-10 md:mb-14">
-            <p className="eyebrow mb-3">Testimonials</p>
-            <h2 className="font-playfair font-medium" style={{ fontSize: 'clamp(26px,3.5vw,40px)', color: TEXT }}>Loved by our clients</h2>
+          <div className="flex items-center gap-4 justify-center mb-14">
+            <div className="flex-1 h-px" style={{ background: 'linear-gradient(to right, transparent, rgba(212,175,55,0.4))' }} />
+            <span className="text-[10px] font-semibold tracking-[0.3em] uppercase" style={{ color: SUB }}>Testimonials</span>
+            <div className="flex-1 h-px" style={{ background: 'linear-gradient(to left, transparent, rgba(212,175,55,0.4))' }} />
           </div>
 
           <div className="relative max-w-4xl mx-auto">
@@ -511,18 +580,24 @@ export default function Home() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -18 }}
                 transition={{ duration: 0.55 }}
-                className={`text-center px-6 py-12 md:p-20 rounded-[28px] ${isDark ? 'bg-[#211713]' : 'tile-cream'}`}
+                className="text-center p-12 md:p-20"
+                style={{
+                  background: isDark ? '#0B0B0B' : '#FFFFFF',
+                  border: `1px solid ${BORD}`,
+                  borderRadius: 24,
+                  boxShadow: isDark ? '0 24px 60px rgba(0,0,0,0.5)' : '0 12px 50px rgba(0,0,0,0.07)',
+                }}
               >
                 <div className="flex justify-center gap-1 mb-8">
-                  {Array(5).fill(0).map((_, i) => <Star key={i} size={15} fill="#AC8870" style={{ color: '#AC8870' }} />)}
+                  {Array(5).fill(0).map((_, i) => <Star key={i} size={14} fill="#D4AF37" style={{ color: '#D4AF37' }} />)}
                 </div>
                 <p className="font-playfair font-medium leading-relaxed mb-10"
                   style={{ fontSize: 'clamp(17px, 2.2vw, 24px)', color: TEXT }}>
                   {TESTIMONIALS[tIdx].text}
                 </p>
                 <div className="flex items-center justify-center gap-3">
-                  <div className="h-px w-8 bg-[#AC8870]" />
-                  <p className="text-[11px] font-bold tracking-widest uppercase" style={{ color: isDark ? '#DDBFA5' : '#500908' }}>
+                  <div className="h-px w-8" style={{ background: '#D4AF37' }} />
+                  <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: '#D4AF37' }}>
                     {TESTIMONIALS[tIdx].name}
                   </p>
                 </div>
@@ -530,17 +605,14 @@ export default function Home() {
             </AnimatePresence>
 
             {/* Dots */}
-            <div className="flex justify-center mt-4">
+            <div className="flex justify-center gap-2 mt-8">
               {TESTIMONIALS.map((_, i) => (
                 <button
                   key={i}
                   onClick={() => setTIdx(i)}
-                  aria-label={`Show testimonial ${i + 1}`}
-                  aria-current={i === tIdx}
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center"
-                >
-                  <span className="rounded-full transition-all duration-500" style={{ width: i === tIdx ? 24 : 7, height: 7, background: i === tIdx ? (isDark ? '#DDBFA5' : '#500908') : (isDark ? '#3A2A22' : '#DDBFA5') }} />
-                </button>
+                  className="rounded-full transition-all duration-400"
+                  style={{ width: i === tIdx ? 22 : 6, height: 6, background: i === tIdx ? '#D4AF37' : (isDark ? '#2A2A2A' : '#D0CEC9') }}
+                />
               ))}
             </div>
           </div>
@@ -548,6 +620,5 @@ export default function Home() {
       </section>
 
     </div>
-    </MotionConfig>
   );
 }

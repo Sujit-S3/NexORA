@@ -46,16 +46,16 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout>
-      <div className="bg-[#FFF9EF] dark:bg-[#211713] border border-[#AC8870]/25 dark:border-[#DDBFA5]/20 rounded-[28px] p-6 sm:p-8 md:p-10 shadow-[0_24px_56px_rgba(80,9,8,0.10)]">
+      <div className="bg-[rgba(255,255,255,0.75)] dark:bg-[rgba(255,255,255,0.08)] backdrop-blur-2xl border border-white/50 dark:border-white/10 rounded-[2rem] p-8 md:p-10 shadow-[0_20px_40px_rgba(0,0,0,0.05)] dark:shadow-[0_20px_40px_rgba(0,0,0,0.5)]">
 
         <div className="flex flex-col items-center text-center mb-10">
           <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.2 }}>
             <MainLogo className="w-14 h-14" showText={true} textClassName="text-xl font-bold" />
           </motion.div>
-          <h1 className="font-playfair text-4xl font-medium text-[#0E0605] dark:text-[#FCF3E6] mt-6">
+          <h1 className="text-3xl font-display font-bold text-[#1A1A1A] dark:text-[#F5F2E8] mt-6">
             New Password
           </h1>
-          <p className="text-[#5C5B5A] dark:text-[#D8C7B4] mt-2 text-sm">
+          <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">
             Create a strong new password for your account
           </p>
         </div>
@@ -63,11 +63,11 @@ export default function ResetPassword() {
         {!success ? (
           <>
             {error && (
-              <div className="mb-6 p-4 bg-red-50/50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm rounded-[20px] text-center">
+              <div className="mb-6 p-4 bg-red-50/50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm rounded-xl text-center">
                 {error}
                 {error.includes('expired') && (
                   <div className="mt-2">
-                    <Link to="/forgot-password" className="inline-flex min-h-[44px] items-center text-[#500908] dark:text-[#DDBFA5] underline underline-offset-4 text-xs font-semibold">Request a new link</Link>
+                    <Link to="/forgot-password" className="text-[#D4AF37] underline text-xs">Request a new link</Link>
                   </div>
                 )}
               </div>
@@ -83,11 +83,10 @@ export default function ResetPassword() {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
-                  className="w-full min-h-[56px] bg-[#FFF9EF] dark:bg-white/5 border border-[#AC8870]/35 dark:border-[#DDBFA5]/25 focus:border-[#500908] dark:focus:border-[#DDBFA5] focus:ring-2 focus:ring-[#500908]/15 rounded-[16px] py-4 pl-5 pr-14 text-[#0E0605] dark:text-[#FCF3E6] outline-none transition-all"
+                  className="w-full bg-white dark:bg-[#0B0B0B] border border-gray-200 dark:border-[#1A1A1A] focus:border-[#D4AF37]/50 rounded-xl py-4 pl-5 pr-12 text-gray-900 dark:text-white outline-none transition-all text-[15px]"
                 />
                 <button type="button" onClick={() => setShowPw(v => !v)}
-                  aria-label={showPw ? 'Hide password' : 'Show password'}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full text-[#5C5B5A] dark:text-[#D8C7B4] hover:text-[#500908] dark:hover:text-[#DDBFA5] transition-colors">
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#D4AF37] transition-colors">
                   {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
@@ -98,17 +97,17 @@ export default function ResetPassword() {
                 value={confirm}
                 onChange={e => setConfirm(e.target.value)}
                 required
-                className="w-full min-h-[56px] bg-[#FFF9EF] dark:bg-white/5 border border-[#AC8870]/35 dark:border-[#DDBFA5]/25 focus:border-[#500908] dark:focus:border-[#DDBFA5] focus:ring-2 focus:ring-[#500908]/15 rounded-[16px] py-4 pl-5 pr-5 text-[#0E0605] dark:text-[#FCF3E6] outline-none transition-all"
+                className="w-full bg-white dark:bg-[#0B0B0B] border border-gray-200 dark:border-[#1A1A1A] focus:border-[#D4AF37]/50 rounded-xl py-4 pl-5 pr-5 text-gray-900 dark:text-white outline-none transition-all text-[15px]"
               />
 
               {/* Password strength bar */}
               <div className="flex gap-1">
                 {[1,2,3,4].map(i => (
                   <div key={i} className={`h-1 flex-1 rounded-full transition-all ${
-                    password.length === 0 ? 'bg-[#DDBFA5]/50 dark:bg-white/10' :
-                    password.length < 8  ? (i <= 1 ? 'bg-red-400' : 'bg-[#DDBFA5]/50 dark:bg-white/10') :
-                    password.length < 10 ? (i <= 2 ? 'bg-amber-400' : 'bg-[#DDBFA5]/50 dark:bg-white/10') :
-                    password.length < 14 ? (i <= 3 ? 'bg-[#500908]' : 'bg-[#DDBFA5]/50 dark:bg-white/10') :
+                    password.length === 0 ? 'bg-gray-200 dark:bg-[#222]' :
+                    password.length < 8  ? (i <= 1 ? 'bg-red-400' : 'bg-gray-200 dark:bg-[#222]') :
+                    password.length < 10 ? (i <= 2 ? 'bg-amber-400' : 'bg-gray-200 dark:bg-[#222]') :
+                    password.length < 14 ? (i <= 3 ? 'bg-[#D4AF37]' : 'bg-gray-200 dark:bg-[#222]') :
                     'bg-emerald-400'
                   }`} />
                 ))}
@@ -119,7 +118,7 @@ export default function ResetPassword() {
                 whileTap={{ scale: 0.98 }}
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[56px] py-4 rounded-full bg-[#0E0605] text-[#FCF3E6] hover:bg-[#500908] font-bold tracking-wide shadow-[0_16px_32px_rgba(80,9,8,0.18)] transition-all duration-300 disabled:opacity-70 flex items-center justify-center gap-2 mt-2"
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white font-bold tracking-wide shadow-[0_10px_20px_rgba(212,175,55,0.3)] hover:shadow-[0_15px_25px_rgba(212,175,55,0.4)] transition-all duration-300 disabled:opacity-70 flex items-center justify-center gap-2 mt-2"
               >
                 <Lock size={16} />
                 {loading ? 'Resetting…' : 'Reset Password'}
@@ -128,18 +127,18 @@ export default function ResetPassword() {
           </>
         ) : (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center py-4">
-            <div className="w-16 h-16 bg-[#EAD9C2] dark:bg-white/5 border border-[#AC8870]/30 rounded-full flex items-center justify-center mx-auto mb-5">
-              <CheckCircle size={32} className="text-[#500908] dark:text-[#DDBFA5]" />
+            <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-5">
+              <CheckCircle size={32} className="text-emerald-400" />
             </div>
-            <h2 className="text-xl font-semibold text-[#0E0605] dark:text-[#FCF3E6] mb-2">Password Reset!</h2>
-            <p className="text-[#5C5B5A] dark:text-[#D8C7B4] text-sm">
+            <h2 className="text-xl font-semibold text-[#1A1A1A] dark:text-[#F5F2E8] mb-2">Password Reset!</h2>
+            <p className="text-gray-500 dark:text-gray-400 text-sm">
               Your password has been updated. Signing you in…
             </p>
           </motion.div>
         )}
 
         <div className="mt-8 text-center">
-          <Link to="/login" className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-[#5C5B5A] dark:text-[#D8C7B4] hover:text-[#500908] dark:hover:text-[#DDBFA5] transition-colors">
+          <Link to="/login" className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-[#D4AF37] transition-colors">
             <ArrowLeft size={14} /> Back to sign in
           </Link>
         </div>
