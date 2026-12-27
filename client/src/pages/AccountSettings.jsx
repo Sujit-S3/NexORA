@@ -104,16 +104,16 @@ const AccountSettings = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FCF3E6] pb-28 pt-28 dark:bg-[#17100D] md:pt-32 lg:pb-20">
-      <div className="container-app max-w-3xl">
-        <h1 className="font-playfair mb-8 text-4xl font-medium text-[#0E0605] dark:text-[#FCF3E6] lg:text-5xl">Account Settings</h1>
+    <div className="bg-transparent min-h-screen pt-32 pb-20">
+      <div className="container-app max-w-2xl">
+        <h1 className="text-3xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] tracking-tight mb-8">Account Settings</h1>
 
-        <div className="rounded-[28px] border border-[#AC8870]/25 bg-[#FFF9EF] p-6 dark:border-[#DDBFA5]/20 dark:bg-[#211713] sm:p-10">
+        <div className="glass-panel p-10">
           {/* Avatar */}
-          <div className="mb-10 flex flex-wrap items-center gap-5">
-            <div className="tile-sand flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#AC8870]/30 dark:bg-white/5">
+          <div className="flex items-center gap-6 mb-10">
+            <div className="w-20 h-20 rounded-full bg-white/10 dark:bg-[#0B1220]/60 backdrop-blur-md border border-gray-200/50 dark:border-[rgba(212,175,55,0.2)] flex items-center justify-center overflow-hidden shrink-0">
               {user?.avatar?.url ? (
-                <img src={user.avatar.url} alt="Your avatar" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={user.avatar.url} alt="Your avatar" className="w-full h-full object-cover" />
               ) : (
                 <MainLogo className="w-10 h-10" />
               )}
@@ -123,20 +123,20 @@ const AccountSettings = () => {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAvatar}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#0E0605]/20 bg-[#FCF3E6] px-5 py-2.5 text-sm font-semibold text-[#0E0605] transition-colors hover:bg-[#F7EAD8] disabled:opacity-50 dark:border-[#DDBFA5]/30 dark:bg-white/5 dark:text-[#FCF3E6] dark:hover:bg-white/10"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/5 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-full hover:border-[#D4AF37]/50 transition-all font-medium text-sm disabled:opacity-50"
               >
                 {uploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
                 {uploadingAvatar ? 'Uploading…' : 'Change Avatar'}
               </button>
               <input ref={fileInputRef} type="file" accept="image/jpeg,image/jpg,image/png,image/webp" onChange={handleAvatarSelect} className="hidden" />
-              <p className="text-xs text-[#5C5B5A] dark:text-[#D8C7B4] mt-2">JPEG, PNG or WebP. Max 5MB.</p>
+              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-2">JPEG, PNG or WebP. Max 5MB.</p>
             </div>
           </div>
 
           {message && (
             <div
               role="alert"
-              className={`mb-6 rounded-[20px] px-4 py-3 text-sm ${message.type === 'success' ? 'bg-green-500/10 text-green-600 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}
+              className={`mb-6 px-4 py-3 rounded-lg text-sm ${message.type === 'success' ? 'bg-green-500/10 text-green-600 border border-green-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}
             >
               {message.text}
             </div>
@@ -144,22 +144,22 @@ const AccountSettings = () => {
 
           <form onSubmit={handleSubmit}>
             <FloatingInput id="settings-name" label="Full Name" value={form.name} onChange={handleChange('name')} required minLength={2} maxLength={50} />
-            <div className="mb-2 grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-4 items-end mb-2">
               <div className="mb-4">
-                <label htmlFor="settings-country-code" className="block text-xs text-[#5C5B5A] dark:text-[#D8C7B4] mb-2">Country Dial Code</label>
+                <label htmlFor="settings-country-code" className="block text-xs text-gray-500 dark:text-gray-400 mb-2">Country Dial Code</label>
                 <select
                   id="settings-country-code"
                   value={form.countryCode}
                   onChange={handleChange('countryCode')}
-                  className="min-h-[52px] w-full rounded-[16px] border border-[#AC8870]/35 bg-[#FFF9EF] px-4 py-3.5 text-[#0E0605] outline-none transition-all focus:border-[#500908] focus:ring-2 focus:ring-[#500908]/15 dark:border-[#DDBFA5]/25 dark:bg-white/5 dark:text-[#FCF3E6]"
+                  className="w-full bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3.5 text-gray-900 dark:text-white backdrop-blur-md outline-none focus:border-[#D4AF37] transition-all"
                 >
                   {COUNTRY_CURRENCY_OPTIONS.map((opt) => (
-                    <option key={opt.code} value={opt.code} className="bg-[#FFF9EF] dark:bg-[#211713]">
+                    <option key={opt.code} value={opt.code} className="bg-white dark:bg-[#111]">
                       {opt.label}
                     </option>
                   ))}
                   {!COUNTRY_CURRENCY_OPTIONS.some((opt) => opt.code === form.countryCode) && (
-                    <option value={form.countryCode} className="bg-[#FFF9EF] dark:bg-[#211713]">
+                    <option value={form.countryCode} className="bg-white dark:bg-[#111]">
                       {form.countryCode}
                     </option>
                   )}
@@ -169,16 +169,16 @@ const AccountSettings = () => {
             </div>
 
             <div className="mb-6">
-              <label htmlFor="settings-currency" className="block text-xs text-[#5C5B5A] dark:text-[#D8C7B4] mb-2">Store Currency (Auto from phone country)</label>
+              <label htmlFor="settings-currency" className="block text-xs text-gray-500 dark:text-gray-400 mb-2">Store Currency (Auto from phone country)</label>
               <select
                 id="settings-currency"
                 value={form.currency}
                 onChange={handleChange('currency')}
                 disabled
-                className="min-h-[52px] w-full cursor-not-allowed rounded-[16px] border border-[#AC8870]/30 bg-[#F7EAD8] px-4 py-3 text-[#0E0605] opacity-90 outline-none dark:border-[#DDBFA5]/20 dark:bg-white/5 dark:text-[#FCF3E6]"
+                className="w-full bg-white/40 dark:bg-black/20 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white backdrop-blur-md outline-none opacity-90 cursor-not-allowed"
               >
                 {UNIQUE_CURRENCY_OPTIONS.map((opt) => (
-                  <option key={opt.currency} value={opt.currency} className="bg-[#FFF9EF] dark:bg-[#211713]">
+                  <option key={opt.currency} value={opt.currency} className="bg-white dark:bg-[#111]">
                     {opt.currency} ({opt.symbol})
                   </option>
                 ))}
@@ -188,21 +188,21 @@ const AccountSettings = () => {
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[56px] w-full rounded-full bg-[#0E0605] py-4 text-[12px] font-bold uppercase tracking-widest text-[#FCF3E6] transition-colors hover:bg-[#500908] disabled:opacity-50"
+              className="w-full py-4 text-[12px] font-bold tracking-widest uppercase bg-[#D4AF37] text-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {saving ? 'Saving…' : 'Save Changes'}
             </button>
           </form>
 
-          <form onSubmit={handlePasswordSubmit} className="mt-10 border-t border-[#AC8870]/25 pt-8 dark:border-[#DDBFA5]/20">
-            <h2 className="font-playfair mb-6 text-2xl font-medium text-[#0E0605] dark:text-[#FCF3E6]">Change Password</h2>
+          <form onSubmit={handlePasswordSubmit} className="mt-10 border-t border-gray-200/50 dark:border-white/10 pt-8">
+            <h2 className="text-lg font-bold text-[#111827] dark:text-[#F5F5F5] mb-6">Change Password</h2>
             <FloatingInput id="settings-current-password" label="Current Password" type="password" autoComplete="current-password" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} required />
             <FloatingInput id="settings-new-password" label="New Password (min. 8 characters)" type="password" autoComplete="new-password" value={passwordForm.newPassword} onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} required minLength={8} maxLength={128} />
             <FloatingInput id="settings-confirm-password" label="Confirm New Password" type="password" autoComplete="new-password" value={passwordForm.confirmPassword} onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })} required minLength={8} maxLength={128} />
             <button
               type="submit"
               disabled={changingPassword}
-              className="min-h-[56px] w-full rounded-full border border-[#500908] py-4 text-[12px] font-bold uppercase tracking-widest text-[#500908] transition-colors hover:bg-[#500908] hover:text-[#FCF3E6] disabled:opacity-50 dark:border-[#DDBFA5] dark:text-[#DDBFA5] dark:hover:bg-[#DDBFA5] dark:hover:text-[#0E0605]"
+              className="w-full py-4 text-[12px] font-bold tracking-widest uppercase border border-[#D4AF37] text-[#B38945] dark:text-[#D4AF37] rounded-lg hover:bg-[#D4AF37]/10 transition-colors disabled:opacity-50"
             >
               {changingPassword ? 'Changing…' : 'Change Password'}
             </button>

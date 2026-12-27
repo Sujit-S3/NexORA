@@ -19,12 +19,12 @@ function DiscoveryProductRow({ products = [], title }) {
   return (
     <section className="w-full">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-playfair text-lg text-[#0E0605] dark:text-white">{title}</h2>
+        <h2 className="font-playfair text-lg text-black dark:text-white">{title}</h2>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setStart(value => Math.max(0, value - 1))}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DDBFA5]/60 text-[#5C5B5A] transition-colors hover:border-[#AC8870]/50 hover:text-[#500908] dark:border-[#DDBFA5]/20 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-colors hover:border-[#D4AF37]/50 hover:text-[#D4AF37] dark:border-[#1A1A1A]"
             title="Previous"
           >
             <ChevronLeft size={14} />
@@ -32,7 +32,7 @@ function DiscoveryProductRow({ products = [], title }) {
           <button
             type="button"
             onClick={() => setStart(value => Math.min(maxStart, value + 1))}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#DDBFA5]/60 text-[#5C5B5A] transition-colors hover:border-[#AC8870]/50 hover:text-[#500908] dark:border-[#DDBFA5]/20 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-500 transition-colors hover:border-[#D4AF37]/50 hover:text-[#D4AF37] dark:border-[#1A1A1A]"
             title="Next"
           >
             <ChevronRight size={14} />
@@ -44,9 +44,9 @@ function DiscoveryProductRow({ products = [], title }) {
           <Link
             key={product._id || product.slug || product.name}
             to={`/product/${product.slug}`}
-            className="group rounded-[24px] border border-[#DDBFA5]/60 bg-white p-3 shadow-sm transition-colors hover:border-[#AC8870]/50 dark:border-[#DDBFA5]/20 dark:bg-[#17100D]/80 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
+            className="group rounded-2xl border border-gray-200 bg-white/75 p-3 shadow-sm transition-colors hover:border-[#D4AF37]/50 dark:border-[#1A1A1A] dark:bg-[#080808]/80"
           >
-            <div className="mb-3 flex h-32 items-center justify-center rounded-[20px] bg-[#DDBFA5]/50 dark:bg-white/5">
+            <div className="mb-3 flex h-32 items-center justify-center rounded-xl bg-[#F8F7F3] dark:bg-[#111]">
               <img
                 loading="lazy"
                 src={productPhotos(product)[0]?.url || getLuxuryFallback()}
@@ -57,11 +57,11 @@ function DiscoveryProductRow({ products = [], title }) {
                 }}
               />
             </div>
-            <p className="truncate text-[8px] font-bold uppercase tracking-widest text-[#5C5B5A]">{product.brand}</p>
-            <h3 className="mt-1 truncate font-playfair text-[14px] text-[#0E0605] transition-colors group-hover:text-[#500908] dark:text-white motion-reduce:transition-none">
+            <p className="truncate text-[8px] font-bold uppercase tracking-widest text-gray-500">{product.brand}</p>
+            <h3 className="mt-1 truncate font-playfair text-[14px] text-black transition-colors group-hover:text-[#B38945] dark:text-white">
               {product.name}
             </h3>
-            <p className="mt-1 text-[12px] text-[#5C5B5A] dark:text-[#DDBFA5]">{formatPrice(product.discountPrice || product.price || 0)}</p>
+            <p className="mt-1 text-[12px] text-gray-600 dark:text-gray-400">{formatPrice(product.discountPrice || product.price || 0)}</p>
           </Link>
         ))}
       </div>
@@ -84,23 +84,23 @@ function DiscoveryHero({
   const available = aiHealth?.available !== false;
 
   return (
-    <div className="w-full max-w-full overflow-x-clip bg-[#FCF3E6] dark:bg-[#17100D] px-4 pb-16 pt-24 font-jakarta text-[#0E0605] dark:text-white md:px-6">
+    <div className="px-4 pb-16 pt-24 font-jakarta text-black dark:text-white md:px-6">
       <section className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="min-w-0">
           <div className="max-w-4xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#AC8870]/25 bg-[#DDBFA5]/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.24em] text-[#500908]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/25 bg-[#D4AF37]/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.24em] text-[#D4AF37]">
               <Sparkles size={11} />
               {available ? 'NexORA Intelligence Active' : 'NexORA Intelligence Offline'}
             </div>
-            <h1 className="font-playfair text-5xl leading-[1.02] text-[#0E0605] dark:text-white md:text-7xl">
+            <h1 className="font-playfair text-5xl leading-[1.02] text-black dark:text-white md:text-7xl">
               The private operating system for luxury shopping.
             </h1>
-            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5C5B5A] dark:text-[#DDBFA5]">
+            <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-gray-600 dark:text-gray-400">
               Tell NexORA what you need and it will build the profile, curate the products, compare tradeoffs, and move you toward checkout.
             </p>
           </div>
 
-          <div className="mt-8 rounded-[28px] border border-[#DDBFA5]/60 bg-white/80 p-3 shadow-[0_22px_80px_rgba(15,15,15,0.08)] backdrop-blur-xl dark:border-[#DDBFA5]/20 dark:bg-[#17100D]/90">
+          <div className="mt-8 rounded-3xl border border-gray-200 bg-white/80 p-3 shadow-[0_22px_80px_rgba(15,15,15,0.08)] backdrop-blur-xl dark:border-[#1A1A1A] dark:bg-[#080808]/90">
             <div className="relative">
               <input
                 ref={inputRef}
@@ -110,13 +110,13 @@ function DiscoveryHero({
                 onKeyDown={onKeyDown}
                 disabled={!available}
                 placeholder={available ? placeholder : 'Concierge is currently unavailable...'}
-                className="h-14 w-full rounded-[24px] border border-[#DDBFA5]/60 bg-white pl-6 pr-16 text-[15px] text-[#0E0605] outline-none transition-colors focus:border-[#AC8870]/50 disabled:opacity-50 dark:border-[#DDBFA5]/20 dark:bg-[#17100D] dark:text-white motion-reduce:transition-none"
+                className="h-14 w-full rounded-2xl border border-gray-200 bg-white pl-5 pr-14 text-[15px] text-black outline-none transition-colors focus:border-[#D4AF37]/50 disabled:opacity-50 dark:border-[#1A1A1A] dark:bg-[#0B0B0B] dark:text-white"
               />
               <button
                 type="button"
                 onClick={() => onSend()}
                 disabled={!input.trim() || !available}
-                className="absolute bottom-2 right-2 top-2 flex w-11 items-center justify-center rounded-full bg-[#0E0605] text-[#FCF3E6] transition-colors hover:bg-[#500908] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white dark:hover:text-black min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
+                className="absolute bottom-2 right-2 top-2 flex w-10 items-center justify-center rounded-xl bg-[#D4AF37] text-black transition-colors hover:bg-black hover:text-white disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white dark:hover:text-black"
                 title="Send"
               >
                 <Send size={15} />
@@ -128,8 +128,8 @@ function DiscoveryHero({
           </div>
         </div>
 
-        <aside className="rounded-[28px] border border-[#AC8870]/20 bg-[#DDBFA5]/10 p-5 backdrop-blur-xl dark:border-[#DDBFA5]/20 dark:bg-[#17100D]/90">
-          <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#500908]">Launch A Journey</p>
+        <aside className="rounded-3xl border border-[#D4AF37]/20 bg-[#D4AF37]/10 p-5 backdrop-blur-xl dark:border-[#1A1A1A] dark:bg-[#080808]/90">
+          <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#D4AF37]">Launch A Journey</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {LUXURY_COLLECTIONS.map((collection, index) => {
               const Icon = collection.icon;
@@ -142,12 +142,12 @@ function DiscoveryHero({
                   transition={{ delay: index * 0.04 }}
                   onClick={() => (collection.action === 'WIZARD' ? onStartWizard() : onSelectCollection(collection.prompt))}
                   className={[
-                    'group min-h-[118px] rounded-[24px] border bg-white p-3 text-left shadow-sm transition-colors hover:border-[#AC8870] hover:bg-[#FCF3E6] dark:bg-[#17100D] min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none',
-                    'border-[#DDBFA5]/60',
+                    'group min-h-[118px] rounded-2xl border bg-white/80 p-3 text-left shadow-sm transition-colors hover:border-[#D4AF37]/50 dark:bg-[#0B0B0B]',
+                    collection.accent,
                   ].join(' ')}
                 >
-                  <Icon size={17} className="text-[#500908]" />
-                  <p className="mt-5 font-playfair text-[14px] leading-tight text-[#0E0605] transition-colors group-hover:text-[#500908] dark:text-white motion-reduce:transition-none">
+                  <Icon size={17} className="text-[#D4AF37]" />
+                  <p className="mt-5 font-playfair text-[14px] leading-tight text-black transition-colors group-hover:text-[#B38945] dark:text-white">
                     {collection.title}
                   </p>
                 </motion.button>

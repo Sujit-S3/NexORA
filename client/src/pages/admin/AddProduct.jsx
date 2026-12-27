@@ -11,11 +11,11 @@ import { createEmptyVariant, normalizeProductStockAndVariants } from '../../util
 
 const Toggle = ({ value, onChange, label }) => (
   <div className="flex items-center justify-between">
-    <span className="text-sm text-[#0E0605] dark:text-[#DDBFA5]">{label}</span>
+    <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
     <button
       type="button"
       onClick={() => onChange(!value)}
-      className={`w-11 h-6 rounded-full relative transition-colors ${value ? 'bg-[#0E0605]' : 'bg-[#DDBFA5] dark:bg-[#5C5B5A]'}`}
+      className={`w-11 h-6 rounded-full relative transition-colors ${value ? 'bg-[#D4AF37]' : 'bg-gray-300 dark:bg-gray-600'}`}
     >
       <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-transform ${value ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
@@ -26,7 +26,7 @@ const InputField = ({ label, required, htmlFor, children }) => {
   const fieldId = htmlFor || `product-field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
   return (
     <div>
-      <label htmlFor={fieldId} className="block text-xs font-semibold text-[#5C5B5A] dark:text-[#DDBFA5] uppercase tracking-widest mb-1.5">
+      <label htmlFor={fieldId} className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1.5">
         {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       {htmlFor ? children : cloneElement(children, { id: fieldId })}
@@ -175,28 +175,28 @@ const AddProduct = () => {
     }
   };
 
-  const inputCls = "w-full px-4 py-2.5 bg-white/60 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[#AC8870]/40 transition-all text-sm placeholder-[#5C5B5A]/70 min-h-[44px]";
+  const inputCls = "w-full px-4 py-2.5 bg-white/60 dark:bg-[#0B1220]/60 border border-gray-200/70 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/40 transition-all text-sm placeholder-gray-400";
 
   return (
     <div className="min-h-full flex flex-col font-sans">
       {/* Topbar */}
-      <header className="flex items-center gap-4 px-8 py-5 border-b border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] bg-white/80 dark:bg-[#17100D]/80 sticky top-0 z-10 backdrop-blur-md">
+      <header className="flex items-center gap-4 px-8 py-5 border-b border-gray-200 dark:border-[rgba(255,255,255,0.05)] bg-white/80 dark:bg-[#0B1220]/80 sticky top-0 z-10 backdrop-blur-md">
         <button
           type="button"
           onClick={() => navigate('/admin/products')}
-          className="w-11 h-11 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-[#DDBFA5]/60 dark:border-white/10 hover:bg-white/10 transition-colors text-[#5C5B5A] min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:bg-white/10 transition-colors text-gray-500"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
         <div>
-          <h1 className="text-xl font-bold text-[#0E0605] dark:text-white tracking-wide font-playfair">Add New Product</h1>
-          <p className="text-xs text-[#5C5B5A] mt-0.5">Create and publish a new product to your store</p>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-wide">Add New Product</h1>
+          <p className="text-xs text-gray-500 mt-0.5">Create and publish a new product to your store</p>
         </div>
       </header>
 
       <main className="flex-1 p-8 overflow-y-auto">
         {formError && (
-          <div role="alert" className="max-w-7xl mx-auto mb-6 p-4 rounded-[20px] bg-red-500/10 border border-red-500/30 text-red-500 text-sm">
+          <div role="alert" className="max-w-7xl mx-auto mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm">
             {formError}
           </div>
         )}
@@ -206,10 +206,10 @@ const AddProduct = () => {
           <div className="lg:col-span-2 space-y-6">
 
             {/* 1. Product Identity */}
-            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">1</div>
-                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Product Identity</h2>
+                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">1</div>
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Product Identity</h2>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
@@ -237,11 +237,11 @@ const AddProduct = () => {
             </section>
 
             {/* 2. Description */}
-            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">2</div>
-                  <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Product Story</h2>
+                  <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">2</div>
+                  <h2 className="text-base font-semibold text-gray-900 dark:text-white">Product Story</h2>
                 </div>
               </div>
               <InputField label="Description" required>
@@ -256,21 +256,21 @@ const AddProduct = () => {
             </section>
 
             {/* 3. Pricing & Inventory */}
-            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">3</div>
-                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Pricing & Inventory</h2>
+                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">3</div>
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Pricing & Inventory</h2>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <InputField label="Price (₹)" htmlFor="product-field-price" required>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5B5A] text-sm">₹</span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₹</span>
                     <input id="product-field-price" type="number" min="0" value={form.price} onChange={e => set('price', e.target.value)} className={inputCls + ' pl-8'} placeholder="0" />
                   </div>
                 </InputField>
                 <InputField label="Discount / Sale Price (₹)" htmlFor="product-field-discount-price">
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5B5A] text-sm">₹</span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">₹</span>
                     <input id="product-field-discount-price" type="number" min="0" value={form.discountPrice} onChange={e => set('discountPrice', e.target.value)} className={inputCls + ' pl-8'} placeholder="Optional (< Price)" />
                   </div>
                 </InputField>
@@ -281,10 +281,10 @@ const AddProduct = () => {
             </section>
 
             {/* 4. Tags */}
-            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">4</div>
-                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Tags</h2>
+                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">4</div>
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Tags</h2>
               </div>
               <div className="flex gap-2 mb-3">
                 <input
@@ -294,16 +294,16 @@ const AddProduct = () => {
                   className={inputCls + ' flex-1'}
                   placeholder="Type a tag and press Enter or +"
                 />
-                <button type="button" onClick={addTag} className="w-11 h-11 flex items-center justify-center rounded-[20px] bg-[#DDBFA5]/10 text-[#500908] hover:bg-[#DDBFA5]/20 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+                <button type="button" onClick={addTag} className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-colors">
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
               {form.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {form.tags.map(t => (
-                    <span key={t} className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDBFA5]/10 text-[#500908] text-xs font-medium">
+                    <span key={t} className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/10 text-[#D4AF37] text-xs font-medium">
                       <Tag className="w-3 h-3" />{t}
-                      <button type="button" onClick={() => removeTag(t)} className="hover:text-red-400 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"><X className="w-3 h-3" /></button>
+                      <button type="button" onClick={() => removeTag(t)} className="hover:text-red-400 transition-colors"><X className="w-3 h-3" /></button>
                     </span>
                   ))}
                 </div>
@@ -311,22 +311,22 @@ const AddProduct = () => {
             </section>
 
             {/* 5. Product Variations (Sizes) */}
-            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
               <div className="flex items-center justify-between mb-5">
                 <div className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">5</div>
-                  <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Sizes & Variations</h2>
+                  <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">5</div>
+                  <h2 className="text-base font-semibold text-gray-900 dark:text-white">Sizes & Variations</h2>
                 </div>
-                <button type="button" onClick={() => setForm(f => ({ ...f, variants: [...f.variants, createEmptyVariant(f.stock, f.variants)] }))} className="text-xs font-bold uppercase tracking-widest text-[#500908] hover:text-[#500908] min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
+                <button type="button" onClick={() => setForm(f => ({ ...f, variants: [...f.variants, createEmptyVariant(f.stock, f.variants)] }))} className="text-xs font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#B38945]">
                   + Add Variant
                 </button>
               </div>
               
               {form.variants.length === 0 ? (
-                <p className="text-sm text-[#5C5B5A]">No variations added. Using global stock.</p>
+                <p className="text-sm text-gray-500">No variations added. Using global stock.</p>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#5C5B5A] px-1">
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-500 px-1">
                     <span className="flex-1">Size *</span>
                     <span className="flex-1">Color</span>
                     <span className="flex-1">SKU</span>
@@ -359,7 +359,7 @@ const AddProduct = () => {
                         const newVars = [...form.variants];
                         newVars.splice(i, 1);
                         set('variants', newVars);
-                      }} className="w-11 h-11 flex-shrink-0 flex items-center justify-center rounded-[20px] bg-red-500/10 text-red-500 hover:bg-red-500/20 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
+                      }} className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500/20">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -369,10 +369,10 @@ const AddProduct = () => {
             </section>
 
             {/* 6. Size Chart HTML */}
-            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">6</div>
-                <h2 className="text-base font-semibold text-[#0E0605] dark:text-white">Size Chart (HTML/Table)</h2>
+                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">6</div>
+                <h2 className="text-base font-semibold text-gray-900 dark:text-white">Size Chart (HTML/Table)</h2>
               </div>
               <InputField label="Size Guide Rich Text / HTML">
                 <textarea
@@ -388,11 +388,11 @@ const AddProduct = () => {
             {/* Action Footer */}
             <div className="flex items-center justify-between pt-2">
               <button type="button" onClick={() => navigate('/admin/products')}
-                className="px-6 py-2.5 rounded-[20px] border border-[#DDBFA5]/60 dark:border-white/10 text-[#5C5B5A] text-sm font-medium hover:bg-[#500908]/5 dark:hover:bg-white/5 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+                className="px-6 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 text-gray-500 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                 Cancel
               </button>
               <button type="submit" disabled={saving}
-                className="flex items-center gap-2 px-8 py-2.5 rounded-[20px] bg-gradient-to-r from-[#500908] to-[#AC8870] text-[#17100D] text-sm font-bold shadow-[0_4px_15px_rgba(172,136,112,0.3)] hover:shadow-[0_4px_20px_rgba(172,136,112,0.5)] transition-all disabled:opacity-50 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+                className="flex items-center gap-2 px-8 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-[#0B1220] text-sm font-bold shadow-[0_4px_15px_rgba(212,175,55,0.3)] hover:shadow-[0_4px_20px_rgba(212,175,55,0.5)] transition-all disabled:opacity-50">
                 {saving ? <Spinner size="sm" /> : <Check className="w-4 h-4" />}
                 {saving ? 'Publishing...' : 'Publish Product'}
               </button>
@@ -403,10 +403,10 @@ const AddProduct = () => {
           <div className="space-y-6">
 
             {/* Media Studio */}
-            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
+            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-6 h-6 rounded-full bg-[#0E0605] flex items-center justify-center text-[#FCF3E6] text-xs font-bold">7</div>
-                <h2 className="text-sm font-semibold text-[#0E0605] dark:text-white">Media Studio</h2>
+                <div className="w-6 h-6 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#0B1220] text-xs font-bold">7</div>
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Media Studio</h2>
               </div>
 
               {/* Drop Zone */}
@@ -418,12 +418,12 @@ const AddProduct = () => {
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click(); } }}
                 onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
                 onDragOver={e => e.preventDefault()}
-                className="border-2 border-dashed border-[rgba(172,136,112,0.3)] rounded-[20px] p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-[#DDBFA5]/5 transition-colors mb-4 motion-reduce:transition-none"
+                className="border-2 border-dashed border-[rgba(212,175,55,0.3)] rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-[#D4AF37]/5 transition-colors mb-4"
               >
-                <UploadCloud className="w-7 h-7 text-[#500908]/60 mb-2" />
-                <p className="text-sm text-[#5C5B5A] dark:text-[#DDBFA5] font-medium">Drag & drop or click to upload</p>
-                <p className="text-xs text-[#5C5B5A] mt-1">PNG, JPG, WEBP — Max 10 images</p>
-                <input ref={fileRef} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]" onChange={e => handleFiles(e.target.files)} aria-hidden="true" tabIndex={-1} />
+                <UploadCloud className="w-7 h-7 text-[#D4AF37]/60 mb-2" />
+                <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">Drag & drop or click to upload</p>
+                <p className="text-xs text-gray-400 mt-1">PNG, JPG, WEBP — Max 10 images</p>
+                <input ref={fileRef} type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => handleFiles(e.target.files)} aria-hidden="true" tabIndex={-1} />
               </div>
 
               {imageError && <p role="alert" className="mb-3 text-xs text-red-500">{imageError}</p>}
@@ -432,13 +432,13 @@ const AddProduct = () => {
               {previews.length > 0 && (
                 <div className="grid grid-cols-4 gap-2">
                   {previews.map((url, i) => (
-                    <div key={i} className={`relative aspect-square rounded-2xl border-2 overflow-hidden ${i === 0 ? 'border-[#AC8870]' : 'border-[#DDBFA5]/60 dark:border-white/10'}`}>
-                      <img loading="lazy" decoding="async" src={url} alt={`Selected product preview ${i + 1}`} className="w-full h-full object-cover" />
+                    <div key={i} className={`relative aspect-square rounded-lg border-2 overflow-hidden ${i === 0 ? 'border-[#D4AF37]' : 'border-gray-200 dark:border-white/10'}`}>
+                      <img src={url} alt={`Selected product preview ${i + 1}`} className="w-full h-full object-cover" />
                       <button type="button" onClick={() => removeImage(i)}
-                        className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/60 rounded-sm flex items-center justify-center text-white min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
+                        className="absolute top-0.5 right-0.5 w-5 h-5 bg-black/60 rounded-sm flex items-center justify-center text-white">
                         <X className="w-3 h-3" />
                       </button>
-                      {i === 0 && <div className="absolute bottom-0.5 left-0 right-0 text-center text-[9px] text-[#500908] font-bold">MAIN</div>}
+                      {i === 0 && <div className="absolute bottom-0.5 left-0 right-0 text-center text-[9px] text-[#D4AF37] font-bold">MAIN</div>}
                     </div>
                   ))}
                 </div>
@@ -446,8 +446,8 @@ const AddProduct = () => {
             </section>
 
             {/* Product Options */}
-            <section className="bg-white/60 dark:bg-[#0E0605]/80 border border-[#DDBFA5]/60 dark:border-[rgba(255,255,255,0.05)] rounded-[24px] p-6">
-              <h2 className="text-sm font-semibold text-[#0E0605] dark:text-white mb-4">Product Flags</h2>
+            <section className="bg-white/60 dark:bg-[#111827]/80 border border-gray-200 dark:border-[rgba(255,255,255,0.05)] rounded-2xl p-6">
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">Product Flags</h2>
               <div className="space-y-4">
                 <Toggle value={form.isActive} onChange={v => set('isActive', v)} label="Active (visible in store)" />
                 <Toggle value={form.isFeatured} onChange={v => set('isFeatured', v)} label="Featured Product" />
@@ -457,7 +457,7 @@ const AddProduct = () => {
             </section>
 
             {/* Status Card */}
-            <div className="bg-green-500/10 border border-green-500/20 rounded-[24px] p-5 flex items-start justify-between">
+            <div className="bg-green-500/10 border border-green-500/20 rounded-2xl p-5 flex items-start justify-between">
               <div>
                 <p className="text-sm font-semibold text-green-700 dark:text-green-400">Ready to Publish</p>
                 <p className="text-xs text-green-600 dark:text-green-500 mt-1">Your product will go live immediately.</p>

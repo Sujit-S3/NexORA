@@ -17,6 +17,7 @@ import { openRazorpayCheckout } from '../utils/razorpay';
 import { useCurrency } from '@hooks/useCurrency';
 import { useTaxRate } from '@hooks/useTaxRate';
 import api from '@services/api';
+import '../styles/shop-pages.css';
 
 export default function Checkout() {
   const activeCurrency = useCurrency();
@@ -162,7 +163,7 @@ export default function Checkout() {
   }, [aiSuggestions.length, cartItems, step]);
 
   if (!cartItems || cartItems.length === 0) {
-    return <p className="container-app pb-28 pt-36 text-[#5C5B5A] dark:text-[#D8C7B4]" role="status">{cartError || (orderCompletedRef.current ? 'Finishing checkout…' : 'Loading your cart…')}</p>;
+    return <p className="nexora-shop container-app pb-24 pt-36 text-[#5C5B5A] dark:text-[#D8C7B4]" role="status">{cartError || (orderCompletedRef.current ? 'Finishing checkout…' : 'Loading your cart…')}</p>;
   }
 
   // Delivery Options
@@ -304,7 +305,7 @@ export default function Checkout() {
   const steps = ['Shipping', 'Delivery', 'Payment', 'Review'];
 
   return (
-    <div className="min-h-screen overflow-x-clip pb-[190px] pt-28 font-jakarta lg:pb-32 lg:pt-32" style={{ background: BG, color: TEXT }}>
+    <div className="nexora-shop min-h-screen overflow-x-clip pb-24 pt-28 font-jakarta lg:pb-32 lg:pt-32" style={{ background: BG, color: TEXT }}>
       <div className="container-app max-w-6xl">
         
         {/* ── HEADER ── */}
@@ -745,7 +746,7 @@ export default function Checkout() {
       </div>
 
       {/* Mobile sticky checkout CTA — sits above the bottom nav */}
-      <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 px-5 lg:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-40 px-5 lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-4 rounded-[24px] border p-3 pl-5 shadow-[0_24px_50px_rgba(80,9,8,0.22)]" style={{ background: SURF, borderColor: BORD }}>
           <div className="min-w-0 shrink-0">
             <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: SUB }}>Total</p>

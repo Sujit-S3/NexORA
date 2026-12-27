@@ -6,19 +6,17 @@ import Spinner from '@components/common/Spinner';
 // Star Rating Component
 const StarRating = ({ rating, setRating, readOnly = true }) => {
   return (
-    <div className={`flex ${readOnly ? 'gap-0.5' : 'gap-1 -ml-2'}`}>
+    <div className="flex gap-1">
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           type="button"
           onClick={() => !readOnly && setRating(star)}
           disabled={readOnly}
-          aria-label={readOnly ? undefined : `Rate ${star} star${star === 1 ? '' : 's'}`}
-          aria-pressed={readOnly ? undefined : rating === star}
-          className={`transition-transform ${readOnly ? 'cursor-default p-0.5' : 'cursor-pointer hover:scale-110 active:scale-95 w-11 h-11 flex items-center justify-center rounded-full hover:bg-[#F3E4CC] dark:hover:bg-[#2A1D17]'}`}
+          className={`focus:outline-none transition-colors ${readOnly ? 'cursor-default' : 'cursor-pointer hover:scale-110'}`}
         >
-          <svg
-            className={`w-5 h-5 ${star <= rating ? 'text-[#AC8870] fill-current' : 'text-[#DDBFA5] dark:text-[#3A2A22] fill-current'}`}
+          <svg 
+            className={`w-5 h-5 ${star <= rating ? 'text-yellow-400 fill-current' : 'text-gray-300 dark:text-gray-600'}`} 
             viewBox="0 0 20 20" 
             fill="currentColor"
           >
@@ -120,69 +118,69 @@ const ProductReviews = ({ productId, initialRatings }) => {
   if (isLoading) return <div className="py-8 flex justify-center"><Spinner size="md" /></div>;
 
   return (
-    <div className="mt-4" id="reviews-section">
-      <h2 className="text-2xl md:text-3xl font-playfair font-medium text-[#0E0605] dark:text-[#FCF3E6] mb-8">
+    <div className="mt-16 animate-fade-in" id="reviews-section">
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 border-b border-gray-200 dark:border-gray-800 pb-4">
         Customer Reviews
       </h2>
 
       {error ? (
-        <div role="alert" className="text-[#500908] dark:text-[#DDBFA5] bg-[#E7CFC4]/70 dark:bg-[#2A1D17] p-5 rounded-[20px]">{error}</div>
+        <div className="text-red-500 bg-red-50 p-4 rounded-lg">{error}</div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           
           {/* Left: Summary & Form */}
           <div className="lg:col-span-1 space-y-8">
             {/* Overall Rating */}
-            <div className="rounded-[28px] tile-cream dark:bg-[#2A1D17] p-7 text-center">
-              <div className="text-5xl font-playfair font-medium text-[#0E0605] dark:text-[#FCF3E6] mb-2">
+            <div className="card p-6 text-center">
+              <div className="text-5xl font-display font-bold text-gray-900 dark:text-white mb-2">
                 {initialRatings?.average?.toFixed(1) || '0.0'}
               </div>
               <div className="flex justify-center mb-2">
                 <StarRating rating={Math.round(initialRatings?.average || 0)} />
               </div>
-              <p className="text-[#5C5B5A] dark:text-[#C9B096] text-sm">Based on {reviews.length} review(s)</p>
+              <p className="text-gray-500 text-sm">Based on {reviews.length} review(s)</p>
             </div>
 
             {/* Write Review Form */}
             {isAuthenticated ? (
               (!userHasReviewed || editingReviewId) ? (
-                <div className="rounded-[28px] bg-[#FCF3E6] dark:bg-[#211713] p-6 sm:p-7" id="review-form">
-                  <h3 className="text-xl font-playfair font-medium text-[#0E0605] dark:text-[#FCF3E6] mb-5">
+                <div className="card p-6" id="review-form">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
                     {editingReviewId ? 'Edit Your Review' : 'Write a Review'}
                   </h3>
-                  {formError && <div role="alert" className="p-4 mb-4 text-sm bg-[#E7CFC4]/70 dark:bg-[#2A1D17] text-[#500908] dark:text-[#DDBFA5] rounded-[16px]">{formError}</div>}
+                  {formError && <div className="p-3 mb-4 text-sm bg-red-50 text-red-600 rounded-lg">{formError}</div>}
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                      <label className="block text-sm font-semibold text-[#0E0605] dark:text-[#FCF3E6] mb-1">Overall Rating</label>
+                      <label className="label mb-2">Overall Rating</label>
                       <StarRating rating={rating} setRating={setRating} readOnly={false} />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-[#0E0605] dark:text-[#FCF3E6] mb-2">Title (Optional)</label>
-                      <input type="text" className="input-premium !px-5" value={title} onChange={e => setTitle(e.target.value)} placeholder="Summarize your thoughts" maxLength={100} />
+                      <label className="label">Title (Optional)</label>
+                      <input type="text" className="input" value={title} onChange={e => setTitle(e.target.value)} placeholder="Summarize your thoughts" maxLength={100} />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-[#0E0605] dark:text-[#FCF3E6] mb-2">Review Comment *</label>
-                      <textarea required className="input-premium !px-5 !py-4 min-h-[120px] resize-y" value={comment} onChange={e => setComment(e.target.value)} placeholder="What did you like or dislike?" maxLength={1000} />
+                      <label className="label">Review Comment *</label>
+                      <textarea required className="input min-h-[100px]" value={comment} onChange={e => setComment(e.target.value)} placeholder="What did you like or dislike?" maxLength={1000} />
                     </div>
                     <div className="flex gap-3">
-                      <button type="submit" disabled={isSubmitting} className="btn-primary flex-1 disabled:opacity-60">
+                      <button type="submit" disabled={isSubmitting} className="btn-primary flex-1">
                         {isSubmitting ? 'Saving...' : editingReviewId ? 'Update Review' : 'Submit Review'}
                       </button>
                       {editingReviewId && (
-                        <button type="button" onClick={cancelEdit} className="btn-outline-dark !px-6">Cancel</button>
+                        <button type="button" onClick={cancelEdit} className="btn">Cancel</button>
                       )}
                     </div>
                   </form>
                 </div>
               ) : (
-                <div className="rounded-[28px] tile-cream dark:bg-[#2A1D17] p-7 text-center">
-                  <p className="text-[#5C5B5A] dark:text-[#C9B096] text-sm">You have already reviewed this product.</p>
+                <div className="card p-6 text-center bg-gray-50 dark:bg-gray-800/50">
+                  <p className="text-gray-600 dark:text-gray-400 text-sm">You have already reviewed this product.</p>
                 </div>
               )
             ) : (
-              <div className="rounded-[28px] tile-cream dark:bg-[#2A1D17] p-7 text-center">
-                <h3 className="font-playfair font-medium text-lg text-[#0E0605] dark:text-[#FCF3E6] mb-2">Want to review this product?</h3>
-                <p className="text-[#5C5B5A] dark:text-[#C9B096] text-sm leading-relaxed">You must be logged in and have purchased this item to leave a review.</p>
+              <div className="card p-6 text-center bg-gray-50 dark:bg-gray-800/50">
+                <h3 className="text-gray-900 dark:text-white font-medium mb-2">Want to review this product?</h3>
+                <p className="text-gray-500 text-sm mb-4">You must be logged in and have purchased this item to leave a review.</p>
               </div>
             )}
           </div>
@@ -190,40 +188,40 @@ const ProductReviews = ({ productId, initialRatings }) => {
           {/* Right: Review List */}
           <div className="lg:col-span-2">
             {reviews.length === 0 ? (
-              <div className="text-center px-6 py-14 text-[#5C5B5A] dark:text-[#C9B096] tile-cream dark:bg-[#2A1D17] rounded-[28px]">
+              <div className="text-center py-12 text-gray-500 border border-dashed border-gray-300 dark:border-gray-700 rounded-2xl">
                 No reviews yet. Be the first to share your thoughts!
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {reviews.map(review => (
-                  <div key={review._id} className="rounded-[24px] bg-[#FFF9EF] dark:bg-[#211713] p-6">
+                  <div key={review._id} className="border-b border-gray-100 dark:border-gray-800 pb-6 last:border-0 last:pb-0">
                     <div className="flex justify-between items-start mb-2">
                       <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-full tile-clay dark:bg-[#2A1D17] flex items-center justify-center text-[#500908] dark:text-[#DDBFA5] font-playfair font-semibold uppercase shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-700 font-bold uppercase shrink-0">
                           {review.user?.name?.charAt(0) || 'U'}
                         </div>
                         <div>
-                          <p className="font-semibold text-[#0E0605] dark:text-[#FCF3E6] flex flex-wrap items-center gap-2">
+                          <p className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
                             {review.user?.name || 'Unknown User'}
                             {review.isVerifiedPurchase && (
-                              <span className="text-[10px] bg-[#EAD9C2] dark:bg-[#2A1D17] text-[#500908] dark:text-[#DDBFA5] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Verified</span>
+                              <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-sm font-bold uppercase tracking-wider">Verified</span>
                             )}
                           </p>
-                          <p className="text-xs text-[#5C5B5A] dark:text-[#C9B096]">{new Date(review.createdAt).toLocaleDateString()}</p>
+                          <p className="text-xs text-gray-500">{new Date(review.createdAt).toLocaleDateString()}</p>
                         </div>
                       </div>
                       <div className="flex gap-2 items-center">
                         {isAuthenticated && user?._id === review.user?._id && (
-                          <div className="flex mr-1">
-                            <button onClick={() => handleEditClick(review)} className="inline-flex items-center min-h-[44px] px-2 text-[13px] font-semibold text-[#500908] dark:text-[#DDBFA5] hover:underline">Edit</button>
-                            <button onClick={() => handleDelete(review._id)} className="inline-flex items-center min-h-[44px] px-2 text-[13px] font-semibold text-red-700 dark:text-red-400 hover:underline">Delete</button>
+                          <div className="flex gap-2 mr-4">
+                            <button onClick={() => handleEditClick(review)} className="text-xs text-blue-500 hover:underline">Edit</button>
+                            <button onClick={() => handleDelete(review._id)} className="text-xs text-red-500 hover:underline">Delete</button>
                           </div>
                         )}
                         <StarRating rating={review.rating} />
                       </div>
                     </div>
-                    {review.title && <h4 className="font-playfair font-medium text-[#0E0605] dark:text-[#FCF3E6] mt-3">{review.title}</h4>}
-                    <p className="text-[#5C5B5A] dark:text-[#C9B096] mt-2 text-sm leading-relaxed whitespace-pre-wrap">{review.comment}</p>
+                    {review.title && <h4 className="font-bold text-gray-900 dark:text-white mt-3 text-sm">{review.title}</h4>}
+                    <p className="text-gray-600 dark:text-gray-400 mt-2 text-sm leading-relaxed whitespace-pre-wrap">{review.comment}</p>
                   </div>
                 ))}
               </div>

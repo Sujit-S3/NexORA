@@ -60,20 +60,20 @@ const Shipping = () => {
   return (
     <div className="bg-transparent min-h-screen pt-32 pb-20">
       <div className="container-app">
-        <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
+        <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-display font-bold text-[#0E0605] dark:text-[#FCF3E6] tracking-tight font-playfair">Shipping Zones</h1>
-            <p className="text-sm text-[#5C5B5A] mt-1">Configure delivery zones and rates</p>
+            <h1 className="text-3xl font-display font-bold text-[#111827] dark:text-[#F5F5F5] tracking-tight">Shipping Zones</h1>
+            <p className="text-sm text-gray-500 mt-1">Configure delivery zones and rates</p>
           </div>
-          <button onClick={openCreate} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#500908] to-[#AC8870] text-white text-sm font-medium shadow-lg hover:shadow-[0_4px_20px_rgba(172,136,112,0.4)] transition-all min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none">
+          <button onClick={openCreate} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white text-sm font-medium shadow-lg hover:shadow-[0_4px_20px_rgba(212,175,55,0.4)] transition-all">
             <Plus className="w-4 h-4" /> Add Zone
           </button>
         </div>
 
         {/* Form */}
         {showForm && (
-          <div className="glass-panel rounded-[24px] p-6 mb-8 border border-[#AC8870]/30">
-            <h2 className="text-lg font-bold text-[#0E0605] dark:text-[#FCF3E6] mb-5">{editingId ? 'Edit Zone' : 'New Shipping Zone'}</h2>
+          <div className="glass-panel p-6 mb-8 border border-[#D4AF37]/30">
+            <h2 className="text-lg font-bold text-[#111827] dark:text-[#F5F5F5] mb-5">{editingId ? 'Edit Zone' : 'New Shipping Zone'}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               {[
                 { key: 'name', label: 'Zone Name *', placeholder: 'e.g. Metro Cities' },
@@ -82,26 +82,26 @@ const Shipping = () => {
                 { key: 'freeShippingThreshold', label: 'Free Shipping Above (₹)', placeholder: 'Leave blank = no free shipping', type: 'number' },
               ].map(f => (
                 <div key={f.key}>
-                  <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">{f.label}</label>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">{f.label}</label>
                   <input type={f.type || 'text'} value={form[f.key]} placeholder={f.placeholder}
                     onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[#AC8870]/50 text-sm" />
+                    className="w-full px-4 py-2.5 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 text-sm" />
                 </div>
               ))}
               <div className="md:col-span-2">
-                <label className="block text-xs font-semibold text-[#5C5B5A] uppercase tracking-widest mb-1">Regions (comma separated)</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Regions (comma separated)</label>
                 <input type="text" value={form.regions} placeholder="Mumbai, Delhi, Bangalore, Chennai"
                   onChange={e => setForm(p => ({ ...p, regions: e.target.value }))}
-                  className="w-full px-4 py-2.5 bg-white/50 dark:bg-[#17100D]/60 border border-[#DDBFA5]/60 dark:border-[rgba(172,136,112,0.15)] text-[#0E0605] dark:text-[#FCF3E6] rounded-[20px] focus:outline-none focus:ring-2 focus:ring-[#AC8870]/50 text-sm" />
+                  className="w-full px-4 py-2.5 bg-white/50 dark:bg-[#0B1220]/60 border border-gray-200/50 dark:border-[rgba(212,175,55,0.15)] text-[#111827] dark:text-[#F5F5F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 text-sm" />
               </div>
             </div>
             <div className="flex gap-3">
               <button onClick={handleSave} disabled={saving}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#500908] to-[#AC8870] text-white text-sm font-medium disabled:opacity-50 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B38945] text-white text-sm font-medium disabled:opacity-50">
                 {saving ? <Spinner size="sm" /> : <Check className="w-4 h-4" />} {saving ? 'Saving...' : 'Save Zone'}
               </button>
               <button onClick={() => setShowForm(false)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#DDBFA5]/60 dark:border-white/10 text-[#5C5B5A] dark:text-[#DDBFA5] text-sm font-medium hover:bg-[#500908]/5 dark:hover:bg-white/5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6]">
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 dark:border-white/10 text-gray-600 dark:text-gray-400 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5">
                 <X className="w-4 h-4" /> Cancel
               </button>
             </div>
@@ -110,31 +110,31 @@ const Shipping = () => {
 
         {/* Zones List */}
         {zones.length === 0 && !showForm ? (
-          <div className="glass-panel rounded-[24px] p-16 text-center flex flex-col items-center text-[#5C5B5A]">
-            <Truck className="w-11 h-11 mb-3 text-[#500908]/30" />
+          <div className="glass-panel p-16 text-center flex flex-col items-center text-gray-500">
+            <Truck className="w-10 h-10 mb-3 text-[#D4AF37]/30" />
             <p>No shipping zones configured. Add your first zone.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {zones.map(z => (
-              <div key={z._id} className="glass-panel rounded-[24px] p-5 group hover:border-[#AC8870]/20 border border-transparent transition-all motion-reduce:transition-none">
+              <div key={z._id} className="glass-panel p-5 group hover:border-[#D4AF37]/20 border border-transparent transition-all">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-[20px] bg-[#DDBFA5]/10 flex items-center justify-center">
-                      <Truck className="w-5 h-5 text-[#500908]" />
+                    <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/10 flex items-center justify-center">
+                      <Truck className="w-5 h-5 text-[#D4AF37]" />
                     </div>
                     <div>
-                      <p className="font-bold text-[#0E0605] dark:text-[#FCF3E6]">{z.name}</p>
-                      <p className="text-xs text-[#5C5B5A]">{z.estimatedDays}</p>
+                      <p className="font-bold text-[#111827] dark:text-[#F5F5F5]">{z.name}</p>
+                      <p className="text-xs text-gray-500">{z.estimatedDays}</p>
                     </div>
                   </div>
-                  <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity motion-reduce:transition-none">
-                    <button onClick={() => openEdit(z)} className="p-1.5 rounded-2xl hover:bg-[#DDBFA5]/10 text-[#500908] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"><Pencil className="w-4 h-4" /></button>
-                    <button onClick={() => handleDelete(z._id)} className="p-1.5 rounded-2xl hover:bg-red-500/10 text-red-400 transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#500908] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FCF3E6] motion-reduce:transition-none"><Trash2 className="w-4 h-4" /></button>
+                  <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onClick={() => openEdit(z)} className="p-1.5 rounded-lg hover:bg-[#D4AF37]/10 text-[#D4AF37] transition-colors"><Pencil className="w-4 h-4" /></button>
+                    <button onClick={() => handleDelete(z._id)} className="p-1.5 rounded-lg hover:bg-red-500/10 text-red-400 transition-colors"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 text-sm mb-3">
-                  <span className="font-bold text-[#0E0605] dark:text-[#FCF3E6]">₹{z.baseRate} base rate</span>
+                  <span className="font-bold text-[#111827] dark:text-[#F5F5F5]">₹{z.baseRate} base rate</span>
                   {z.freeShippingThreshold && (
                     <span className="text-green-500 text-xs">Free above ₹{z.freeShippingThreshold}</span>
                   )}
@@ -142,7 +142,7 @@ const Shipping = () => {
                 {z.regions?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {z.regions.map(r => (
-                      <span key={r} className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#DDBFA5]/35 dark:bg-white/5 text-xs text-[#5C5B5A]">
+                      <span key={r} className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-100 dark:bg-white/5 text-xs text-gray-500">
                         <MapPin className="w-2.5 h-2.5" />{r}
                       </span>
                     ))}

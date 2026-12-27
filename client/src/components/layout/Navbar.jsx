@@ -3,12 +3,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Heart, User, LogOut, Menu, X, LayoutDashboard, Package, Sun, Moon, Sparkles, TrendingUp, ShoppingBag } from 'lucide-react';
+import { Search, Heart, User, LogOut, Menu, X, LayoutDashboard, Package, Sun, Moon, Sparkles, TrendingUp } from 'lucide-react';
 import { useAuth } from '@context/AuthContext';
 import { useCart } from '@context/CartContext';
 import { useWishlist } from '@context/WishlistContext';
 import { useTheme } from '@context/ThemeContext';
 import MainLogo from '@components/common/MainLogo';
+import GoldCartIcon from '@components/common/GoldCartIcon';
 import { productService } from '@services/productService';
 import { categoryService } from '@services/categoryService';
 import useModalA11y from '@hooks/useModalA11y';
@@ -17,7 +18,7 @@ import { formatPrice } from '../../utils/formatPrice';
 
 /* ── THEME TOGGLE ── */
 const ThemeToggle = ({ isDark, toggleTheme }) => (
-  <button onClick={toggleTheme} className="w-11 h-11 rounded-2xl flex items-center justify-center transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ color: isDark ? '#DDBFA5' : '#500908' }}>
+  <button onClick={toggleTheme} className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ color: isDark ? '#D4AF37' : '#C9A96E' }}>
     {isDark ? <Sun size={16} /> : <Moon size={16} />}
   </button>
 );
@@ -97,14 +98,14 @@ export default function Navbar() {
     }
   };
 
-  const SURF = isDark ? 'rgba(23,16,13,0.92)' : 'rgba(252,243,230,0.94)';
-  const BORD = isDark ? 'rgba(221,191,165,0.16)' : 'rgba(172,136,112,0.28)';
-  const TEXT = isDark ? '#FCF3E6' : '#0E0605';
-  const SUB  = isDark ? '#CBB9A6' : '#5C5B5A';
-  const ACC  = isDark ? '#DDBFA5' : '#500908';
+  const SURF = isDark ? 'rgba(11,11,11,0.85)' : 'rgba(255,255,255,0.9)';
+  const BORD = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+  const TEXT = isDark ? '#FFFFFF' : '#111827';
+  const SUB  = isDark ? '#9CA3AF' : '#6B7280';
+  const ACC  = isDark ? '#D4AF37' : '#C9A96E';
 
   const NavLinkItem = ({ to, label }) => (
-    <NavLink to={to} style={({ isActive }) => ({ color: isActive ? ACC : SUB })} className="relative flex min-h-[44px] items-center px-4 py-2 text-[12px] font-bold tracking-widest uppercase transition-colors">
+    <NavLink to={to} className={({ isActive }) => `relative px-4 py-2 text-[12px] font-bold tracking-widest uppercase transition-colors ${isActive ? `text-[${ACC}]` : `text-[${SUB}] hover:text-[${TEXT}]`}`}>
       {({ isActive }) => (
         <>
           <span className="relative z-10">{label}</span>
@@ -118,16 +119,16 @@ export default function Navbar() {
     <>
       <motion.header 
         initial={{ y: -100 }} animate={{ y: 0 }} transition={{ duration: 0.8 }}
-        className={`fixed top-0 w-full z-50 pt-[env(safe-area-inset-top)] transition-all duration-500 ${scrolled ? 'py-2 sm:py-3' : 'py-3 sm:py-6'}`}
+        className={`fixed top-0 w-full z-50 transition-all duration-500 ${scrolled ? 'py-4' : 'py-8'}`}
       >
         <div className="container-app">
           <div 
-            className="flex min-h-[60px] items-center justify-between gap-1 px-3 py-2 sm:px-5 rounded-[24px] transition-all duration-500"
+            className="flex items-center justify-between px-6 py-3 rounded-full transition-all duration-500"
             style={{ 
               background: scrolled ? SURF : 'transparent',
               backdropFilter: scrolled ? 'blur(20px)' : 'none',
               border: scrolled ? `1px solid ${BORD}` : '1px solid transparent',
-              boxShadow: scrolled ? '0 18px 45px rgba(80,9,8,0.10)' : 'none'
+              boxShadow: scrolled ? (isDark ? '0 10px 40px rgba(0,0,0,0.5)' : '0 10px 40px rgba(0,0,0,0.05)') : 'none'
             }}
           >
             {/* ── LEFT: Logo ── */}
@@ -144,7 +145,7 @@ export default function Navbar() {
 
             {/* ── RIGHT: Actions ── */}
             <div className="flex items-center gap-2">
-              <button onClick={() => setSearchOpen(true)} aria-label="Search" className="flex h-11 w-11 items-center justify-center rounded-2xl transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ color: SUB }}>
+              <button onClick={() => setSearchOpen(true)} aria-label="Search" className="p-2 rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ color: SUB }}>
                 <Search size={18} />
               </button>
 
@@ -153,13 +154,13 @@ export default function Navbar() {
               {/* V13: Universal AI Concierge button — accessible from every page */}
               <button
                 onClick={() => navigate('/concierge')}
-                className={`hidden sm:flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full text-[10px] font-bold tracking-[0.18em] uppercase transition-all duration-300 hover:scale-105 ${
+                className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[9px] font-bold tracking-[0.18em] uppercase transition-all duration-300 hover:scale-105 ${
                   location.pathname === '/concierge' ? 'opacity-40 pointer-events-none' : ''
                 }`}
                 style={{
-                  background: '#0E0605',
-                  border: '1px solid #0E0605',
-                  color: '#FCF3E6',
+                  background: 'linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05))',
+                  border: '1px solid rgba(212,175,55,0.35)',
+                  color: '#D4AF37',
                 }}
                 title="AI Concierge"
               >
@@ -167,25 +168,25 @@ export default function Navbar() {
                 <span className="hidden md:inline">Concierge</span>
               </button>
 
-              <Link to="/wishlist" className="relative flex h-11 w-11 items-center justify-center rounded-2xl transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ color: SUB }}>
+              <Link to="/wishlist" className="relative p-2 rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ color: SUB }}>
                 <Heart size={18} />
-                {wishlistCount > 0 && <span className="absolute top-1 right-0 w-3.5 h-3.5 text-[9px] font-bold rounded-full flex items-center justify-center text-[#FCF3E6]" style={{ background: '#500908' }}>{wishlistCount}</span>}
+                {wishlistCount > 0 && <span className="absolute top-1 right-0 w-3.5 h-3.5 text-[9px] font-bold rounded-full flex items-center justify-center text-black" style={{ background: ACC }}>{wishlistCount}</span>}
               </Link>
 
-              <Link to="/cart" className="relative flex h-11 w-11 items-center justify-center rounded-2xl transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ color: SUB }}>
-                <ShoppingBag size={20} strokeWidth={1.8} />
-                {itemCount > 0 && <span className="absolute top-1 right-0 w-3.5 h-3.5 text-[9px] font-bold rounded-full flex items-center justify-center text-[#FCF3E6]" style={{ background: '#500908' }}>{itemCount}</span>}
+              <Link to="/cart" className="relative p-2 rounded-full transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ color: SUB }}>
+                <GoldCartIcon size={46} />
+                {itemCount > 0 && <span className="absolute top-1 right-0 w-3.5 h-3.5 text-[9px] font-bold rounded-full flex items-center justify-center text-black" style={{ background: ACC }}>{itemCount}</span>}
               </Link>
 
               {/* Auth Profile */}
               {isAuthenticated ? (
                 <div className="relative ml-2">
-                  <button onClick={() => setProfileOpen(!profileOpen)} aria-label="Account menu" aria-haspopup="menu" aria-expanded={profileOpen} className="w-11 h-11 rounded-2xl flex items-center justify-center text-[12px] font-bold transition-transform hover:scale-105" style={{ background: isDark ? '#2A1D17' : '#F3E4CC', color: TEXT, border: `1px solid ${BORD}` }}>
+                  <button onClick={() => setProfileOpen(!profileOpen)} aria-label="Account menu" aria-haspopup="menu" aria-expanded={profileOpen} className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold transition-transform hover:scale-105" style={{ background: isDark ? '#222' : '#EEE', color: TEXT, border: `1px solid ${BORD}` }}>
                     {user?.name?.[0]?.toUpperCase()}
                   </button>
                   <AnimatePresence>
                     {profileOpen && (
-                      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="absolute right-0 mt-4 w-60 rounded-[24px] overflow-hidden shadow-2xl py-2" style={{ background: isDark ? '#211713' : '#FFF9EF', border: `1px solid ${BORD}` }}>
+                      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="absolute right-0 mt-4 w-56 rounded-2xl overflow-hidden shadow-2xl py-2" style={{ background: isDark ? '#111' : '#FFF', border: `1px solid ${BORD}` }}>
                         <div className="px-5 py-3 border-b" style={{ borderColor: BORD }}>
                           <p className="text-[13px] font-bold truncate" style={{ color: TEXT }}>{user?.name}</p>
                           <p className="text-[11px] truncate" style={{ color: SUB }}>{user?.email}</p>
@@ -209,13 +210,13 @@ export default function Navbar() {
                   </AnimatePresence>
                 </div>
               ) : (
-                <Link to="/login" className="ml-1 flex min-h-[44px] items-center px-5 py-2 text-[11px] font-bold tracking-widest uppercase rounded-full transition-transform hover:scale-[1.03]" style={{ background: '#0E0605', color: '#FCF3E6' }}>
+                <Link to="/login" className="ml-2 px-5 py-2 text-[10px] font-bold tracking-widest uppercase rounded-full transition-transform hover:scale-105" style={{ background: ACC, color: '#000' }}>
                   Sign In
                 </Link>
               )}
 
               {/* Mobile Toggle */}
-              <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="lg:hidden flex h-11 w-11 items-center justify-center rounded-2xl ml-1" style={{ color: SUB }}>
+              <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="lg:hidden p-2 ml-2" style={{ color: SUB }}>
                 <Menu size={20} />
               </button>
             </div>
@@ -238,8 +239,8 @@ export default function Navbar() {
               aria-label="Search"
               tabIndex={-1}
               initial={{ opacity: 0, y: -20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20, scale: 0.95 }} transition={{ duration: 0.4 }}
-              className="relative w-full max-w-4xl rounded-[28px] overflow-hidden shadow-2xl flex flex-col max-h-[85dvh] outline-none"
-              style={{ background: isDark ? '#211713' : '#FCF3E6', border: `1px solid ${BORD}` }}
+              className="relative w-full max-w-4xl rounded-[24px] overflow-hidden shadow-2xl flex flex-col max-h-[80vh] outline-none"
+              style={{ background: isDark ? '#0B0B0B' : '#FFFFFF', border: `1px solid ${BORD}` }}
             >
 
               {/* Search Header */}
@@ -267,7 +268,7 @@ export default function Navbar() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {searchResults.map(p => (
                         <Link key={p._id} to={`/product/${p.slug}`} onClick={() => setSearchOpen(false)} className="flex items-center gap-4 p-4 rounded-xl transition-colors hover:bg-black/5 dark:hover:bg-white/5" style={{ border: `1px solid ${BORD}` }}>
-                          <div className="w-16 h-16 rounded overflow-hidden shrink-0" style={{ background: isDark ? '#2A1D17' : '#EAD9C2' }}>
+                          <div className="w-16 h-16 rounded overflow-hidden shrink-0" style={{ background: isDark ? '#111' : '#F2EDE4' }}>
                             <img src={p.images[0]?.url} alt="" className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal" />
                           </div>
                           <div>
@@ -294,11 +295,11 @@ export default function Navbar() {
                         {trending.map((t, i) => (
                           <Link key={t._id} to={`/product/${t.slug}`} onClick={() => setSearchOpen(false)} className="flex items-center gap-4 group">
                             <span className="text-[14px] font-playfair font-bold w-4 text-center" style={{ color: SUB }}>{i+1}</span>
-                            <div className="w-12 h-12 rounded overflow-hidden shrink-0" style={{ background: isDark ? '#2A1D17' : '#EAD9C2' }}>
+                            <div className="w-12 h-12 rounded overflow-hidden shrink-0" style={{ background: isDark ? '#111' : '#F2EDE4' }}>
                               <img src={t.images[0]?.url} alt="" className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal group-hover:scale-110 transition-transform" />
                             </div>
                             <div>
-                              <h5 className="font-playfair text-[14px] group-hover:text-[#500908] transition-colors">{t.name}</h5>
+                              <h5 className="font-playfair text-[14px] group-hover:text-[#D4AF37] transition-colors">{t.name}</h5>
                               <span className="text-[11px] font-medium" style={{ color: SUB }}>{formatPrice(t.discountPrice || t.price, currency)}</span>
                             </div>
                           </Link>
@@ -309,7 +310,7 @@ export default function Navbar() {
                       <h4 className="text-[10px] font-bold tracking-[0.2em] uppercase mb-6" style={{ color: SUB }}>Popular Categories</h4>
                       <div className="flex flex-wrap gap-2">
                         {categories.slice(0, 8).map(c => (
-                          <Link key={c._id} to={`/products?category=${c.slug}`} onClick={() => setSearchOpen(false)} className="flex min-h-[44px] items-center px-4 py-2 rounded-full text-[12px] font-medium transition-colors hover:bg-[#500908] hover:text-[#FCF3E6]" style={{ background: isDark ? '#2A1D17' : '#EAD9C2', color: TEXT }}>
+                          <Link key={c._id} to={`/products?category=${c.slug}`} onClick={() => setSearchOpen(false)} className="px-4 py-2 rounded-full text-[12px] font-medium transition-colors hover:bg-[#D4AF37] hover:text-black" style={{ background: isDark ? '#111' : '#F2EDE4', color: TEXT }}>
                             {c.name}
                           </Link>
                         ))}
@@ -318,7 +319,7 @@ export default function Navbar() {
                   </div>
                 )}
               </div>
-              <div className="p-4 border-t flex justify-between items-center" style={{ borderColor: BORD, background: isDark ? '#2A1D17' : '#F7EAD8' }}>
+              <div className="p-4 border-t flex justify-between items-center" style={{ borderColor: BORD, background: isDark ? '#111' : '#F8F6F1' }}>
                 <span className="text-[10px] font-bold tracking-[0.2em] uppercase" style={{ color: SUB }}>AI Enhanced Search</span>
                 <Sparkles size={14} style={{ color: ACC }} />
               </div>
@@ -349,13 +350,13 @@ export default function Navbar() {
                 <button onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={24} style={{ color: TEXT }} /></button>
               </div>
               <div className="flex-1 flex flex-col p-8 gap-6">
-                <Link to="/" onClick={() => setMobileOpen(false)} className="flex min-h-[52px] items-center font-playfair text-[28px]">Discover</Link>
-                <Link to="/products" onClick={() => setMobileOpen(false)} className="flex min-h-[52px] items-center font-playfair text-[28px]">Collections</Link>
-                <Link to="/concierge" onClick={() => setMobileOpen(false)} className="flex min-h-[52px] items-center font-playfair text-[28px]" style={{ color: ACC }}>AI Concierge</Link>
+                <Link to="/" onClick={() => setMobileOpen(false)} className="font-playfair text-2xl">Discover</Link>
+                <Link to="/products" onClick={() => setMobileOpen(false)} className="font-playfair text-2xl">Collections</Link>
+                <Link to="/concierge" onClick={() => setMobileOpen(false)} className="font-playfair text-2xl" style={{ color: ACC }}>AI Concierge</Link>
               </div>
               <div className="p-8 border-t flex flex-col gap-4" style={{ borderColor: BORD }}>
                 {!isAuthenticated ? (
-                  <Link to="/login" onClick={() => setMobileOpen(false)} className="flex min-h-[52px] w-full items-center justify-center text-center text-[11px] font-bold tracking-widest uppercase rounded-full" style={{ background: '#0E0605', color: '#FCF3E6' }}>Sign In</Link>
+                  <Link to="/login" onClick={() => setMobileOpen(false)} className="w-full py-4 text-center text-[11px] font-bold tracking-widest uppercase rounded" style={{ background: ACC, color: '#000' }}>Sign In</Link>
                 ) : (
                   <>
                     <p className="text-[12px] font-bold mb-2">Signed in as {user?.name}</p>
