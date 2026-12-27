@@ -137,3 +137,23 @@ Every push and pull request runs lint + test for both client and server via GitH
 
 - add product screenshots here
 - check checkout flow once more on mobile
+
+
+## Actual local application screenshots
+
+These are actual screenshots of the locally running application, using two fictional product records stored in an isolated MongoDB database and labeled training illustrations. The screenshots verify the authenticated customer catalog and product detail screens; they are not real commercial inventory or production transactions. Gemini, external image uploads and online payment providers were disabled in this local demonstration.
+
+![NexORA catalog actual local screenshot](docs/media/catalog.jpg)
+
+![NexORA product actual local screenshot](docs/media/product.jpg)
+
+
+### Persisted customer order and administrator views
+
+![Actual training order detail with COD payment pending and processing status](docs/media/order-result.jpg)
+
+![Actual administrator order management view for the same fictional order](docs/media/admin-orders.jpg)
+
+![Actual administrator catalog showing the watch stock reduced to seven](docs/media/admin-products.jpg)
+
+Full local verification used a disposable MongoDB replica set and fictional accounts, products, and shipping address. Customer registration and sign-in were completed through the actual frontend; local API checks returned **200** for authenticated wishlist/cart changes and reads, and **403** when the customer attempted administrator order listing. A synthetic cash-on-delivery order returned **201**; the database deducted watch stock from **8 to 7**. The admin order list and update to **processing** returned **200**, and a separate customer order request confirmed the updated status (**200**). Admin product edit returned **200** while the same operation for the customer returned **403**. Both accounts signed out (**200**) and subsequent customer session lookup returned **401**. The screenshots show the real persisted customer and administrator views. Checkout/administrative mutations were verified through the actual API, not by pretending browser clicks were captured. COD payment deliberately remained **pending**; there was no online payment, true inventory, physical shipping, or live Gemini/other provider call.
