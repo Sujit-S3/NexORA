@@ -68,11 +68,19 @@ jobs:
           sdkmanager 'emulator' "$SDK_IMAGE"
           export PATH="$ANDROID_HOME/emulator:$PATH"
           test -x "$ANDROID_HOME/emulator/emulator"
-          echo no | avdmanager create avd -n nexora_test -k "$SDK_IMAGE" --force
+          export ANDROID_USER_HOME="$RUNNER_TEMP/nexora-android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n nexora_test -k "$SDK_IMAGE" -p "$ANDROID_AVD_HOME/nexora_test.avd" --force
+          avdmanager list avd
+          emulator -list-avds
+          test -f "$ANDROID_AVD_HOME/nexora_test.ini"
           emulator -accel-check
           emulator -avd nexora_test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/nexora-emulator.log 2>&1 &
           EMULATOR_PID=$!
           trap 'cat /tmp/nexora-emulator.log; kill "$EMULATOR_PID" 2>/dev/null || true' EXIT
+          sleep 5
+          kill -0 "$EMULATOR_PID"
           timeout 300 adb wait-for-device
           timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell input keyevent 82
