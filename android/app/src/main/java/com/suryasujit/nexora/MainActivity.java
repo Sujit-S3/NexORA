@@ -22,9 +22,9 @@ public final class MainActivity extends Activity {
  @Override public void onCreate(Bundle b) {
   super.onCreate(b);
   ScrollView sc=new ScrollView(this); sc.setFillViewport(true); sc.setBackgroundColor(BASE);
-  content=new LinearLayout(this); content.setOrientation(1); content.setPadding(dp(20),dp(24),dp(20),dp(30));
+  content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(20),dp(24),dp(20),dp(30));
   sc.addView(content); setContentView(sc);
-  sc.setOnApplyWindowInsetsListener((view,insets)-> { if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()); view.setPadding(bars.left,bars.top,bars.right,bars.bottom);}else{view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());} return insets; });
+  sc.setOnApplyWindowInsetsListener((view,insets)-> { if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()); view.setPadding(bars.left,bars.top,bars.right,bars.bottom);}else{view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());} return insets; }); sc.requestApplyInsets();
   text(content,"N E X O R A",30,GOLD,true); text(content,"Your personal shopping companion",16,INK,false);
   text(content,"Browse the original NexORA store, manage your cart and orders, and plan your next shopping trip.",15,MUTED,false);
   status=text(content,"Checking connection…",15,MUTED,false);
@@ -34,7 +34,7 @@ public final class MainActivity extends Activity {
   note=new EditText(this); note.setHint("e.g. Compare watch styles"); note.setTextColor(INK); note.setHintTextColor(MUTED); note.setSingleLine(true); note.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
   note.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)}); content.addView(note);
   Button add=button(content,"Add to shopping plan",null); add.setOnClickListener(v->{String s=note.getText().toString().trim(); if(s.isEmpty()) {note.setError("Enter an item");return;} if(saved.size()>=50){note.setError("Limit 50 items");return;} saved.add(s);note.setText("");save();renderPlan();});
-  checklist=new LinearLayout(this); checklist.setOrientation(1); content.addView(checklist);
+  checklist=new LinearLayout(this); checklist.setOrientation(LinearLayout.VERTICAL); content.addView(checklist);
   load();renderPlan();
   text(content,"Store privacy & support",18,GOLD,true); button(content,"Privacy policy","/privacy-policy"); button(content,"Terms of service","/terms-of-service");
   Button refresh=button(content,"Check connection",null); refresh.setOnClickListener(v->connectionState());

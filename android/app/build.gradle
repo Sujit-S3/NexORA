@@ -16,6 +16,7 @@ android {
  buildTypes { release { minifyEnabled false } }
 }
 dependencies {
+ implementation platform('org.jetbrains.kotlin:kotlin-bom:1.9.25')
  implementation 'androidx.browser:browser:1.9.0'
  testImplementation 'junit:junit:4.13.2'
  androidTestImplementation 'androidx.test:runner:1.6.2'
