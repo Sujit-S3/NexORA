@@ -1,0 +1,3 @@
+package com.suryasujit.nexora;
+import org.junit.Test;import static org.junit.Assert.*;
+public class StoreRoutesTest {@Test public void routesStayOnCanonicalOrigin(){for(String x:new String[]{"/cart","/checkout","/wishlist","/profile","/orders","/products","/privacy-policy"})assertEquals("https://nex-ora-jade.vercel.app"+x,StoreRoutes.url(x));} @Test public void dangerousRoutesRejected(){for(String x:new String[]{"https://evil.test","//evil.test","/admin","/products?x=1","/../admin"})try{StoreRoutes.url(x);fail(x);}catch(IllegalArgumentException ok){}}}
