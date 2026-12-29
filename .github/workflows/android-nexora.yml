@@ -76,7 +76,7 @@ jobs:
           emulator -list-avds
           test -f "$ANDROID_AVD_HOME/nexora_test.ini"
           emulator -accel-check
-          emulator -avd nexora_test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/nexora-emulator.log 2>&1 &
+          emulator -avd nexora_test -no-metrics -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/nexora-emulator.log 2>&1 &
           EMULATOR_PID=$!
           trap 'cat /tmp/nexora-emulator.log; kill "$EMULATOR_PID" 2>/dev/null || true' EXIT
           sleep 5
@@ -84,4 +84,18 @@ jobs:
           timeout 300 adb wait-for-device
           timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell input keyevent 82
+          adb shell wm size 1080x1920
+          adb shell wm density 420
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
           gradle --no-daemon :app:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexora-android-device-report
+          path: |
+            android/app/build/outputs/androidTest-results/connected/
+            android/app/build/reports/androidTests/connected/
+          retention-days: 7
+          if-no-files-found: warn
