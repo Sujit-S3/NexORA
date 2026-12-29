@@ -44,8 +44,10 @@ jobs:
         working-directory: android
         run: |
           if [ ! -e /dev/kvm ]; then echo "No KVM; native instrumentation unavailable"; exit 0; fi
-          SDK_IMAGE=$(sdkmanager --list_installed | grep -oE 'system-images;android-[0-9]+;google_apis;x86_64' | sort -V | tail -1 || true)
-          if [ -z "$SDK_IMAGE" ]; then echo "No preinstalled emulator system image; instrumentation unavailable"; exit 0; fi
+          SDK_IMAGE='system-images;android-35;google_apis;x86_64'
+          sdkmanager 'emulator' "$SDK_IMAGE"
+          export PATH="$ANDROID_HOME/emulator:$PATH"
+          test -x "$ANDROID_HOME/emulator/emulator"
           echo no | avdmanager create avd -n nexora_test -k "$SDK_IMAGE" --force
           emulator -avd nexora_test -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect >/tmp/nexora-emulator.log 2>&1 &
           timeout 180 adb wait-for-device
