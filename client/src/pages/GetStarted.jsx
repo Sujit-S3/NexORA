@@ -108,12 +108,7 @@ export default function GetStarted() {
   const prefersReducedMotion = useReducedMotion();
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  useEffect(() => {
-    const isPreview = new URLSearchParams(window.location.search).get('preview') === '1';
-    if (!isPreview && localStorage.getItem('nexora_intro_seen') === 'true') {
-      navigate('/', { replace: true });
-    }
-  }, [navigate]);
+  // This optional introduction remains available on explicit navigation.
 
   // Motion Values for Parallax
   const mouseX = useMotionValue(0.5); 
