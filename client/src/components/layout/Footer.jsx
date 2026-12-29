@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@services/api';
+import { PROJECT_PROVENANCE } from '../../utils/seoMetadata';
 
 const FOOTER_COL = {
   shop: [
@@ -19,7 +20,7 @@ const FOOTER_COL = {
     ['Size Guide Help', '/contact'],
   ],
   company: [
-    ['About NexORA', '/get-started'],
+    ['Brand introduction', '/get-started'],
     ['Privacy Policy', '/privacy-policy'],
     ['Terms of Service', '/terms-of-service'],
     ['Contact', '/contact'],
@@ -103,7 +104,10 @@ const Footer = () => {
       </div>
 
       <div className="container-app py-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#1A1A1A]">
-        <p className="text-[12px] text-gray-600">© {new Date().getFullYear()} NexORA. All rights reserved.</p>
+        <div className="text-[12px] leading-relaxed text-gray-400">
+          <p>© {new Date().getFullYear()} NexORA.</p>
+          <p>{PROJECT_PROVENANCE.label} <a href={PROJECT_PROVENANCE.portfolio} className="underline hover:text-[#D4AF37] transition-colors">View creator portfolio</a></p>
+        </div>
         <div className="flex gap-6">
           <Link to="/privacy-policy" className="text-[12px] text-gray-600 hover:text-[#D4AF37] transition-colors">Privacy Policy</Link>
           <Link to="/terms-of-service" className="text-[12px] text-gray-600 hover:text-[#D4AF37] transition-colors">Terms of Service</Link>

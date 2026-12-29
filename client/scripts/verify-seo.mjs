@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { loadEnv } from 'vite';
-import { DEFAULT_SITE_URL, PUBLIC_ROUTES, siteOrigin } from '../src/utils/seoMetadata.js';
+import { DEFAULT_SITE_URL, PUBLIC_ROUTES, PROJECT_PROVENANCE, siteOrigin } from '../src/utils/seoMetadata.js';
 
 const origin = siteOrigin(process.env.VITE_SITE_URL || loadEnv('production', process.cwd(), 'VITE_').VITE_SITE_URL);
 const routes = JSON.parse(await readFile('vercel.json', 'utf8')).rewrites;
@@ -27,6 +27,12 @@ async function verifyShell(target, canonical, indexable) {
     assert.deepEqual(verificationTags, [], `${target}: homepage-only Google verification tag`);
   }
   assert(html.includes('id="root"'));
+  if (indexable) {
+    assert(html.includes(PROJECT_PROVENANCE.label));
+    assert(html.includes(`href="${PROJECT_PROVENANCE.portfolio}"`));
+  } else {
+    assert(!html.includes(PROJECT_PROVENANCE.portfolio));
+  }
   assert(html.includes('type="module"'));
   for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^" ]+)"/g)) await access(`dist${match[1]}`);
 }

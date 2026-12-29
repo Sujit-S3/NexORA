@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { loadEnv } from 'vite';
-import { absoluteMetadata, DEFAULT_SITE_URL, PUBLIC_ROUTES, routeMetadata, siteOrigin } from '../src/utils/seoMetadata.js';
+import { absoluteMetadata, DEFAULT_SITE_URL, PUBLIC_ROUTES, PROJECT_PROVENANCE, routeMetadata, siteOrigin } from '../src/utils/seoMetadata.js';
 
 // Use the same production-mode Vite environment as the browser bundle.
 const origin = siteOrigin(process.env.VITE_SITE_URL || loadEnv('production', process.cwd(), 'VITE_').VITE_SITE_URL);
@@ -33,7 +33,7 @@ function render(data) {
   ].filter(Boolean).join('\n    ');
   // A small, honest public route shell renders before the React app loads.
   // Never snapshot accounts, carts, private state, prices or product inventory.
-  const body = item.noIndex ? '<div id="root"></div>' : `<div id="root"><main><h1>${escape(item.heading)}</h1><p>${escape(item.description)}</p><nav aria-label="Public navigation"><a href="/">Home</a> · <a href="/products">Collections</a> · <a href="/concierge">Shopping concierge</a></nav></main></div>`;
+  const body = item.noIndex ? '<div id="root"></div>' : `<div id="root"><main><h1>${escape(item.heading)}</h1><p>${escape(item.description)}</p><p>${escape(PROJECT_PROVENANCE.label)} <a href="${escape(PROJECT_PROVENANCE.portfolio)}">Sanapala Surya Sujit’s portfolio</a></p><nav aria-label="Public navigation"><a href="/">Home</a> · <a href="/products">Collections</a> · <a href="/concierge">Shopping concierge</a></nav></main></div>`;
   // This public ownership assertion belongs only to the verified URL-prefix homepage.
   const pageTemplate = item.path === '/' && origin === DEFAULT_SITE_URL
     ? template

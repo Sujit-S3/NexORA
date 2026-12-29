@@ -1,7 +1,8 @@
 export const DEFAULT_SITE_URL = 'https://nex-ora-jade.vercel.app';
+export const PROJECT_PROVENANCE = { creator: 'Sanapala Surya Sujit', label: 'Full-stack e-commerce portfolio project by Sanapala Surya Sujit.', portfolio: 'https://surya-sujit-portfolio.vercel.app/' };
 const DEFAULT_IMAGE = '/logo-nexora.png';
 export const PUBLIC_ROUTES = {
-  '/': { title: 'NexORA | Luxury E-Commerce', description: 'Explore curated watches, bags, accessories and gifts with NexORA’s AI shopping concierge.', heading: 'NexORA luxury shopping' },
+  '/': { title: 'NexORA | E-Commerce Project by Sanapala Surya Sujit', description: 'NexORA is Sanapala Surya Sujit’s full-stack e-commerce portfolio project featuring a luxury catalog, cart, checkout demo and AI shopping concierge.', heading: 'NexORA — full-stack luxury e-commerce project' },
   '/products': { title: 'Luxury Collections | NexORA', description: 'Explore premium fashion, watches, electronics, accessories, lifestyle products and gifts.', heading: 'Explore NexORA collections' },
   '/concierge': { title: 'AI Shopping Concierge | NexORA', description: 'Discover personalized product recommendations and gifting ideas with the NexORA shopping concierge.', heading: 'AI shopping concierge' },
   '/contact': { title: 'Contact | NexORA', description: 'Find contact and support information for NexORA.', heading: 'Contact NexORA' },

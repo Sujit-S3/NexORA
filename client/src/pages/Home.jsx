@@ -5,6 +5,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Star, Package, ShieldCheck, Headphones, Gift, ArrowRight, Sparkles } from 'lucide-react';
 import MainLogo from '../components/common/MainLogo';
+import { PROJECT_PROVENANCE } from '../utils/seoMetadata';
 import api from '../services/api';
 
 import { formatPrice } from '../utils/formatPrice';
@@ -170,12 +171,8 @@ export default function Home() {
     luxuryGifts: []
   });
 
-  useEffect(() => {
-    const isPreview = new URLSearchParams(window.location.search).get('preview') === '1';
-    if (!isPreview && localStorage.getItem('nexora_intro_seen') !== 'true') {
-      navigate('/get-started', { replace: true });
-    }
-  }, [navigate]);
+  // The canonical home page must remain reachable by every visitor, including first visits.
+  // The cinematic brand introduction is still available from the footer.
 
   useEffect(() => {
     const sync = () => setIsDark(document.documentElement.classList.contains('dark'));
@@ -293,13 +290,13 @@ export default function Home() {
               className="font-playfair leading-[1.05] tracking-tight"
               style={{ fontSize: 'clamp(40px,5.5vw,84px)', fontWeight: 600, color: TEXT }}
             >
-              Curated Luxury.<br />
+              NexORA.<br />
               Powered by<br />
               Intelligence.
             </h1>
 
             <p className="text-[15px] font-light leading-[1.7] max-w-[400px]" style={{ color: SUB }}>
-              Discover, compare, and acquire extraordinary luxury — guided by an AI that knows your taste.
+              Explore a luxury e-commerce experience, product discovery and AI-assisted shopping.
             </p>
 
             <div className="flex items-center gap-4 mt-2 flex-wrap">
@@ -325,6 +322,10 @@ export default function Home() {
                 <span className="absolute inset-0 bg-[#D4AF37]/5 opacity-0 group-hover:opacity-100 transition-opacity" />
               </button>
             </div>
+
+            <p className="text-[12px] leading-relaxed" style={{ color: SUB }}>
+              {PROJECT_PROVENANCE.label} <a href={PROJECT_PROVENANCE.portfolio} className="underline">View portfolio</a>.
+            </p>
 
             {/* AI trust bar */}
             <div className="flex items-center gap-3 mt-4">
