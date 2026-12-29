@@ -37,7 +37,8 @@ public class ShoppingPlanTest {
 
     @Test public void nativePlanPersistsAcrossRecreation() {
         closeSoftKeyboard();
-        reveal(withHint("e.g. Compare watch styles")).perform(click(), typeText("Compare designs"), closeSoftKeyboard());
+        reveal(withHint("e.g. Compare watch styles")).perform(click(), typeText("Compare designs"));
+        closeSoftKeyboard();
         reveal(withText("Add to shopping plan")).perform(click());
         reveal(withText("Compare designs")).check(matches(isDisplayed()));
         rule.getScenario().recreate();
